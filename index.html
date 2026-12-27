@@ -28,11 +28,11 @@ function buildWorld(track){if(world)scene.remove(world);world=new THREE.Group();
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,240),mat(track.surface=='shale'?0x5a4028:0x2d5a33,1));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;world.add(ground);
  // track ribbon + slippy centre
  function ribbon(inner,outer,colour,y){const pts=[];for(let i=0;i<=160;i++){const a=ovalPoint(i/160,inner),b=ovalPoint(i/160,outer);pts.push(a.pos.x,y,a.pos.z,b.pos.x,y,b.pos.z)}const idx=[];for(let i=0;i<160;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.setIndex(idx);g.computeVertexNormals();world.add(new THREE.Mesh(g,mat(colour,1)))}
- ribbon(-1.75,1,0x77683c,.01);ribbon(-1,1,track.surface=='shale'?0x9a6b3f:0x33373b,.03);
+ ribbon(-1.75,-1,0x4a6b2f,.01);ribbon(-1,1,track.surface=='shale'?0xb07a45:0x2b2f33,.03);ribbon(1,1.14,0xeeeeee,.04);
  // outside fence only
  for(let i=0;i<96;i++){const p=ovalPoint(i/96,1.12);let seg;
-  if(track.fence=='concrete')seg=box(7,1.25,.55,0x9a9a9a);
-  else if(track.fence=='armco'){seg=new THREE.Group();seg.add(box(7,.42,.18,0xc7ced6,0,.55,0));seg.add(box(7,.42,.18,0xaeb7c2,0,1.05,0))}
+  if(track.fence=='concrete')seg=box(7,1.9,.55,0x9a9a9a);
+  else if(track.fence=='armco'){seg=new THREE.Group();seg.add(box(7,.55,.2,0xd7dee8,0,.6,0));seg.add(box(7,.55,.2,0xaeb7c2,0,1.35,0));seg.add(box(.25,1.9,.25,0x666666,-3.2,.95,0))}
   else{seg=new THREE.Group();seg.add(box(.28,1.7,.28,0x6b3d16,-3.2,.85,0));[.55,1.05,1.5].forEach(y=>seg.add(box(7,.06,.06,0xdddddd,0,y,0)))}
   seg.position.copy(p.pos);seg.rotation.y=p.angle+Math.PI/2;world.add(seg)}
  // start line, floodlights, grandstand
