@@ -16,7 +16,7 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x334422,1.15));const sun=new THREE
 let world=null;
 function mat(c,r=.85){return new THREE.MeshStandardMaterial({color:c,roughness:r})}
 function box(w,h,d,c,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);return m}
-function ovalPoint(p,lane=0){const t=p*Math.PI*2,Rx=92,Rz=52,width=17;const cx=Math.cos(t)*Rx,cz=Math.sin(t)*Rz;let tx=-Math.sin(t)*Rx,tz=Math.cos(t)*Rz;const len=Math.hypot(tx,tz);tx/=len;tz/=len;const nx=tz,nz=-tx;return{pos:new THREE.Vector3(cx+nx*lane*width/2,0,cz+nz*lane*width/2),tan:new THREE.Vector3(tx,0,tz),nor:new THREE.Vector3(nx,0,nz),angle:Math.atan2(tx,tz)}}
+function ovalPoint(p,lane=0){const t=-p*Math.PI*2,Rx=92,Rz=52,width=17;const cx=Math.cos(t)*Rx,cz=Math.sin(t)*Rz;let tx=Math.sin(t)*Rx,tz=-Math.cos(t)*Rz; // anti-clockwise, turning leftconst len=Math.hypot(tx,tz);tx/=len;tz/=len;const nx=tz,nz=-tx;return{pos:new THREE.Vector3(cx+nx*lane*width/2,0,cz+nz*lane*width/2),tan:new THREE.Vector3(tx,0,tz),nor:new THREE.Vector3(nx,0,nz),angle:Math.atan2(tx,tz)}}
 function buildWorld(track){if(world)scene.remove(world);world=new THREE.Group();scene.add(world);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,240),mat(track.surface=='shale'?0x5a4028:0x2d5a33,1));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;world.add(ground);
  // track ribbon + slippy centre
@@ -32,11 +32,14 @@ function buildWorld(track){if(world)scene.remove(world);world=new THREE.Group();
  const s=ovalPoint(0,0);const line=box(17,.06,1.2,0xffffff);line.position.copy(s.pos);line.rotation.y=s.angle+Math.PI/2;world.add(line);
  for(let i=0;i<8;i++){const p=ovalPoint(i/8,1.55);const pole=box(.35,15,.35,0x555555);pole.position.set(p.pos.x,7.5,p.pos.z);world.add(pole);const lamp=box(3,1,.4,0xffffcc);lamp.position.set(p.pos.x,15,p.pos.z);world.add(lamp)}
  const stand=box(70,12,10,0x243447,0,6,-88);world.add(stand);world.add(box(74,1,13,0xc9a227,0,12.5,-88));
+ for(let i=0;i<500;i++){const fan=box(.55,.75,.35,new THREE.Color().setHSL(Math.random(),.75,.55).getHex(),-33+Math.random()*66,2+Math.random()*8,-82.7);world.add(fan)}
+ for(let i=0;i<24;i++){const pp=ovalPoint(i/24,1.42),board=box(9,2.2,.25,[0xd7263d,0x1266d6,0xf4d35e,0x111111][i%4]);board.position.set(pp.pos.x,1.1,pp.pos.z);board.rotation.y=pp.angle+Math.PI/2;world.add(board)}
+ for(let i=0;i<40;i++){const pp=ovalPoint(i/40,1.28);for(let j=0;j<3;j++){const tyre=new THREE.Mesh(new THREE.TorusGeometry(.55,.22,8,16),mat(j?0x151515:0xeeeeee,1));tyre.rotation.x=Math.PI/2;tyre.position.set(pp.pos.x,.25+j*.45,pp.pos.z);world.add(tyre)}}
 }
 function makeCar(colour,grade,shale){const g=new THREE.Group();
  // chassis/panels/cage
  g.add(box(2.15,.55,4.5,colour,0,.65,0));g.add(box(1.7,.65,1.5,0x1b1b1b,0,1.05,-.25));g.add(box(1.45,.22,1.25,ROOF[grade],0,1.48,-.25));
- g.add(box(2.35,.45,.35,0x222222,0,.55,2.35));g.add(box(2.35,.45,.35,0x222222,0,.55,-2.35)); // bumpers
+ g.add(box(2.2,.18,1.2,0xffffff,0,.98,1.35));g.add(box(.18,.7,2.6,0x111111,-1.12,.85,0));g.add(box(.18,.7,2.6,0x111111,1.12,.85,0));g.add(box(2.35,.45,.35,0x222222,0,.55,2.35));g.add(box(2.35,.45,.35,0x222222,0,.55,-2.35)); // bumpers
  [-1.22,1.22].forEach(x=>g.add(box(.18,.35,4.4,0xdddddd,x,.62,0))); // nerf rails
  // open wheels
  const wheelGeo=new THREE.CylinderGeometry(.48,.48,.42,18);[[-1.08,1.45],[1.08,1.45],[-1.12,-1.45],[1.12,-1.45]].forEach(([x,z])=>{const w=new THREE.Mesh(wheelGeo,mat(0x111111,1));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);g.add(w);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.44,12),mat(0xcccccc));hub.rotation.z=Math.PI/2;hub.position.copy(w.position);g.add(hub)});
