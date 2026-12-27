@@ -1,0 +1,89 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>BritMax BriSCA F1 Season</title><style>
+*{box-sizing:border-box}body{margin:0;background:#050505;color:#eee;font-family:Arial,sans-serif;overflow:hidden}header{height:52px;display:flex;align-items:center;gap:10px;padding:6px 10px;background:#111;border-bottom:2px solid #c9a227}h1{font-size:18px;margin:0;color:#f4d35e;letter-spacing:.5px}button,select{background:#222;color:#fff;border:1px solid #c9a227;border-radius:8px;padding:8px 10px;font-weight:700}button:active{background:#c9a227;color:#000}#wrap{position:relative;height:calc(100dvh - 52px)}canvas{width:100%;height:100%;display:block;background:#18351c}#hud{position:absolute;top:8px;left:8px;background:#000a;padding:8px;border-radius:10px;font-size:14px;line-height:1.35;pointer-events:none}#msg{position:absolute;top:8px;right:8px;background:#000a;padding:8px;border-radius:10px;max-width:45%;font-size:13px}.touch{position:absolute;bottom:14px;display:flex;gap:10px}.left{left:14px}.right{right:14px}.touch button{width:68px;height:68px;border-radius:50%;font-size:24px;background:#0009;touch-action:none}@media(min-width:800px){.touch{display:none}}#panel{position:absolute;inset:8% 5%;background:#0b0b0bee;border:2px solid #c9a227;border-radius:16px;padding:16px;overflow:auto;display:none;z-index:5}#panel h2{color:#f4d35e}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{border:1px solid #555;border-radius:12px;padding:10px;background:#181818}.sel{outline:3px solid #f4d35e}table{width:100%;border-collapse:collapse}td,th{padding:5px;border-bottom:1px solid #333;text-align:left}
+</style></head><body><header><h1>🏁 BritMax F1 Stock Cars</h1><button id="menuBtn">Menu</button><button id="startBtn">Start Race</button><span id="modeLabel"></span></header><div id="wrap"><canvas id="game"></canvas><div id="hud"></div><div id="msg">Choose car, track and mode. Touch controls on phone; arrows/WASD on keyboard.</div><div id="panel"></div><div class="touch left"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="touch right"><button data-k="down">▼</button><button data-k="up">▲</button></div></div>
+<script>
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');let W,H;function resize(){W=cv.width=cv.clientWidth*devicePixelRatio;H=cv.height=cv.clientHeight*devicePixelRatio}addEventListener('resize',resize);
+const CARS=[
+{name:'Shale Sail Special',engine:'454ci big-block V8',power:760,weight:1420,grip:.92,accel:1.02,top:1.0,colour:'#d7263d',wing:'tall shale sail'},
+{name:'Tarmac Downforce',engine:'350ci small-block V8',power:720,weight:1360,grip:1.08,accel:1.0,top:1.04,colour:'#1266d6',wing:'low downforce'},
+{name:'All-Rounder',engine:'383ci stroker V8',power:700,weight:1400,grip:1.0,accel:1.0,top:1.0,colour:'#f4d35e',wing:'medium wing'},
+{name:'Budget Battler',engine:'327ci small-block V8',power:640,weight:1350,grip:.96,accel:.94,top:.96,colour:'#2ca84f',wing:'small wing'},
+{name:'Big Cube Bruiser',engine:'540ci big-block V8',power:800,weight:1490,grip:.88,accel:1.08,top:1.02,colour:'#7b2cbf',wing:'tall shale sail'},
+{name:'Lightweight Flyer',engine:'350ci small-block V8',power:690,weight:1350,grip:1.04,accel:.98,top:1.03,colour:'#eee',wing:'low downforce'}];
+const TRACKS=[
+{name:'Brafield-style Bowl',surface:'shale',fence:'armco',len:.25},{name:'King’s Shale',surface:'shale',fence:'post-wire',len:.25},
+{name:'Mildenhall Mud',surface:'shale',fence:'armco',len:.25},{name:'Scunny Shaleway',surface:'shale',fence:'concrete',len:.25},
+{name:'Hednesford Hills',surface:'tarmac',fence:'armco',len:.25},{name:'Ipswich Foxhall',surface:'tarmac',fence:'concrete',len:.25},
+{name:'Skegness Stadium',surface:'tarmac',fence:'post-wire',len:.25},{name:'Buxton Raceway',surface:'tarmac',fence:'armco',len:.25}];
+const GRADES=['C','B','A','Star','Superstar'];const ROOF={C:'#fff',B:'#ffd60a',A:'#1266d6',Star:'#d7263d',Superstar:'#d7263d'};
+let mode='oneoff',carIdx=0,trackIdx=0,race=null,keys={},season=JSON.parse(localStorage.getItem('briscaSeason')||'null');
+if(!season)season={round:0,points:{},meetings:[]};
+const drivers=Array.from({length:60},(_,i)=>({name:i==0?'You':`Driver ${i+1}`,grade:GRADES[Math.min(4,Math.floor(i/12))],skill:.82+((i*37)%20)/100,points:season.points[i]||0}));
+function pointsFor(pos,final=false){const base=[25,20,16,13,11,10,9,8,7,6,5,4,3,2,1];return (base[pos-1]||0)*(final?1.5:1)}
+function meetingPlan(champ=false){return champ?[{n:'Heat 1',laps:16,cars:24},{n:'Heat 2',laps:16,cars:24},{n:'Heat 3',laps:16,cars:24},{n:'Consolation',laps:16,cars:24},{n:'Championship Final',laps:25,cars:32,final:1},{n:'Grand National',laps:20,cars:30}]:[{n:'Heat 1',laps:16,cars:20},{n:'Heat 2',laps:16,cars:20},{n:'Heat 3',laps:16,cars:20},{n:'Consolation',laps:16,cars:24},{n:'Meeting Final',laps:20,cars:30,final:1},{n:'Grand National',laps:20,cars:30}]}
+let meeting=null;
+function showPanel(html){const p=document.getElementById('panel');p.innerHTML=html;p.style.display='block'}
+function hidePanel(){document.getElementById('panel').style.display='none'}
+function menu(){showPanel(`<h2>New Year, New Season</h2><p>Original BritMax game inspired by BriSCA F1: quarter-mile shale/tarmac ovals, graded starts, contact racing, heats, consolation, final and Grand National.</p>
+<p><b>Mode:</b> <button onclick="setMode('oneoff')">One-off Race</button> <button onclick="setMode('meeting')">Whole Meeting</button> <button onclick="setMode('season')">Whole Season</button> <button onclick="setMode('championship')">Championship Meeting</button></p>
+<h3>Select car (front V8, RWD, open-wheel, roof wing, bumpers & nerf rails)</h3><div class="grid">${CARS.map((c,i)=>`<div class="card ${i==carIdx?'sel':''}" onclick="carIdx=${i};menu()"><b style="color:${c.colour}">■ ${c.name}</b><br>${c.engine}<br>${c.power} bhp • ${c.weight} kg<br>${c.wing}</div>`).join('')}</div>
+<h3>Select track</h3><div class="grid">${TRACKS.map((t,i)=>`<div class="card ${i==trackIdx?'sel':''}" onclick="trackIdx=${i};menu()"><b>${t.name}</b><br>${t.surface} • ¼ mile<br>Outside: ${t.fence}<br>No inside fence • slippy centre</div>`).join('')}</div>
+<p><button onclick="begin()">Start ${mode}</button> <button onclick="hidePanel()">Close</button></p><p>Season round ${season.round+1}/8. Points saved on this device.</p>`);document.getElementById('modeLabel').textContent=mode}
+function setMode(m){mode=m;menu()}
+function begin(){hidePanel();if(mode=='oneoff'){meeting=null;startRace({n:'One-off Race',laps:16,cars:20})}else{meeting={plan:meetingPlan(mode=='championship'),stage:0,qualified:new Set(),results:[]};if(mode=='season')trackIdx=season.round%8;startRace(meeting.plan[0])}}
+function startRace(cfg){const n=cfg.cars;let field=[0];let pool=drivers.map((d,i)=>i).slice(1).sort(()=>Math.random()-.5);field=field.concat(pool.slice(0,n-1));
+ // graded grid: C front to superstar rear; player placed by grade C initially
+ field.sort((a,b)=>GRADES.indexOf(drivers[a].grade)-GRADES.indexOf(drivers[b].grade));
+ race={cfg,track:TRACKS[trackIdx],time:0,finished:false,cars:field.map((di,i)=>({di,x:0,y:0,a:0,v:0,lap:0,prog:-i*.012,lane:(i%2?1:-1)*(.25+Math.random()*.35),skill:drivers[di].skill,colour:di==0?CARS[carIdx].colour:`hsl(${(di*47)%360} 75% 50%)`,done:false,place:0}))};
+ document.getElementById('msg').textContent=`${cfg.n}: ${cfg.laps} laps, ${n} cars at ${race.track.name} (${race.track.surface}, ${race.track.fence}). Green flag!`}
+function trackGeom(){const cx=W/2,cy=H/2,rx=Math.min(W*.42,H*.78),ry=Math.min(H*.36,W*.28);return{cx,cy,rx,ry,width:Math.min(W,H)*.16}}
+function posOnTrack(p,lane){const g=trackGeom(),t=p*Math.PI*2;const r=1+lane*.055;return{x:g.cx+Math.cos(t)*g.rx*r,y:g.cy+Math.sin(t)*g.ry*r,a:Math.atan2(Math.cos(t)*g.ry,-Math.sin(t)*g.rx)}}
+function update(dt){if(!race||race.finished)return;race.time+=dt;const surf=race.track.surface=='shale'?.82:1;
+ race.cars.forEach((c,i)=>{const isP=c.di==0;let throttle=isP?(keys.up?1:keys.down?-.45:.25):.92,steer=isP?((keys.right?1:0)-(keys.left?1:0)):0;
+  if(!isP){c.lane+=Math.sin(race.time*.7+i)*dt*.12;c.lane=Math.max(-1.15,Math.min(1.15,c.lane))}
+  const centre=Math.abs(c.lane)>1.25;const grip=(isP?CARS[carIdx].grip:1)*surf*(centre?.45:1);
+  c.v+=throttle*dt*.055*(isP?CARS[carIdx].accel:c.skill);c.v*=Math.pow(centre?.35:.72,dt);c.v=Math.min(c.v,.052*(isP?CARS[carIdx].top:1)*c.skill);
+  if(isP)c.lane+=steer*dt*1.7*grip;
+  c.lane=Math.max(-1.65,Math.min(1.65,c.lane)); // no inside fence, but slippy centre
+  // contact: bump cars ahead in same lane
+  race.cars.forEach(o=>{if(o!==c&&Math.abs(o.lane-c.lane)<.28){let gap=(o.prog-c.prog+1)%1;if(gap<.008&&gap>0){o.lane+= (o.lane>=c.lane?1:-1)*dt*2.2;o.v*=.985;c.v*=.995}}});
+  c.prog+=c.v*dt*(centre?.55:1);if(c.prog>=1){c.prog-=1;c.lap++;if(c.lap>=race.cfg.laps&&!c.done){c.done=true;c.place=race.cars.filter(x=>x.done).length}}
+ });
+ const sorted=[...race.cars].sort((a,b)=>(b.lap+b.prog)-(a.lap+a.prog));const p=race.cars.find(c=>c.di==0);const place=sorted.indexOf(p)+1;
+ document.getElementById('hud').innerHTML=`<b>${race.cfg.n}</b><br>${race.track.name} • ${race.track.surface}<br>Position ${place}/${race.cars.length}<br>Lap ${Math.min(p.lap+1,race.cfg.laps)}/${race.cfg.laps}<br>Speed ${Math.round(p.v*1700)} mph`;
+ if(p.done||sorted[0].lap>=race.cfg.laps&&p.lap>=race.cfg.laps-2&&race.time>20)finishRace(sorted);
+}
+function finishRace(sorted){if(race.finished)return;race.finished=true;sorted.forEach((c,i)=>{c.place=i+1;drivers[c.di].points+=pointsFor(i+1,race.cfg.final);season.points[c.di]=drivers[c.di].points});
+ let next='';if(meeting){meeting.results.push({race:race.cfg.n,place:sorted.findIndex(c=>c.di==0)+1});
+   if(meeting.stage<3){sorted.slice(0,8).forEach(c=>meeting.qualified.add(c.di))}
+   if(meeting.stage==3){sorted.slice(0,6).forEach(c=>meeting.qualified.add(c.di))}
+   meeting.stage++;if(meeting.stage<meeting.plan.length)next=`<button onclick="nextStage()">Next: ${meeting.plan[meeting.stage].n}</button>`;else{if(mode=='season'){season.round++;localStorage.setItem('briscaSeason',JSON.stringify(season))}next='<b>Meeting complete.</b>'}}
+ localStorage.setItem('briscaSeason',JSON.stringify(season));
+ showPanel(`<h2>${race.cfg.n} Result</h2><table><tr><th>Pos</th><th>Driver</th><th>Grade</th><th>Points</th></tr>${sorted.slice(0,15).map((c,i)=>`<tr><td>${i+1}</td><td>${drivers[c.di].name}</td><td>${drivers[c.di].grade}</td><td>${pointsFor(i+1,race.cfg.final)}</td></tr>`).join('')}</table><p>${next} <button onclick="menu()">Menu</button></p><h3>Season standings</h3><table>${[...drivers].sort((a,b)=>b.points-a.points).slice(0,10).map((d,i)=>`<tr><td>${i+1}</td><td>${d.name}</td><td>${d.points}</td></tr>`).join('')}</table>`)}
+function nextStage(){hidePanel();startRace(meeting.plan[meeting.stage])}
+function drawCar(c){const p=posOnTrack(c.prog,c.lane),s=Math.min(W,H)/620;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.scale(s,s);
+ // nerf rails, open wheels, chassis, panels, cage, wing
+ ctx.fillStyle='#111';[-16,16].forEach(x=>[-13,13].forEach(y=>{ctx.fillRect(x-5,y-4,10,8)}));
+ ctx.strokeStyle='#ddd';ctx.lineWidth=3;ctx.strokeRect(-22,-15,44,30);ctx.fillStyle=c.colour;ctx.fillRect(-20,-11,40,22);ctx.fillStyle='#222';ctx.fillRect(8,-8,12,16);ctx.fillStyle=ROOF[drivers[c.di].grade];ctx.fillRect(-8,-9,16,18);
+ ctx.fillStyle=c.colour;const shale=race.track.surface=='shale';ctx.fillRect(shale?-24:-18,-22,shale?10:16,44);ctx.strokeStyle='#fff';ctx.strokeRect(shale?-24:-18,-22,shale?10:16,44);
+ ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText(c.di==0?'YOU':c.di+1,0,4);ctx.restore()}
+function draw(){ctx.clearRect(0,0,W,H);const g=trackGeom(),t=race?race.track:TRACKS[trackIdx];
+ ctx.fillStyle=t.surface=='shale'?'#4a3421':'#244d2a';ctx.fillRect(0,0,W,H);
+ // centre slippy infield
+ ctx.beginPath();ctx.ellipse(g.cx,g.cy,g.rx*.78,g.ry*.68,0,0,7);ctx.fillStyle='#6b5a35';ctx.fill();
+ // track ring
+ ctx.beginPath();ctx.ellipse(g.cx,g.cy,g.rx,g.ry,0,0,7);ctx.lineWidth=g.width;ctx.strokeStyle=t.surface=='shale'?'#8a623d':'#333';ctx.stroke();
+ ctx.beginPath();ctx.ellipse(g.cx,g.cy,g.rx,g.ry,0,0,7);ctx.lineWidth=3;ctx.setLineDash([18,14]);ctx.strokeStyle='#eee';ctx.stroke();ctx.setLineDash([]);
+ // outside fence only
+ ctx.beginPath();ctx.ellipse(g.cx,g.cy,g.rx+g.width*.62,g.ry+g.width*.62,0,0,7);ctx.lineWidth=t.fence=='concrete'?14:7;ctx.strokeStyle=t.fence=='armco'?'#c0c7ce':t.fence=='concrete'?'#999':'#7a4a21';ctx.stroke();
+ if(t.fence=='post-wire'){for(let i=0;i<48;i++){const p=posOnTrack(i/48,1.85);ctx.fillStyle='#5b3413';ctx.fillRect(p.x-3,p.y-10,6,20)}}
+ // start line
+ const s=posOnTrack(0,0);ctx.fillStyle='#fff';ctx.fillRect(s.x-3,s.y-g.width/2,6,g.width);
+ if(race)race.cars.forEach(drawCar);else{race=null}
+}
+let last=performance.now();function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+addEventListener('keydown',e=>{keys[e.key.replace('Arrow','').toLowerCase()]=true;keys[{w:'up',a:'left',s:'down',d:'right'}[e.key.toLowerCase()]]=true});
+addEventListener('keyup',e=>{keys[e.key.replace('Arrow','').toLowerCase()]=false;keys[{w:'up',a:'left',s:'down',d:'right'}[e.key.toLowerCase()]]=false});
+document.querySelectorAll('.touch button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});b.addEventListener('pointerup',()=>keys[k]=false);b.addEventListener('pointercancel',()=>keys[k]=false)});
+document.getElementById('menuBtn').onclick=menu;document.getElementById('startBtn').onclick=begin;resize();menu();requestAnimationFrame(loop);
+</script></body></html>
