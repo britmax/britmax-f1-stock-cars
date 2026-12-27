@@ -9,15 +9,21 @@ const CARS=[{name:'Shale Sail Special',engine:'454ci big-block V8',power:760,wei
 const TRACKS=[{name:'Brafield-style Bowl',surface:'shale',fence:'armco'},{name:'King’s Shale',surface:'shale',fence:'post-wire'},{name:'Mildenhall Mud',surface:'shale',fence:'armco'},{name:'Scunny Shaleway',surface:'shale',fence:'concrete'},{name:'Hednesford Hills',surface:'tarmac',fence:'armco'},{name:'Ipswich Foxhall',surface:'tarmac',fence:'concrete'},{name:'Skegness Stadium',surface:'tarmac',fence:'post-wire'},{name:'Buxton Raceway',surface:'tarmac',fence:'armco'}];
 const GRADES=['C','B','A','Star','Superstar'],ROOF=[0xffffff,0xffd60a,0x1266d6,0xd7263d,0xd7263d];
 let mode='oneoff',carIdx=0,trackIdx=0,keys={},race=null,meeting=null,season=JSON.parse(localStorage.getItem('briscaSeason3d')||'{"round":0,"points":{}}');
-const drivers=Array.from({length:60},(_,i)=>({name:i?'Driver '+(i+1):'You',grade:GRADES[Math.min(4,i/12|0)],skill:.84+((i*37)%18)/100,points:season.points[i]||0}));
+const drivers=Array.from({length:60},(_,i)=>({name:i?'Driver '+(i+1):'You',grade:GRADES[Math.min(4,i/12|0)],skill:.78+((i*37)%14)/100,points:season.points[i]||0}));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b7d9);scene.fog=new THREE.Fog(0x87b7d9,180,420);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1000);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.domElement.id='c';document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x334422,1.15));const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(80,120,40);scene.add(sun);
 let world=null;
 function mat(c,r=.85){return new THREE.MeshStandardMaterial({color:c,roughness:r})}
 function box(w,h,d,c,x=0,y=0,z=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);return m}
-function ovalPoint(p,lane=0){const t=-p*Math.PI*2,Rx=92,Rz=52,width=17;const cx=Math.cos(t)*Rx,cz=Math.sin(t)*Rz;let tx=Math.sin(t)*Rx,tz=-Math.cos(t)*Rz; // anti-clockwise, turning left
-const len=Math.hypot(tx,tz);tx/=len;tz/=len;const nx=tz,nz=-tx;return{pos:new THREE.Vector3(cx+nx*lane*width/2,0,cz+nz*lane*width/2),tan:new THREE.Vector3(tx,0,tz),nor:new THREE.Vector3(nx,0,nz),angle:Math.atan2(tx,tz)}}
+function ovalPoint(p,lane=0){ // paper-clip: long straights, tight semicircular bends, anti-clockwise (left turns)
+ const L=62,R=34,width=17,straight=2*L,curve=Math.PI*R,total=2*straight+2*curve;let d=((p%1)+1)%1*total,cx,cz,tx,tz;
+ if(d<straight){cx=-L+d;cz=R;tx=1;tz=0}
+ else if(d<straight+curve){const a=Math.PI/2-(d-straight)/R;cx=L+Math.cos(a)*R;cz=Math.sin(a)*R;tx=Math.sin(a);tz=-Math.cos(a)}
+ else if(d<2*straight+curve){cx=L-(d-straight-curve);cz=-R;tx=-1;tz=0}
+ else{const a=-Math.PI/2-(d-2*straight-curve)/R;cx=-L+Math.cos(a)*R;cz=Math.sin(a)*R;tx=Math.sin(a);tz=-Math.cos(a)}
+ const rx=-tz,rz=tx; // right-hand side = outside of bend
+ return{pos:new THREE.Vector3(cx+rx*lane*width/2,0,cz+rz*lane*width/2),tan:new THREE.Vector3(tx,0,tz),nor:new THREE.Vector3(rx,0,rz),angle:Math.atan2(tx,tz)}}
 function buildWorld(track){if(world)scene.remove(world);world=new THREE.Group();scene.add(world);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(360,240),mat(track.surface=='shale'?0x5a4028:0x2d5a33,1));ground.rotation.x=-Math.PI/2;ground.position.y=-.08;world.add(ground);
  // track ribbon + slippy centre
@@ -47,6 +53,10 @@ function makeCar(colour,grade,shale){const g=new THREE.Group();
  // roof wing: tall sail shale, low downforce tarmac
  const wing=box(2.7,.14,shale?1.7:1.15,colour,0,shale?2.45:2.0,-1.15);wing.rotation.x=shale?-.5:-.18;g.add(wing);
  [-.9,.9].forEach(x=>{const strut=box(.12,shale?1.15:.65,.12,0x222222,x,shale?1.9:1.68,-1.05);g.add(strut)});
+ // accurate BriSCA details: number fin, wing endplates, cab bars, nose, wider rear tyres
+ g.add(box(.14,1.15,1.5,colour,0,1.85,-.25));[-1.38,1.38].forEach(x=>g.add(box(.14,shale?1.5:.9,shale?1.8:1.25,colour,x,shale?2.35:1.95,-1.15)));
+ [-.75,.75].forEach(x=>g.add(box(.12,1.0,.12,0x222222,x,1.15,.35)));g.add(box(1.65,.14,.14,0x222222,0,1.62,.35));
+ const nose=box(1.55,.42,1.15,colour,0,.62,2.15);nose.rotation.x=.18;g.add(nose);
  // exhausts / engine hint
  [-.45,.45].forEach(x=>g.add(box(.16,.16,1.1,0x999999,x,.45,-2.2)));
  return g}
@@ -67,12 +77,13 @@ function finish(sorted){if(race.finished)return;race.finished=true;sorted.forEac
  const p=document.getElementById('panel');p.style.display='block';p.innerHTML=`<h2>${race.cfg.n} Result</h2><table>${sorted.slice(0,15).map((c,i)=>`<tr><td>${i+1}</td><td>${drivers[c.di].name}</td><td>${drivers[c.di].grade}</td><td>${points(i+1,race.cfg.final)} pts</td></tr>`).join('')}</table><p>${next} <button onclick="menu()">Menu</button></p><h3>Standings</h3><table>${[...drivers].sort((a,b)=>b.points-a.points).slice(0,10).map((d,i)=>`<tr><td>${i+1}</td><td>${d.name}</td><td>${d.points}</td></tr>`).join('')}</table>`}
 function nextStage(){document.getElementById('panel').style.display='none';race.cars.forEach(c=>scene.remove(c.mesh));startRace(meeting.plan[meeting.stage])}
 function update(dt){if(!race||race.finished)return;race.time+=dt;const surf=race.track.surface=='shale'?.84:1;
- race.cars.forEach((c,i)=>{const isP=c.di==0;let throttle=isP?(keys.up?1:keys.down?-.55:0):.94;let steer=isP?((keys.left?1:0)-(keys.right?1:0)):0;
+ race.cars.forEach((c,i)=>{const isP=c.di==0;let throttle=isP?(keys.up?1:keys.down?-.55:0):.94;let steer=isP?((keys.right?1:0)-(keys.left?1:0)):0; // left = inside, right = outside/fence
   if(!isP)c.lane+=Math.sin(race.time*.65+i*1.7)*dt*.16;
   const centre=c.lane<-1.05,grip=(isP?CARS[carIdx].grip:1)*surf*(centre?.42:1);
-  c.v+=throttle*dt*.045*(isP?CARS[carIdx].accel:c.skill);c.v*=Math.pow(centre?.3:.68,dt);c.v=Math.max(-.012,Math.min(c.v,.052*(isP?CARS[carIdx].top:1)*c.skill));
+  c.v+=throttle*dt*.052*(isP?CARS[carIdx].accel*1.12:c.skill);c.v*=Math.pow(centre?.3:.68,dt);c.v=Math.max(-.012,Math.min(c.v,.054*(isP?CARS[carIdx].top*1.06:c.skill)));
   if(isP)c.lane+=steer*dt*1.55*grip;
-  c.lane=Math.max(-1.65,Math.min(1.08,c.lane));
+  if(c.lane>0.98){c.lane=0.98;c.v*=.72} // outer fence collision
+  c.lane=Math.max(-1.65,c.lane);
   race.cars.forEach(o=>{if(o!==c&&Math.abs(o.lane-c.lane)<.3){const gap=(o.prog-c.prog+1)%1;if(gap>0&&gap<.009){o.lane+=o.lane>=c.lane?.7*dt:-.7*dt;o.v*=.99}}});
   c.prog+=c.v*dt*(centre?.55:1);if(c.prog>=1){c.prog-=1;c.lap++;if(c.lap>=race.cfg.laps)c.done=true}if(c.prog<-.05)c.prog+=0;
   const p=ovalPoint(((c.prog%1)+1)%1,c.lane);c.mesh.position.copy(p.pos);c.mesh.rotation.y=p.angle+(isP?steer*.18:Math.sin(race.time+i)*.04);c.mesh.rotation.z=isP?-steer*.05:0});
