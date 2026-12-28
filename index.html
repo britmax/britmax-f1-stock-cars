@@ -120,7 +120,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, 2 ge
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.7 — rolling-start controls';
+const BUILD='V8SR demo build 2026-12-28.8 — easier steering';
 /* Kings Lynn shale ~396m paper-clip counter-clockwise. s=metres along, x lateral (+outside/fence right, -infield left). No inner wall. */
 const HALF_STRAIGHT=55,RADIUS=28,HALF_W=8,STRAIGHT=2*HALF_STRAIGHT,CURVE=Math.PI*RADIUS,LAP=2*STRAIGHT+2*CURVE;
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
@@ -377,7 +377,8 @@ function updatePlayer(dt){const gp=gamepadInput();
  const steerIn=clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1);
  const gas=Math.max(keys.up?1:0,gp.gas),brake=Math.max(keys.down?1:0,gp.brake);
  const hand=!!keys.hand;
- player.steerSm+=clamp(steerIn-player.steerSm,-6*dt,6*dt); // full responsive wheel, incl formation
+ {const dSteer=steerIn-player.steerSm,rate=(Math.abs(steerIn)>.05?11:7)*dt; // Gemini: snappy touch bite, calmer release
+  player.steerSm+=clamp(dSteer,-rate,rate);}
  if(phase==='formation'&&(gas>.05||brake>.05||Math.abs(steerIn)>.05))assistPause=1.2;else assistPause=Math.max(0,assistPause-dt);
  const steps=2,h=dt/steps;
  for(let i=0;i<steps;i++){
@@ -388,16 +389,19 @@ function updatePlayer(dt){const gp=gamepadInput();
   let lSpeed=player.vx*rx+player.vz*rz;                        // velocity sideways = slide
   /* steering -> yaw rate (bicycle model). Right steer = yaw decreases in
      this world frame. Speed caps the rate; countersteer is just steer. */
-  const gripRate=onInfield?2.2:5.5;                            // shale slide vs infield slop
-  let yawTarget=-player.steerSm*clamp(.28+Math.abs(fSpeed)*.045,0,.95); // steer works at formation pace // grip-capped turn rate
-  if(gas>.3&&Math.abs(fSpeed)>7&&player.gear>0)                // locked diff: power oversteer
-   yawTarget+=-player.steerSm*gas*.08;
-  if(hand&&Math.abs(fSpeed)>4)yawTarget+=-player.steerSm*.35;  // handbrake flick
-  yawTarget=clamp(yawTarget,-.95,.95);
-  const driftAng=Math.atan2(lSpeed,Math.abs(fSpeed)+1);
-  if(Math.abs(driftAng)>.45&&!hand)yawTarget*=.35; // tyres saturated: nose stops winding on
-  if(Math.abs(driftAng)>.6&&!hand)player.yawRate*=Math.exp(-2.2*h); // catchable, not a guaranteed spin
-  const yawGrip=(onInfield?2.0:3.4)*(hand?.55:1);
+  const gripRate=onInfield?1.9:4.7;                            // Gemini: looser shale, rear helps turn-in
+  const spd=Math.abs(fSpeed);
+  // Gemini lock curve, checked: strong low speed, peak bend, tapered straight
+  const lock=spd<16?.78+spd*.03:spd<24?1.26:Math.max(.98,1.26-(spd-24)*.025);
+  let yawTarget=-player.steerSm*lock;
+  if(gas>.2&&spd>4&&player.gear>0)                            // locked diff: power oversteer
+   yawTarget+=-player.steerSm*gas*.16;
+  if(hand&&spd>2)yawTarget+=-player.steerSm*.55;               // handbrake flick
+  yawTarget=clamp(yawTarget,-1.5,1.5);
+  const driftAng=Math.atan2(lSpeed,spd+1);
+  if(Math.abs(driftAng)>.55&&!hand)yawTarget*=.5; // tyres saturated: nose stops winding on
+  if(Math.abs(driftAng)>.75&&!hand)player.yawRate*=Math.exp(-3.2*h); // catchable, not a guaranteed spin
+  const yawGrip=(onInfield?2.4:4.8)*(hand?.6:1); // faster yaw response = easier turn-in
   player.yawRate=lerp(player.yawRate,yawTarget,1-Math.pow(Math.exp(-yawGrip),h));
   player.yaw+=player.yawRate*h;
   /* engine / brake / reverse along the nose; gas really is acceleration */
