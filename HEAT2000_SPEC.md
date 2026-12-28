@@ -11,3 +11,14 @@ Gemini: grunt code/design in GitHub britmax/britmax-f1-stock-cars; Brit-Max brie
 Standalone, not for profit, fun with friends. Easy creator mode: grade colours, mix liveries/own style, modern skins. Downloadable offline play. Online = demo game, one track, easy multiplayer server/room code. Controls: PlayStation + Xbox controllers (Gamepad API), keyboard, touch. Locked differential handling. BriSCA F1 gears (2 forward + reverse, Doug Nash style) including rev limiter.
 Track porting filter: only tracks max 600m and under (BriSCA quarter-mile ~402m typical), counter-clockwise, permission/readme checked.
 Platform: Windows 7 and upwards offline downloadable; online one-track demo. Engine choice must support Win7 (Godot 3.x GLES2 candidate) + web demo + Gamepad.
+
+Track set (Richard 28 Dec 2026): Old Coventry, Belle Vue, Long Eaton, Leicester. Current Scunthorpe, Kings Lynn, Sheffield, Northampton, Buxton, Hednesford Hills, Mildenhall, Mendips, Skegness, Aldershot, Foxhall. Outlaw extras Ringwood, Grimley, Brampton, Swaffham, Trent. Research reference photos/details appearance size type; only <=600m port.
+Extra tracks: Cowdenbeath, Lochgelly, Knockhill tri-oval. Euro Venray, Texel, FAC Circuit Blauwhuis, Austrian F2 stock car track. Fantasy Leicester Speedway armco, Oxford Speedway armco.
+
+Flags (Richard 28 Dec 2026): visible from starter podium (3D animated flag + HUD). Blocked track forces yellow; car upside down enforces yellow. Green go/continue. Yellow static stationary car, no overtaking localised incident. Yellow waved slow to 5mph prepare stop. Black retire car to infield. British flag race at half way. Chequered flag winner crossed line. Red+chequered end of race.
+Starts: grid order, rolling start, single-file restarts after 5 laps (Richard 28 Dec 2026).
+Starting grid spacing: 7 car lengths between cars.
+
+Name (Richard 28 Dec 2026): V8 Stox Racing (VSR), avoid copyright/formula/series issues until approval granted. Season follows similar championships to BriSCA F1 structure with generic names until approval: national points, world final, British championship, European, UK open, shootout/series, track championships - verify exact structure research, do not use protected branding in public build without approval.
+Final name: V8SR — V8 Stox Racing (Richard chose 28 Dec 2026).
+UI/menu: modern metallic and muddy (dark steel, brushed metal, shale splatter, gold/silver accents, readable phone/TV/controller navigation).

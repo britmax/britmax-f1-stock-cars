@@ -1,8 +1,8 @@
-; BritMax F1 Stock Cars - Godot project skeleton
+; V8SR — V8 Stox Racing - Godot project skeleton
 ; Target: Windows 7+ offline, web one-track demo, PS/Xbox gamepad + keyboard + touch
 config_version=5
 [application]
-config/name="BritMax F1 Stock Cars"
+config/name="V8SR — V8 Stox Racing"
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
