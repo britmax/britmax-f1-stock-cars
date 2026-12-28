@@ -37,7 +37,7 @@ button:active{background:#c9a227;color:#000}
 <div class="touch" id="touchR"><button data-k="down">BRAKE</button><button data-k="up">GAS</button><button data-k="shift">GEAR</button></div>
 <div id="menu"><div class="box panel">
 <h1>V8SR</h1><h2>V8 Stox Racing — Kings Lynn Demo</h2>
-<p>Small shale quarter-mile, counter-clockwise. No inner wall — four wheels on the infield and you spin.
+<p>Small shale quarter-mile, counter-clockwise. No inner wall — infield slightly slows you, no stoppage.
 Rolling start in grid order, 7 car lengths between grid slots. Locked diff, 2 gears + reverse, rev limiter. Single central seat.</p>
 <p><b>Keys:</b> WASD / arrows drive · E/Q gears · Space handbrake<br>
 <b>Touch:</b> on-screen buttons · <b>Controller:</b> PS/Xbox pad supported</p>
@@ -195,7 +195,7 @@ function updatePlayer(dt){const gp=gamepadInput();
    if(brake)player.v-=brake*dt*20;if(player.v<0)player.v=0;
    player.v=Math.min(player.v,GEAR_TOP[player.gear]+2);}
   if(onInfield&&Math.abs(player.v)>4){player.offTimer+=dt;
-   if(player.offTimer>.12){player.spin=1.7;player.offTimer=0;msg('Spun on infield — race continues!');}}
+   if(player.offTimer>.12){player.v*=Math.pow(.55,dt);msg('Infield — slowed, race continues');}}
   else player.offTimer=0;
   if(partlyOff)player.v*=Math.pow(.55,dt);}
  advance(player,dt);}

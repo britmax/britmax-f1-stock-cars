@@ -33,3 +33,4 @@ Single central seat only.
 Wing orientation: aerofoil correct way round for downforce, not backwards/take-off; shale sail tall sloping, sideplates number, check reference.
 Shale side reference: tall sail wing leaning, huge number sideplate, low nose, exposed front wheel, central cab, rear panel/bumper, nerf rail, wide rear tyre.
 Infield spin: race continues, no yellow for infield spin alone. Yellow only blocked track/upside down/stationary on racing line.
+Infield: slightly slows car only, no spin, no stoppage (Richard 28 Dec 2026, supersedes spin).
