@@ -30,3 +30,4 @@ Car reference Richard photos 28 Dec 2026 assets/reference: huge roof aerofoil nu
 Rear reference: flat vertical rear panel, heavy horizontal rear bumper, exposed rear axle/linkages below panel, wide rear tyres outside bodywork, nerf rails, cab/roll cage and wing supports above. Chase cam must show this, not generic stock car rear.
 HUD: no track map.
 Single central seat only.
+Wing orientation: aerofoil correct way round for downforce, not backwards/take-off; shale sail tall sloping, sideplates number, check reference.

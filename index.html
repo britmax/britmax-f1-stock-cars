@@ -124,7 +124,7 @@ function makeCar(colour,num,grade){const g=new THREE.Group(),css='#'+new THREE.C
   tyre.rotation.z=Math.PI/2;tyre.position.set(x,r,z);g.add(tyre);wheels.push(tyre);
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.42,r*.42,w+.03,12),mat(0xc9ced6,.5));
   hub.rotation.z=Math.PI/2;hub.position.copy(tyre.position);g.add(hub);});
- const wing=new THREE.Group();wing.position.set(0,3.05,-1.25);wing.rotation.x=-.42;
+ const wing=new THREE.Group();wing.position.set(0,3.05,-1.25);wing.rotation.x=.42;
  wing.add(box(2.9,.12,1.95,colour,0,0,0));
  [-1.48,1.48].forEach(x=>{const plate=new THREE.Mesh(new THREE.BoxGeometry(.1,1.65,2.05),
    [mat(colour),new THREE.MeshStandardMaterial({map:numberTexture(num,css),roughness:.7}),mat(colour),mat(colour),mat(colour),mat(colour)]);
