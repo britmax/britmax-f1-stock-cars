@@ -25,6 +25,11 @@ button:active{background:#c9a227;color:#000}
 .touch button{width:72px;height:72px;border-radius:50%;padding:0;font-size:15px;background:#000a;touch-action:none;user-select:none;-webkit-user-select:none}
 #touchL{left:14px}#touchR{right:14px;bottom:118px}
 @media(pointer:coarse){.touch{display:flex}#dash{bottom:118px}}
+#creator{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;font-size:14px}
+#creator label{background:#1118;border:1px solid #8a6d2f;border-radius:8px;padding:7px 9px}
+#creator select,#creator input{margin-left:6px;font-weight:800}
+#creator input[type=number]{width:64px}
+#build{font-size:12px;opacity:.75;letter-spacing:1px}
 #msg{position:fixed;z-index:6;bottom:14px;left:50%;transform:translateX(-50%);padding:8px 16px;font-weight:800;text-align:center}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -41,10 +46,20 @@ button:active{background:#c9a227;color:#000}
 Rolling start in grid order, 7 car lengths between grid slots. Locked diff, 2 gears + reverse, rev limiter. Single central seat.</p>
 <p><b>Keys:</b> WASD / arrows drive · E/Q gears · Space handbrake<br>
 <b>Touch:</b> on-screen buttons · <b>Controller:</b> PS/Xbox pad supported</p>
+<div id="creator">
+<label>Grade roof <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver</option></select></label>
+<label>Body <input id="cBody" type="color" value="#d7263d"></label>
+<label>Wing <input id="cWing" type="color" value="#d7263d"></label>
+<label>Accent <input id="cAccent" type="color" value="#f4d35e"></label>
+<label>Number <input id="cNum" type="number" min="1" max="999" value="7"></label>
+<label>Livery <select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
+</div>
 <button id="startBtn">START RACE</button>
+<p id="build"></p>
 </div></div>
 <script>
 'use strict';
+const BUILD='V8SR demo build 2026-12-28.2 — creator + handling + integrated rear';
 /* Kings Lynn shale ~396m paper-clip counter-clockwise. s=metres along, x lateral (+outside/fence right, -infield left). No inner wall. */
 const HALF_STRAIGHT=55,RADIUS=28,HALF_W=8,STRAIGHT=2*HALF_STRAIGHT,CURVE=Math.PI*RADIUS,LAP=2*STRAIGHT+2*CURVE;
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
@@ -101,8 +116,8 @@ function numberTexture(num,bg){const cv=document.createElement('canvas');cv.widt
  g.fillStyle=bg;g.fillRect(0,0,256,192);g.strokeStyle='#fff';g.lineWidth=10;g.strokeRect(6,6,244,180);
  g.fillStyle='#fff';g.font='900 118px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(String(num),128,102);
  return new THREE.CanvasTexture(cv);}
-const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xd7263d];
-function makeCar(colour,num,grade){const g=new THREE.Group(),css='#'+new THREE.Color(colour).getHexString();
+const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4]; // white yellow blue red silver
+function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??colour,accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group(),css='#'+new THREE.Color(colour).getHexString();
  /* BriSCA F1 proportions (metres, +z = front): 4.7 long, 2.5 over nerf rails,
     2.84 wheelbase, cab roof 1.72, shale sail wing top ~3.25. Front engine. */
  const cache=makeCar.cache||(makeCar.cache={geo:{},mat:{}});
@@ -118,10 +133,17 @@ function makeCar(colour,num,grade){const g=new THREE.Group(),css='#'+new THREE.C
  const STEEL=0x23262b,ALU=0xb9bfc7,DARK=0x111318;
  /* chassis + body: narrow centre body, wheels/nerf rails well outside it */
  B(1.5,.42,3.9,colour,0,.58,-.05);                       // main tub / side pods
- B(1.56,.5,1.15,colour,0,.72,-1.45);                     // rear bodywork
+ B(1.58,.62,1.5,colour,0,.78,-1.28);                     // rear bodywork, continuous with tub
+ B(1.5,.34,1.05,colour,0,1.12,-1.5,-.16);                // rear deck sloping cab -> rear panel
  B(1.34,.3,1.7,colour,0,.9,1.02,.1);                     // sloping bonnet (front low)
  B(1.2,.55,.14,DARK,0,.62,1.88);                         // radiator grille
- [-.79,.79].forEach(x=>B(.08,.62,2.5,colour,x,.68,-.55)); // flat side panels
+ [-.79,.79].forEach(x=>{B(.08,.78,3.55,colour,x,.72,-.28); // one continuous side panel nose-to-rear
+  B(.09,.34,1.25,colour,x,1.08,-1.42,-.14);});           // shoulder panel into rear panel
+ /* creator livery: accent stripes/checks/flames as bodywork, not decals floating off */
+ if(livery==='stripes')[-.84,.84].forEach(x=>{B(.05,.16,3.2,accent,x,.82,-.2);B(.05,.1,3.2,accent,x,.58,-.2);});
+ if(livery==='checks')[-.84,.84].forEach(x=>{for(let i=0;i<6;i++)if(i%2===0)B(.05,.3,.42,accent,x,.72,1.15-i*.48);});
+ if(livery==='flames')[-.84,.84].forEach(x=>{for(let i=0;i<5;i++)B(.05,.14+i*.05,.55,accent,x,.55+i*.07,1.25-i*.42,-.25);});
+ B(1.62,.14,.06,accent,0,1.28,-2.02);                     // rear panel accent tied into body
  /* FRONT engine: square air-filter scoop on bonnet, ahead of cab */
  B(.58,.24,.62,DARK,0,1.16,.92);B(.66,.07,.7,STEEL,0,1.31,.92);
  bar(-.45,.78,1.55,-.45,.45,1.95,.045,STEEL);bar(.45,.78,1.55,.45,.45,1.95,.045,STEEL);
@@ -146,10 +168,13 @@ function makeCar(colour,num,grade){const g=new THREE.Group(),css='#'+new THREE.C
  [-1.18,-.62,.62,1.18].forEach(x=>bar(x,.34,2.32,x,.94,2.3,.05,STEEL));
  [-.95,.95].forEach(x=>{bar(x,.9,2.3,x*.55,.72,1.55,.045,STEEL);bar(x,.38,2.3,x*.6,.42,1.6,.045,STEEL);});
  /* rear: flat panel, heavy bumper + top rail, exposed axle/diff below */
- B(1.66,.88,.13,colour,0,.98,-2.0);                                        // flat rear panel
- B(2.46,.4,.17,STEEL,0,.54,-2.32,0,0,0,.55);B(2.46,.11,.11,STEEL,0,.98,-2.3,0,0,0,.55);
- [-1.16,-.6,.6,1.16].forEach(x=>bar(x,.36,-2.32,x,1.0,-2.3,.05,STEEL));
- [-.9,.9].forEach(x=>bar(x,.95,-2.3,x*.62,.78,-1.7,.045,STEEL));
+ B(1.62,1.02,.14,colour,0,.96,-2.0);                                      // flat rear panel, same width as body
+ [-.8,.8].forEach(x=>B(.1,1.0,.55,colour,x,.92,-1.82));                    // rear corners wrap side panels into panel
+ B(2.46,.38,.16,STEEL,0,.52,-2.24,0,0,0,.55);B(2.46,.1,.1,STEEL,0,.9,-2.22,0,0,0,.55);
+ [-1.16,-.6,.6,1.16].forEach(x=>bar(x,.36,-2.24,x,.92,-2.22,.05,STEEL));
+ [-.9,.9].forEach(x=>{bar(x,.88,-2.22,x*.62,.8,-1.7,.045,STEEL);
+  bar(x*1.38,.86,-1.8,x*1.38,.88,-2.22,.045,STEEL);                       // nerf rail top joins rear bumper
+  bar(x*1.38,.52,-1.95,x*1.38,.52,-2.24,.055,STEEL);});                   // nerf rail lower joins rear bumper
  bar(-1.05,.44,-1.42,1.05,.44,-1.42,.07,STEEL);                            // rear axle
  B(.42,.42,.42,DARK,0,.44,-1.42);                                          // diff
  [-.55,.55].forEach(x=>{bar(x,.44,-1.42,x*.8,.62,-.75,.04,ALU);            // radius arms
@@ -175,10 +200,10 @@ function makeCar(colour,num,grade){const g=new THREE.Group(),css='#'+new THREE.C
  /* shale sail wing: front/leading edge LOW, trailing edge HIGH = downforce.
     Huge number sideplates, supports down to cab roof/rear body. */
  const wing=new THREE.Group();wing.position.set(0,2.52,-.82);wing.rotation.x=.4;g.add(wing);
- const wp=box(2.56,.07,1.62,colour,0,0,0);wing.add(wp);                    // main plane
- const flap=box(2.56,.06,.5,colour,0,.16,-.92);flap.rotation.x=.35;wing.add(flap);
+ const wp=box(2.56,.07,1.62,wingColour,0,0,0);wing.add(wp);                // main plane
+ const flap=box(2.56,.06,.5,wingColour,0,.16,-.92);flap.rotation.x=.35;wing.add(flap);
  [-1.31,1.31].forEach(x=>{const numMat=new THREE.MeshStandardMaterial({map:numberTexture(num,css),roughness:.65});
-  const mats=[M(colour),M(colour),M(colour),M(colour),M(colour),M(colour)];
+  const mats=[M(wingColour),M(wingColour),M(wingColour),M(wingColour),M(wingColour),M(wingColour)];
   mats[x>0?0:1]=numMat;                                                     // number on outer face
   const plate=new THREE.Mesh(new THREE.BoxGeometry(.08,1.38,1.9),mats);
   plate.position.set(x,.08,0);wing.add(plate);});
@@ -202,11 +227,27 @@ function makeCar(colour,num,grade){const g=new THREE.Group(),css='#'+new THREE.C
 const TOTAL_LAPS=16,FIELD=20,NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215];
 let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false;
 const keys={};
+const CREATOR_KEY='v8sr_creator_v1';
+let creator={grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
+try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){}
+function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
+function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
+ g.value=creator.grade;document.getElementById('cBody').value=creator.body;
+ document.getElementById('cWing').value=creator.wing;document.getElementById('cAccent').value=creator.accent;
+ document.getElementById('cNum').value=creator.num;document.getElementById('cLivery').value=creator.livery;
+ document.getElementById('build').textContent=BUILD;}
+function readCreatorUI(){creator={grade:+document.getElementById('cGrade').value,
+ body:document.getElementById('cBody').value,wing:document.getElementById('cWing').value,
+ accent:document.getElementById('cAccent').value,
+ num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
+ livery:document.getElementById('cLivery').value};saveCreator();}
 function setupRace(){cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;halfwayShown=false;raceTime=0;
  const order=[];for(let i=1;i<FIELD;i++)order.push(i);order.splice(11,0,0);
- order.forEach((di,slot)=>{const grade=Math.min(4,Math.floor(slot/5));
-  const colour=di===0?0xd7263d:new THREE.Color().setHSL((di*47%360)/360,.72,.48).getHex();
-  const mesh=makeCar(colour,NUMS[di],grade);scene.add(mesh);
+ order.forEach((di,slot)=>{const grade=di===0?creator.grade:Math.min(4,Math.floor(slot/5));
+  const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.72,.48).getHex();
+  const mesh=di===0?makeCar(colour,creator.num,grade,{wingColour:parseInt(creator.wing.slice(1),16),
+   accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
+   :makeCar(colour,NUMS[di],grade);scene.add(mesh);
   cars.push({di,slot,mesh,s:-slot*GRID_GAP,x:slot%2?2.6:-2.6,psi:0,v:11,lap:0,total:-slot*GRID_GAP,
    skill:.95+((di*37)%8)/100,gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6});});
  player=cars.find(c=>c.di===0);phase='formation';phaseTimer=18;
@@ -243,8 +284,8 @@ function updatePlayer(dt){const gp=gamepadInput();
  if(player.spin>0){player.spin-=dt;player.psi+=dt*7;player.v*=Math.pow(.25,dt);
   if(player.spin<=0){player.psi=0;player.x=Math.max(player.x,-HALF_W+2.5);msg('Recovered — get back on the shale!');}}
  else{const authority=clamp(1.15-Math.abs(player.v)/55,.45,1.15);
-  player.psi=lerp(player.psi,steer*.42*authority*(onInfield?.75:1),1-Math.pow(.0015,dt));
-  if(p.curve&&gas>.4&&player.v>12)player.psi-=dt*.16; // locked-diff oversteer
+  player.psi=lerp(player.psi,steer*.40*authority*(onInfield?.75:1),1-Math.pow(.004,dt)); // smoother, momentum-friendly
+  if(p.curve&&gas>.4&&player.v>12)player.psi-=dt*.11; // locked-diff oversteer, balanced
   if(keys.hand)player.psi-=dt*.9;
   const rpm=engineRpm(player),limiter=rpm>=6750;player.rpm=limiter?6400+Math.random()*400:rpm;if(limiter&&player.gear===1)msg('Rev limiter — press E for 2nd gear!');
   if(phase==='formation'){ // rolling bunch-up from 7-length grid slots to race formation
@@ -257,8 +298,8 @@ function updatePlayer(dt){const gp=gamepadInput();
   else if(player.gear===-1){player.v=Math.max(-GEAR_TOP[-1],player.v-(gas*9+2)*dt);
    if(brake)player.v=Math.min(0,player.v+brake*dt*16);}
   else{player.v+=(limiter?0:gas*(player.gear===1?13.5:9.5))*dt;
-   player.v-=player.v*Math.abs(player.v)*.0016*dt;player.v-=dt*(p.curve?1.1:.25);
-   if(p.curve&&player.v>20)player.v-=dt*(player.v-20)*1.2; // shale bend grip limit
+   player.v-=player.v*Math.abs(player.v)*.0016*dt;player.v-=dt*(p.curve?.55:.2); // less bend scrub, keep momentum
+   if(p.curve&&player.v>21.5)player.v-=dt*(player.v-21.5)*.7; // shale bend grip limit, gentler
    if(brake)player.v-=brake*dt*20;if(player.v<0)player.v=0;
    player.v=Math.min(player.v,GEAR_TOP[player.gear]+2);}
   if(onInfield&&Math.abs(player.v)>4){player.offTimer+=dt;
@@ -271,8 +312,8 @@ function aiTargetSpeed(c){let top=(trackPoint(c.s+26,0).curve?23:37)*c.skill;
   top=c.slot===0?8:clamp(8+(desired-c.total)*.22,5,38);}
  if(flag==='yellow')top=2.24;
  for(const o of cars){if(o===c)continue;const gap=o.total-c.total;
-  if(gap>0&&gap<13&&Math.abs(o.x-c.x)<2.1){top=Math.min(top,Math.max(o.v-1,phase==='racing'?9:2));
-   c.lane=clamp(c.lane+(o.x>=c.x?-2.4:2.4)*.02,-5.6,5.6);}}
+  if(gap>0&&gap<18&&Math.abs(o.x-c.x)<2.1){top=Math.min(top,Math.max(o.v-.4,phase==='racing'?11:2));
+   c.lane=clamp(c.lane+(o.x>=c.x?-3.2:3.2)*.035,-5.6,5.6);}} // earlier lane move, less concertina
  return top;}
 function updateAI(c,dt){if(c.spin>0){c.spin-=dt;c.psi+=dt*6;c.v*=Math.pow(.3,dt);advance(c,dt);return;}
  const top=aiTargetSpeed(c);c.v+=clamp(top-c.v,-16*dt,(phase==='formation'?14:8.5)*dt*(.9+c.skill*.2));
@@ -283,7 +324,7 @@ function contact(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++
  const a=cars[i],b=cars[j],ds=b.total-a.total,dx=b.x-a.x;
  if(Math.abs(ds)<4.7&&Math.abs(dx)<2.05){const push=(2.05-Math.abs(dx))*.5*Math.sign(dx||1);
   a.x-=push;b.x+=push;const rear=ds>0?a:b,front=ds>0?b:a;
-  front.v+=Math.max(0,rear.v-front.v)*.35;rear.v*=.94;
+  front.v+=Math.max(0,rear.v-front.v)*.55;rear.v*=.975; // bumper push transfers momentum, does not kill it
   if(rear===player||front===player)msg('Contact! Use the bumper, protect the inside.');}}}
 function triggerYellow(label){if(phase!=='racing'||flag==='yellow')return;
  setFlag('yellow',label);yellowTimer=6;msg('Yellow waved — slow to 5 mph, no overtaking, prepare to stop.');}
@@ -326,13 +367,14 @@ function update(dt){if(phase==='menu')return;raceTime+=dt;
  document.getElementById('rpmfill').style.width=((rpm-1000)/5800*100)+'%';
  document.getElementById('rpmText').textContent=Math.round(rpm)+' rpm'+(rpm>=6400?' · LIMITER':'');}
 buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);
-document.getElementById('startBtn').onclick=()=>{document.getElementById('menu').style.display='none';setupRace();};
+syncCreatorUI();
+document.getElementById('startBtn').onclick=()=>{readCreatorUI();document.getElementById('menu').style.display='none';setupRace();};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 let last=performance.now();
 function loop(now){const dt=clamp((now-last)/1000,0,.033);last=now;
  if(phase!=='menu')update(dt);renderer.render(scene,camera);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
-window.__V8SR={trackPoint,LAP,GRID_GAP,get cars(){return cars},get player(){return player},
+window.__V8SR={BUILD,trackPoint,LAP,GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
 </script></body></html>
