@@ -172,7 +172,7 @@ function advance(c,dt){const ds=c.v*Math.cos(c.psi)*dt;c.s+=ds;c.total+=ds;c.x+=
 function updatePlayer(dt){const gp=gamepadInput();
  const steer=clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1);
  const gas=Math.max(keys.up?1:0,gp.gas),brake=Math.max(keys.down?1:0,gp.brake);
- const p=trackPoint(player.s,player.x),onInfield=player.x<-HALF_W+1.1,partlyOff=player.x<-HALF_W+2.2;
+ const p=trackPoint(player.s,player.x),onInfield=player.x<-HALF_W,partlyOff=player.x<-HALF_W;
  if(player.spin>0){player.spin-=dt;player.psi+=dt*7;player.v*=Math.pow(.25,dt);
   if(player.spin<=0){player.psi=0;player.x=Math.max(player.x,-HALF_W+2.5);msg('Recovered — get back on the shale!');}}
  else{const authority=clamp(1.15-Math.abs(player.v)/55,.45,1.15);
@@ -252,7 +252,7 @@ function update(dt){if(phase==='menu')return;raceTime+=dt;
  const order=[...cars].sort((a,b)=>b.total-a.total);
  document.getElementById('hudText').innerHTML='Kings Lynn — shale quarter-mile<br>Position <b>'+
   (order.indexOf(player)+1)+'/'+FIELD+'</b> · Lap '+clamp(player.lap+1,1,TOTAL_LAPS)+'/'+TOTAL_LAPS+
-  '<br>Locked diff · '+(player.x<-HALF_W+1.1?'<span style="color:#ff6b6b">INFIELD — NO GRIP!</span>':'on the shale');
+  '<br>Locked diff · '+(player.x<-HALF_W?'<span style="color:#ff6b6b">INFIELD — NO GRIP!</span>':'on the shale');
  document.getElementById('speed').textContent=Math.round(Math.abs(player.v)*2.237);
  document.getElementById('gear').textContent=player.gear===-1?'R':player.gear;
  const rpm=player.rpm||1000;
