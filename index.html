@@ -91,7 +91,7 @@ html,body{height:100dvh}
 <div id="msg" class="panel">Rolling start — hold your grid slot</div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="down">BRAKE</button><button data-k="up">GAS</button><button data-k="shift">GEAR</button></div>
-<div id="viewBar"><button id="camBtn">CAM: Chase</button><button id="replayBtn">REPLAY</button><button id="resetBtn">RESET</button></div>
+<div id="viewBar"><button id="camBtn">CAM: Chase</button><button id="replayBtn">REPLAY</button><button id="resetBtn">RESET</button><button id="assistBtn">PACE ASSIST: ON</button></div>
 <div id="resetBar" class="panel"><b>Reset options</b><button id="resetCarBtn">Reset Car to Track</button><button id="restartRaceBtn">Restart Race</button><button id="resetCancelBtn">Cancel</button></div>
 <div id="replayBar" class="panel">
 <div id="rpLabel">REPLAY</div>
@@ -105,7 +105,7 @@ html,body{height:100dvh}
 <h1>V8SR</h1><h2>V8 Stox Racing — Kings Lynn Demo</h2>
 <p>Small shale quarter-mile, counter-clockwise. No inner wall — infield slightly slows you, no stoppage.
 Rolling start in grid order, 7 car lengths between grid slots. Locked diff, 2 gears + reverse, rev limiter. Single central seat.</p>
-<p><b>Keys:</b> WASD / arrows drive · E/Q gears · Space handbrake · C camera · V replay · R reset car · Shift+R restart<br>
+<p><b>Keys:</b> WASD / arrows drive · E/Q gears · Space handbrake · C camera · V replay · T pace assist · R reset car · Shift+R restart<br>
 <b>Touch:</b> on-screen buttons · <b>Controller:</b> PS/Xbox pad supported</p>
 <div id="creator">
 <label>Grade roof <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver</option></select></label>
@@ -120,7 +120,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, 2 ge
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.6 — multiple cameras, replay, reset';
+const BUILD='V8SR demo build 2026-12-28.7 — rolling-start controls';
 /* Kings Lynn shale ~396m paper-clip counter-clockwise. s=metres along, x lateral (+outside/fence right, -infield left). No inner wall. */
 const HALF_STRAIGHT=55,RADIUS=28,HALF_W=8,STRAIGHT=2*HALF_STRAIGHT,CURVE=Math.PI*RADIUS,LAP=2*STRAIGHT+2*CURVE;
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
@@ -286,7 +286,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
    geo.setIndex(b.idx);g.add(new THREE.Mesh(geo,material));}}
  g.userData.wheels=wheels;return g;}
 const TOTAL_LAPS=16,FIELD=20,NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215];
-let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false;let formationT=0,formGap=9,formMin=18,lastFormSec=-1;
+let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false;let formationT=0,formGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
 const keys={};
 const CREATOR_KEY='v8sr_creator_v1';
 let creator={grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
@@ -313,14 +313,14 @@ function setupRace(){if(typeof replay!=='undefined'&&replay.active)exitReplay();
    skill:.95+((di*37)%8)/100,gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,
    px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0});});
  player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;formGap=9;formMin=18;lastFormSec=-1;
- setFlag('green','FORMATION — ROLLING START');msg('Rolling start — grid order, 7 car lengths apart. Hold your slot!');}
+ setFlag('green','FORMATION — ROLLING START');msg('Rolling start — full gas/brake/steer. Pace assist gentle (T toggles).');}
 function setFlag(f,label){flag=f;const el=document.getElementById('flag');
  el.className='panel '+(f==='yellow'?'yellow':f==='cheq'?'cheq':'green');el.textContent=label||f.toUpperCase();
  if(flagMat)flagMat.color.set(f==='yellow'?0xffd60a:f==='cheq'?0xffffff:0x1d9e42);}
 function msg(t){document.getElementById('msg').textContent=t;}
 const KEYMAP={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right',' ':'hand'};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(handleResetKey(k,e.shiftKey)||handleCamReplayKey(k)){e.preventDefault();return;}if(KEYMAP[k]){keys[KEYMAP[k]]=true;e.preventDefault();}
- if(k==='e')shiftGear(1);if(k==='q')shiftGear(-1);});
+ if(k==='t')toggleAssist();if(k==='e')shiftGear(1);if(k==='q')shiftGear(-1);});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(KEYMAP[k])keys[KEYMAP[k]]=false;});
 document.querySelectorAll('.touch button').forEach(b=>{const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}
@@ -377,7 +377,8 @@ function updatePlayer(dt){const gp=gamepadInput();
  const steerIn=clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1);
  const gas=Math.max(keys.up?1:0,gp.gas),brake=Math.max(keys.down?1:0,gp.brake);
  const hand=!!keys.hand;
- player.steerSm+=clamp(steerIn-player.steerSm,-3.2*dt,3.2*dt); // wheel turns, not teleports
+ player.steerSm+=clamp(steerIn-player.steerSm,-6*dt,6*dt); // full responsive wheel, incl formation
+ if(phase==='formation'&&(gas>.05||brake>.05||Math.abs(steerIn)>.05))assistPause=1.2;else assistPause=Math.max(0,assistPause-dt);
  const steps=2,h=dt/steps;
  for(let i=0;i<steps;i++){
   const onInfield=player.x<-HALF_W;
@@ -388,7 +389,7 @@ function updatePlayer(dt){const gp=gamepadInput();
   /* steering -> yaw rate (bicycle model). Right steer = yaw decreases in
      this world frame. Speed caps the rate; countersteer is just steer. */
   const gripRate=onInfield?2.2:5.5;                            // shale slide vs infield slop
-  let yawTarget=-player.steerSm*clamp(Math.abs(fSpeed)*.045,0,.92); // grip-capped turn rate
+  let yawTarget=-player.steerSm*clamp(.28+Math.abs(fSpeed)*.045,0,.95); // steer works at formation pace // grip-capped turn rate
   if(gas>.3&&Math.abs(fSpeed)>7&&player.gear>0)                // locked diff: power oversteer
    yawTarget+=-player.steerSm*gas*.08;
   if(hand&&Math.abs(fSpeed)>4)yawTarget+=-player.steerSm*.35;  // handbrake flick
@@ -404,8 +405,14 @@ function updatePlayer(dt){const gp=gamepadInput();
   const limiter=rpm>=6750;player.rpm=limiter?6400+Math.random()*400:rpm;
   if(limiter&&player.gear===1&&phase==='racing')msg('Rev limiter — press E for 2nd gear!');
   let accel=0;
-  if(phase==='formation'){const target=formationTarget(player)+gas*2.5-brake*5;
-   accel=clamp((target-fSpeed)*1.6,-9,4.5);}
+  if(phase==='formation'){
+   if(player.gear===-1){accel=-gas*8*Math.max(0,1-Math.abs(fSpeed)/9.5);
+    if(brake)accel+=brake*18*Math.sign(fSpeed||1);}
+   else{accel=(!limiter?gas*(player.gear===1?14*Math.max(0,1-fSpeed/29):9.5*Math.max(0,1-fSpeed/44)):0)
+     -brake*19*Math.sign(fSpeed||1); // FULL gas/brake, same as racing
+    if(assistEnabled&&assistPause<=0&&gas<.05&&brake<.05)
+     accel+=clamp((formationTarget(player)-fSpeed)*.55,-1.8,1.8);} // gentle nudge, never fights
+  }
   else if(flag==='yellow'){accel=gas*4-brake*16;if(fSpeed>2.24)accel-=10;}
   else if(player.gear===-1){accel=-gas*8*Math.max(0,1-Math.abs(fSpeed)/9.5);
    if(brake)accel+=brake*18*Math.sign(fSpeed||1);}
@@ -414,7 +421,7 @@ function updatePlayer(dt){const gp=gamepadInput();
   if(phase==='racing'&&flag!=='yellow'&&brake&&player.gear>0)
    accel-=brake*19*Math.sign(fSpeed||1);                       // brake stops, never reverses
   fSpeed+=accel*h;
-  if(brake&&phase==='racing'&&Math.abs(fSpeed)<.6&&gas<.1)fSpeed=0; // held on brake
+  if(brake&&(phase==='racing'||phase==='formation')&&Math.abs(fSpeed)<.6&&gas<.1)fSpeed=0; // held on brake
   /* drag + rolling + infield slight slow (only when actually on it) */
   const drag=.035+.0011*Math.abs(fSpeed)+(onInfield?.30:0);
   fSpeed-=fSpeed*drag*h;
@@ -705,7 +712,10 @@ function resetCarToTrack(){hideResetBar();
  msg('Reset to track — go!  (R = reset car · Shift+R = restart race)');}
 function restartRace(){hideResetBar();setupRace();msg('Race restarted — rolling start.');}
 function hideResetBar(){document.getElementById('resetBar').classList.remove('on');}
-function wireReset(){document.getElementById('resetBtn').onclick=()=>{
+function toggleAssist(){assistEnabled=!assistEnabled;assistPause=0;
+ document.getElementById('assistBtn').textContent='PACE ASSIST: '+(assistEnabled?'ON':'OFF');
+ msg('Pace assist '+(assistEnabled?'ON — gentle nudge only, your pedals always win':'OFF — full manual')); }
+function wireReset(){document.getElementById('assistBtn').onclick=toggleAssist;document.getElementById('resetBtn').onclick=()=>{
   document.getElementById('resetBar').classList.toggle('on');};
  document.getElementById('resetCarBtn').onclick=resetCarToTrack;
  document.getElementById('restartRaceBtn').onclick=restartRace;
@@ -719,7 +729,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
   const sec=Math.floor(formationT);
   if(sec!==lastFormSec){lastFormSec=sec;
    setFlag('green',formationT<formMin?'FORMATION — ROLLING START':'FORMATION — GREEN SOON, HOLD YOUR SLOT');}
-  const bunched=cars.every(c=>Math.abs(formationDesired(c)-c.total)<9);
+  const bunched=cars.filter(c=>Math.abs(formationDesired(c)-c.total)<11).length>=Math.ceil(FIELD*.8); // player manual pace cannot stall green
   if((bunched&&formationT>=formMin)||formationT>=42){const base=cars[0].total;cars.forEach(c=>{c.total-=base;c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);});
    phase='racing';setFlag('green','GREEN FLAG — GO!');msg('GREEN! Counter-clockwise, infield on your left. E = gear up.');}}
  else if(phase==='racing'||phase==='finished'){updatePlayer(dt);
@@ -740,8 +750,12 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
  updateCamera(dt);
  if(flagMesh)flagMesh.rotation.y=Math.sin(raceTime*(flag==='yellow'?11:5))*.55;
  const order=[...cars].sort((a,b)=>b.total-a.total);
+ const formHud=phase==='formation'?(()=>{const gap=formationDesired(player)-player.total;
+   return '<br><b>FORMATION</b> pace '+Math.round(formationTarget(player)*2.237)+' mph · you '+Math.round(Math.abs(player.v)*2.237)+
+   ' mph · slot '+(gap>=0?'+':'')+gap.toFixed(0)+'m<br>Assist '+(assistEnabled?(assistPause>0?'paused — you are driving':'gentle ON'):'OFF')+
+   ' (T) · full gas/brake/steer';})():'';
  document.getElementById('hudText').innerHTML='Kings Lynn — shale quarter-mile<br>Position <b>'+
-  (order.indexOf(player)+1)+'/'+FIELD+'</b> · Lap '+clamp(player.lap+1,1,TOTAL_LAPS)+'/'+TOTAL_LAPS+
+  (order.indexOf(player)+1)+'/'+FIELD+'</b> · Lap '+clamp(player.lap+1,1,TOTAL_LAPS)+'/'+TOTAL_LAPS+formHud+
   '<br>Cam '+CAM_LABELS[CAM_MODES[camIdx]]+' (C) · Replay (V) · Reset (R)<br>Locked diff · '+(player.x<-HALF_W?'<span style="color:#ff6b6b">INFIELD — NO GRIP!</span>':'on the shale');
  document.getElementById('speed').textContent=Math.round(Math.abs(player.v)*2.237);
  document.getElementById('gear').textContent=player.gear===-1?'R':player.gear;
