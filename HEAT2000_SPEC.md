@@ -22,3 +22,4 @@ Starting grid spacing: 7 car lengths between cars.
 Name (Richard 28 Dec 2026): V8 Stox Racing (VSR), avoid copyright/formula/series issues until approval granted. Season follows similar championships to BriSCA F1 structure with generic names until approval: national points, world final, British championship, European, UK open, shootout/series, track championships - verify exact structure research, do not use protected branding in public build without approval.
 Final name: V8SR — V8 Stox Racing (Richard chose 28 Dec 2026).
 UI/menu: modern metallic and muddy (dark steel, brushed metal, shale splatter, gold/silver accents, readable phone/TV/controller navigation).
+Track scenes: 2D cardboard-cutout look-3D (billboards/layers) for performance Win7; venue select aerial shot photo-quality (original render or licensed photo only).
