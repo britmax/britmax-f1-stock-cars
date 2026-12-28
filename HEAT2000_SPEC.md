@@ -23,3 +23,10 @@ Name (Richard 28 Dec 2026): V8 Stox Racing (VSR), avoid copyright/formula/series
 Final name: V8SR — V8 Stox Racing (Richard chose 28 Dec 2026).
 UI/menu: modern metallic and muddy (dark steel, brushed metal, shale splatter, gold/silver accents, readable phone/TV/controller navigation).
 Track scenes: 2D cardboard-cutout look-3D (billboards/layers) for performance Win7; venue select aerial shot photo-quality (original render or licensed photo only).
+Kings Lynn: shale/dirt track (Richard correction 28 Dec 2026).
+Surfaces locked Richard 28 Dec 2026: Ringwood tarmac, Skegness tarmac, Cowdenbeath tarmac, Foxhall tarmac, Grimley tarmac, Swaffham tarmac. Kings Lynn dirt/shale.
+No inner fence/wall any track. Infield no grip; car with 4 wheels off track spins.
+Car reference Richard photos 28 Dec 2026 assets/reference: huge roof aerofoil number sideplates, exposed front V8 air filter, central cab roll cage, open wheels wide rears, nerf rails, front/rear bumpers, side exhaust, aluminium panels, Harris chassis, Doug Nash 2-speed, American Racer/rally tyres, 1350kg, Chevy V8 650bhp 6L diagram. Generic liveries no copied sponsor/driver branding without approval.
+Rear reference: flat vertical rear panel, heavy horizontal rear bumper, exposed rear axle/linkages below panel, wide rear tyres outside bodywork, nerf rails, cab/roll cage and wing supports above. Chase cam must show this, not generic stock car rear.
+HUD: no track map.
+Single central seat only.
