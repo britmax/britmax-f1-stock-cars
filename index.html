@@ -103,34 +103,101 @@ function numberTexture(num,bg){const cv=document.createElement('canvas');cv.widt
  return new THREE.CanvasTexture(cv);}
 const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xd7263d];
 function makeCar(colour,num,grade){const g=new THREE.Group(),css='#'+new THREE.Color(colour).getHexString();
- g.add(box(2.0,.5,4.6,colour,0,.62,-.1));g.add(box(1.65,.75,1.7,colour,0,.95,1.35));
- const filter=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,16),mat(0x222222));filter.position.set(0,1.45,1.5);g.add(filter);
- g.add(box(1.9,1.05,.16,colour,0,1.05,-2.28));       // flat rear panel
- g.add(box(2.45,.42,.3,0x1c1c1c,0,.52,-2.62));       // heavy rear bumper
- g.add(box(2.3,.38,.28,0x1c1c1c,0,.55,2.55));
- [-1.24,1.24].forEach(x=>{g.add(box(.16,.3,4.5,0xd8dde3,x,.6,0));g.add(box(.14,.14,4.5,0x2a2a2a,x,.95,0));}); // nerf rails
- g.add(box(1.5,.16,1.5,GRADE_ROOF[grade],0,1.98,-.45));
- [[-.72,.25],[.72,.25],[-.72,-1.15],[.72,-1.15]].forEach(([x,z])=>g.add(box(.13,1.15,.13,0x1c1c1c,x,1.45,z)));
- g.add(box(.72,.85,.18,0x14161c,0,1.25,-.95));       // SINGLE central seat back
- g.add(box(.72,.16,.7,0x14161c,0,.92,-.6));          // SINGLE central seat base
- g.add(box(.62,.72,.42,0x24304a,0,1.32,-.55));       // driver centred
- const helmet=new THREE.Mesh(new THREE.SphereGeometry(.31,16,14),mat(colour,.5));helmet.position.set(0,1.82,-.55);g.add(helmet);
- const sw=new THREE.Mesh(new THREE.TorusGeometry(.3,.045,8,20),mat(0x111111));sw.position.set(0,1.35,.05);sw.rotation.x=-.5;g.add(sw);
- [-.55,.55].forEach(x=>g.add(box(.15,.15,1.6,0x9aa0a8,x,.38,-1.9)));
- g.add(box(2.1,.16,.16,0x333333,0,.48,-1.65));
+ /* BriSCA F1 proportions (metres, +z = front): 4.7 long, 2.5 over nerf rails,
+    2.84 wheelbase, cab roof 1.72, shale sail wing top ~3.25. Front engine. */
+ const cache=makeCar.cache||(makeCar.cache={geo:{},mat:{}});
+ const M=(c,r=.85)=>cache.mat[c+'/'+r]||(cache.mat[c+'/'+r]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.18}));
+ const B=(w,h,d,c,x=0,y=0,z=0,rx=0,ry=0,rz=0,r=.85)=>{const k=w+','+h+','+d;
+  const m=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.BoxGeometry(w,h,d)),M(c,r));
+  m.position.set(x,y,z);m.rotation.set(rx,ry,rz);g.add(m);return m;};
+ const bar=(x1,y1,z1,x2,y2,z2,rad,c)=>{const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),
+  d=b.clone().sub(a),len=d.length(),k='c'+rad+','+len.toFixed(3);
+  const m=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(rad,rad,len,7)),M(c,.6));
+  m.position.copy(a).add(b).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m);return m;};
+ const STEEL=0x23262b,ALU=0xb9bfc7,DARK=0x111318;
+ /* chassis + body: narrow centre body, wheels/nerf rails well outside it */
+ B(1.5,.42,3.9,colour,0,.58,-.05);                       // main tub / side pods
+ B(1.56,.5,1.15,colour,0,.72,-1.45);                     // rear bodywork
+ B(1.34,.3,1.7,colour,0,.9,1.02,.1);                     // sloping bonnet (front low)
+ B(1.2,.55,.14,DARK,0,.62,1.88);                         // radiator grille
+ [-.79,.79].forEach(x=>B(.08,.62,2.5,colour,x,.68,-.55)); // flat side panels
+ /* FRONT engine: square air-filter scoop on bonnet, ahead of cab */
+ B(.58,.24,.62,DARK,0,1.16,.92);B(.66,.07,.7,STEEL,0,1.31,.92);
+ bar(-.45,.78,1.55,-.45,.45,1.95,.045,STEEL);bar(.45,.78,1.55,.45,.45,1.95,.045,STEEL);
+ /* cab: grade-colour roof, cage pillars, mesh screens, SINGLE central seat */
+ B(1.28,.1,1.3,GRADE_ROOF[grade],0,1.72,-.48,0,0,0,.55); // grade roof
+ [[-.6,.12],[.6,.12],[-.6,-1.08],[.6,-1.08]].forEach(([x,z])=>bar(x,.82,z,x*.92,1.7,z+(z>0?-.12:.05),.055,STEEL));
+ bar(-.6,1.68,.02,.6,1.68,.02,.05,STEEL);bar(-.6,1.68,-1.02,.6,1.68,-1.02,.05,STEEL);
+ const meshMat=new THREE.MeshBasicMaterial({color:0x2b2f36,wireframe:true,transparent:true,opacity:.85});
+ const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.72,9,6),meshMat);
+ screen.position.set(0,1.32,.08);screen.rotation.x=-.18;g.add(screen);       // front mesh
+ [-.63,.63].forEach(x=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.68,8,5),meshMat);
+  s.position.set(x,1.32,-.48);s.rotation.y=Math.PI/2;g.add(s);});          // side mesh
+ [-.72,.72].forEach(x=>B(.07,.95,.85,colour,x,1.22,-1.12,.32));            // cab rear sail panels
+ B(.66,.9,.16,0x14161c,0,1.18,-.92);B(.66,.15,.62,0x14161c,0,.86,-.62);   // single seat
+ B(.56,.66,.4,0x24304a,0,1.24,-.6);                                        // driver, centred
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.27,14,12),M(colour,.45));
+ helmet.position.set(0,1.68,-.62);g.add(helmet);
+ const sw=new THREE.Mesh(new THREE.TorusGeometry(.26,.04,7,18),M(DARK,.7));
+ sw.position.set(0,1.28,-.08);sw.rotation.x=-.55;g.add(sw);
+ /* front bumper: full-width flat bar, top rail, uprights, diagonal braces */
+ B(2.5,.36,.15,STEEL,0,.5,2.32,0,0,0,.55);B(2.5,.12,.12,STEEL,0,.92,2.3,0,0,0,.55);
+ [-1.18,-.62,.62,1.18].forEach(x=>bar(x,.34,2.32,x,.94,2.3,.05,STEEL));
+ [-.95,.95].forEach(x=>{bar(x,.9,2.3,x*.55,.72,1.55,.045,STEEL);bar(x,.38,2.3,x*.6,.42,1.6,.045,STEEL);});
+ /* rear: flat panel, heavy bumper + top rail, exposed axle/diff below */
+ B(1.66,.88,.13,colour,0,.98,-2.0);                                        // flat rear panel
+ B(2.46,.4,.17,STEEL,0,.54,-2.32,0,0,0,.55);B(2.46,.11,.11,STEEL,0,.98,-2.3,0,0,0,.55);
+ [-1.16,-.6,.6,1.16].forEach(x=>bar(x,.36,-2.32,x,1.0,-2.3,.05,STEEL));
+ [-.9,.9].forEach(x=>bar(x,.95,-2.3,x*.62,.78,-1.7,.045,STEEL));
+ bar(-1.05,.44,-1.42,1.05,.44,-1.42,.07,STEEL);                            // rear axle
+ B(.42,.42,.42,DARK,0,.44,-1.42);                                          // diff
+ [-.55,.55].forEach(x=>{bar(x,.44,-1.42,x*.8,.62,-.75,.04,ALU);            // radius arms
+  bar(x*1.35,.78,-1.15,x*1.05,.46,-1.42,.045,0x1d4e89);});                // shocks
+ bar(-.95,.38,1.42,.95,.38,1.42,.06,STEEL);                                // front axle
+ [-.6,.6].forEach(x=>bar(x*1.3,.72,1.15,x,.4,1.42,.04,0xb02a30));
+ /* nerf rails both sides: two longitudinals + uprights + diagonals */
+ [-1.24,1.24].forEach(x=>{bar(x,.52,1.95,x,.52,-1.95,.055,STEEL);bar(x,.86,1.55,x,.86,-1.8,.045,STEEL);
+  [-1.8,-.9,0,.9,1.8].forEach(z=>bar(x,.3,z,x,.88,z,.04,STEEL));
+  bar(x,.52,1.95,x*.62,.55,1.6,.04,STEEL);bar(x,.52,-1.95,x*.62,.55,-1.65,.04,STEEL);});
+ /* side exhaust + muffler (right side, low, inside nerf rail) */
+ const exh=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1.7,10),M(0x8a6a4a,.5));
+ exh.rotation.x=Math.PI/2;exh.position.set(.92,.34,-.35);g.add(exh);
+ const muff=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.72,12),M(0x6e5636,.55));
+ muff.rotation.x=Math.PI/2;muff.position.set(.92,.34,-.75);g.add(muff);
+ /* wheels: wide rears outside bodywork, narrower fronts, steel hubs */
  const wheels=[];
- [[-1.02,1.55,.40,.34],[1.02,1.55,.40,.34],[-1.14,-1.65,.52,.52],[1.14,-1.65,.52,.52]].forEach(([x,z,r,w])=>{
-  const tyre=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,20),mat(0x121212,1));
+ [[-.98,1.42,.37,.36],[.98,1.42,.37,.36],[-1.0,-1.42,.45,.5],[1.0,-1.42,.45,.5]].forEach(([x,z,r,w])=>{
+  const k='t'+r+','+w,tyre=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(r,r,w,22)),M(0x141414,1));
   tyre.rotation.z=Math.PI/2;tyre.position.set(x,r,z);g.add(tyre);wheels.push(tyre);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.42,r*.42,w+.03,12),mat(0xc9ced6,.5));
+  const hk='h'+r+','+w,hub=new THREE.Mesh(cache.geo[hk]||(cache.geo[hk]=new THREE.CylinderGeometry(r*.46,r*.46,w+.04,14)),M(ALU,.45));
   hub.rotation.z=Math.PI/2;hub.position.copy(tyre.position);g.add(hub);});
- const wing=new THREE.Group();wing.position.set(0,3.05,-1.25);wing.rotation.x=.42;
- wing.add(box(2.9,.12,1.95,colour,0,0,0));
- [-1.48,1.48].forEach(x=>{const plate=new THREE.Mesh(new THREE.BoxGeometry(.1,1.65,2.05),
-   [mat(colour),new THREE.MeshStandardMaterial({map:numberTexture(num,css),roughness:.7}),mat(colour),mat(colour),mat(colour),mat(colour)]);
-  plate.position.set(x,-.15,0);wing.add(plate);});
- g.add(wing);
- [-.8,.8].forEach(x=>{const strut=box(.12,1.25,.12,0x1c1c1c,x,2.45,-1.05);strut.rotation.x=.25;g.add(strut);});
+ /* shale sail wing: front/leading edge LOW, trailing edge HIGH = downforce.
+    Huge number sideplates, supports down to cab roof/rear body. */
+ const wing=new THREE.Group();wing.position.set(0,2.52,-.82);wing.rotation.x=.4;g.add(wing);
+ const wp=box(2.56,.07,1.62,colour,0,0,0);wing.add(wp);                    // main plane
+ const flap=box(2.56,.06,.5,colour,0,.16,-.92);flap.rotation.x=.35;wing.add(flap);
+ [-1.31,1.31].forEach(x=>{const numMat=new THREE.MeshStandardMaterial({map:numberTexture(num,css),roughness:.65});
+  const mats=[M(colour),M(colour),M(colour),M(colour),M(colour),M(colour)];
+  mats[x>0?0:1]=numMat;                                                     // number on outer face
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(.08,1.38,1.9),mats);
+  plate.position.set(x,.08,0);wing.add(plate);});
+ [[-.55,.25],[.55,.25],[-.55,-1.15],[.55,-1.15]].forEach(([x,z])=>
+  bar(x,1.72,z,x*1.35,2.42,-.82+(z>0?.45:-.45),.04,STEEL));                 // wing supports
+ /* merge static detail by material: ~90 parts -> ~12 draw calls/car (wheels stay live) */
+ {const keep=new Set(wheels),buckets=new Map();
+  for(const child of [...g.children]){if(!(child instanceof THREE.Mesh)||keep.has(child)||Array.isArray(child.material)||!child.geometry.attributes)continue;
+   child.updateMatrix();const geo=child.geometry.clone().applyMatrix4(child.matrix);
+   let b=buckets.get(child.material);if(!b){b={pos:[],norm:[],uv:[],idx:[],off:0};buckets.set(child.material,b);}
+   b.pos.push(...geo.attributes.position.array);b.norm.push(...geo.attributes.normal.array);
+   if(geo.attributes.uv)b.uv.push(...geo.attributes.uv.array);
+   const idx=geo.index?geo.index.array:[...Array(geo.attributes.position.count).keys()];
+   for(const i of idx)b.idx.push(i+b.off);b.off+=geo.attributes.position.count;g.remove(child);}
+  for(const [material,b] of buckets){const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));
+   geo.setAttribute('normal',new THREE.Float32BufferAttribute(b.norm,3));
+   if(b.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
+   geo.setIndex(b.idx);g.add(new THREE.Mesh(geo,material));}}
  g.userData.wheels=wheels;return g;}
 const TOTAL_LAPS=16,FIELD=20,NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215];
 let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false;
