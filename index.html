@@ -176,7 +176,7 @@ function updatePlayer(dt){const gp=gamepadInput();
  if(player.spin>0){player.spin-=dt;player.psi+=dt*7;player.v*=Math.pow(.25,dt);
   if(player.spin<=0){player.psi=0;player.x=Math.max(player.x,-HALF_W+2.5);msg('Recovered — get back on the shale!');}}
  else{const authority=clamp(1.15-Math.abs(player.v)/55,.45,1.15);
-  player.psi=lerp(player.psi,steer*.42*authority*(onInfield?.25:1),1-Math.pow(.0015,dt));
+  player.psi=lerp(player.psi,steer*.42*authority*(onInfield?.75:1),1-Math.pow(.0015,dt));
   if(p.curve&&gas>.4&&player.v>12)player.psi-=dt*.16; // locked-diff oversteer
   if(keys.hand)player.psi-=dt*.9;
   const rpm=engineRpm(player),limiter=rpm>=6750;player.rpm=limiter?6400+Math.random()*400:rpm;if(limiter&&player.gear===1)msg('Rev limiter — press E for 2nd gear!');
@@ -195,9 +195,9 @@ function updatePlayer(dt){const gp=gamepadInput();
    if(brake)player.v-=brake*dt*20;if(player.v<0)player.v=0;
    player.v=Math.min(player.v,GEAR_TOP[player.gear]+2);}
   if(onInfield&&Math.abs(player.v)>4){player.offTimer+=dt;
-   if(player.offTimer>.12){player.v*=Math.pow(.55,dt);msg('Infield — slowed, race continues');}}
+   if(player.offTimer>.12){player.v*=Math.pow(.88,dt);msg('Infield — slowed, race continues');}}
   else player.offTimer=0;
-  if(partlyOff)player.v*=Math.pow(.55,dt);}
+}
  advance(player,dt);}
 function aiTargetSpeed(c){let top=(trackPoint(c.s+26,0).curve?23:37)*c.skill;
  if(phase==='formation'){const leader=cars[0],desired=leader.total-Math.floor(c.slot/2)*9;
