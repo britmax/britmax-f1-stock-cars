@@ -120,7 +120,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, 2 ge
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.8 — easier steering';
+const BUILD='V8SR demo build 2026-12-28.9 — solid contact, fence releases';
 /* Kings Lynn shale ~396m paper-clip counter-clockwise. s=metres along, x lateral (+outside/fence right, -infield left). No inner wall. */
 const HALF_STRAIGHT=55,RADIUS=28,HALF_W=8,STRAIGHT=2*HALF_STRAIGHT,CURVE=Math.PI*RADIUS,LAP=2*STRAIGHT+2*CURVE;
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
@@ -336,8 +336,10 @@ function gamepadInput(){const gp=navigator.getGamepads&&[...navigator.getGamepad
 const GEAR_TOP={1:24.5,2:38,'-1':8};
 function engineRpm(c){return clamp(1000+Math.abs(c.v)/(GEAR_TOP[c.gear]||24.5)*5800,1000,6800);}
 function advance(c,dt){const ds=c.v*Math.cos(c.psi)*dt;c.s+=ds;c.total+=ds;c.x+=c.v*Math.sin(c.psi)*dt;
- if(c.x>HALF_W-.9){c.x=HALF_W-.9;c.psi=-Math.abs(c.psi)*.45;c.v*=.68;if(c===player)msg('Fence! Steel plate does not move.');}
- if(c.x<-HALF_W-11){c.x=-HALF_W-11;c.psi=Math.abs(c.psi)*.3;c.v*=.6;}
+ // Fence slide/release (Gemini spec, checked): position clamp + deflect nose
+ // inward only. NO speed multiplication per frame — that held cars on plate.
+ if(c.x>HALF_W-.9){c.x=HALF_W-.9;if(c.psi>0)c.psi*=-.25;}
+ if(c.x<-HALF_W-11){c.x=-HALF_W-11;if(c.psi<0)c.psi*=-.25;}
  if(c.s>=LAP){c.s-=LAP;c.lap++;}if(c.s<0){c.s+=LAP;c.lap--;}}
 
 /* --- Free player physics: world 2D velocity + yaw. s/x/total/v/psi are
@@ -356,14 +358,15 @@ function projectPlayer(){let best=player.s,bd=1e18;
  player.x=(player.px-p.px)*p.rx+(player.pz-p.pz)*p.rz;
  player.psi=wrapAngle(p.angle-player.yaw);player.v=Math.hypot(player.vx,player.vz);
  return p;}
-function fencePlayer(p){ // steel plate outside, soft infield bound inside; no inner wall
+function fencePlayer(p){ // steel plate outside, soft infield bound; no inner wall
+ // Release rule: positional push-out + remove OUTWARD velocity only.
+ // Tangential speed preserved (slide along plate), no bounce, no yaw forcing,
+ // nothing opposes steering/reversing away.
  if(player.x>HALF_W-.9){const push=player.x-(HALF_W-.9);
   player.px-=p.rx*push;player.pz-=p.rz*push;
   const out=player.vx*p.rx+player.vz*p.rz;
-  if(out>0){player.vx-=p.rx*out*1.25;player.vz-=p.rz*out*1.25; // kill + slight bounce
-   player.vx*=.90;player.vz*=.90;player.yawRate*=.6;
-   player.yaw+=wrapAngle(p.angle-player.yaw)*.35; // plate deflects nose along track
-   msg('Fence! Steel plate does not move.');}
+  if(out>0){player.vx-=p.rx*out;player.vz-=p.rz*out;
+   if(out>3){player.yawRate*=.85;msg('Fence! Slide along it, steer away.');}}
   projectPlayer();}
  if(player.x<-HALF_W-11){const push=(-HALF_W-11)-player.x;
   player.px+=p.rx*push;player.pz+=p.rz*push;
@@ -444,62 +447,96 @@ function updatePlayer(dt){const gp=gamepadInput();
  projectPlayer();}
 function aiTargetSpeed(c){let top=(trackPoint(c.s+26,0).curve?23:37)*c.skill;
  if(phase==='formation')top=formationTarget(c);
- if(flag==='yellow')top=2.24;
- for(const o of cars){if(o===c)continue;const gap=o.total-c.total;
-  if(gap>0&&gap<18&&Math.abs(o.x-c.x)<2.1){top=Math.min(top,Math.max(o.v-.4,phase==='racing'?11:2));
-   c.lane=clamp(c.lane+(o.x>=c.x?-3.2:3.2)*.035,-5.6,5.6);}} // earlier lane move, less concertina
- return top;}
+ if(flag==='yellow')top=Math.min(top,2.24);
+ // Braking-distance following, ALL cars incl player: no speed floor, so AI
+ // stops behind a stopped player instead of driving through. (Gemini spec)
+ for(const o of cars){if(o===c)continue;const ds=o.total-c.total;
+  if(ds>0&&ds<30&&Math.abs(o.x-c.x)<2.6){
+   let allowed=o.v+Math.sqrt(Math.max(0,2*14*Math.max(0,ds-5.2)));
+   if(ds<6.5)allowed=Math.min(allowed,Math.max(0,o.v-.3));
+   top=Math.min(top,allowed);
+   if(ds<14&&phase==='racing') // move lane away early, never through fence
+    c.lane=clamp(c.lane+(o.x>=c.x?-1:1)*.09,-5.6,5.6);}}
+ return Math.max(0,top);}
 function updateAI(c,dt){if(c.spin>0){c.spin-=dt;c.psi+=dt*6;c.v*=Math.pow(.3,dt);advance(c,dt);return;}
- const top=aiTargetSpeed(c);c.v+=phase==='formation'?clamp(top-c.v,-7*dt,3.2*dt):clamp(top-c.v,-16*dt,8.5*dt*(.9+c.skill*.2));
+ const top=aiTargetSpeed(c);c.targetV=top;
+ // strong braking so following cap is actually met before contact
+ c.v+=phase==='formation'?clamp(top-c.v,-14*dt,3.2*dt)
+   :clamp(top-c.v,-22*dt,8.5*dt*(.9+c.skill*.2));
+ if(c.v<0)c.v=0;
  if(phase==='racing'&&flag==='green')c.lane=clamp(c.lane+Math.sin(raceTime*.35+c.di*2.1)*dt*1.1,-5.8,5.8);
  c.psi=lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),1-Math.pow(.01,dt));
  c.gear=c.v>23?2:1;c.rpm=engineRpm(c);advance(c,dt);}
 const HL=2.35,HW=1.28; // half length / half width incl nerf rails (+margin)
-function obbRadius(c,ax,ay){const cs=Math.cos(c.psi),sn=Math.sin(c.psi);
- return HL*Math.abs(ax*cs+ay*sn)+HW*Math.abs(-ax*sn+ay*cs);}
 function syncS(c){c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);}
 function bumpSpeed(c,amt){if(c===player){c.vx+=Math.sin(c.yaw)*amt;c.vz+=Math.cos(c.yaw)*amt;
-  c.v=Math.hypot(c.vx,c.vz);}else c.v+=amt;}
-function contact(dt){for(let iter=0;iter<3;iter++)
+  c.v=Math.hypot(c.vx,c.vz);}else c.v=Math.max(0,c.v+amt);}
+/* World-space OBB contact, all pairs (Gemini architecture, Brit-Max checked/
+   fixed: Gemini used nonexistent isAI/p.x, duplicated player, broke totals).
+   Track-coord ds/dx distorts on bends and let cars overlap in world space. */
+function carPose(c){if(c===player)return{px:c.px,pz:c.pz,yaw:c.yaw,vx:c.vx,vz:c.vz};
+ const p=trackPoint(c.s,c.x),yaw=p.angle-c.psi;
+ return{px:p.px,pz:p.pz,yaw,vx:Math.sin(yaw)*c.v,vz:Math.cos(yaw)*c.v};}
+function moveCarWorld(c,dx,dz){ // returns unapplied lateral metres (fence clamp)
+ if(c===player){c.px+=dx;c.pz+=dz;return 0;}
+ const p=trackPoint(c.s,0),dTotal=dx*p.tx+dz*p.tz,dLat=dx*p.rx+dz*p.rz;
+ c.total+=dTotal;const wantX=c.x+dLat;
+ c.x=clamp(wantX,-HALF_W-11,HALF_W-.9);syncS(c);
+ return wantX-c.x;} // >0 means fence stopped outward move
+function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0);
+ const lon=vx*p.tx+vz*p.tz,lat=vx*p.rx+vz*p.rz;
+ c.psi=clamp(Math.atan2(lat,Math.max(1,lon)),-.9,.9);
+ c.v=lon<=0?0:Math.hypot(lon,lat);}
+function contact(dt){let playerMoved=false;
+ for(let iter=0;iter<4;iter++){
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
-  const a=cars[i],b=cars[j];let ds=b.total-a.total;const dx=b.x-a.x;
-  if(Math.abs(ds)>7||Math.abs(dx)>7)continue;
-  const axes=[];for(const c of[a,b]){const cs=Math.cos(c.psi),sn=Math.sin(c.psi);
-   axes.push([cs,sn],[-sn,cs]);}
-  let pen=Infinity,nx=1,ny=0,hit=true;
-  for(const[ax,ay]of axes){const overlap=obbRadius(a,ax,ay)+obbRadius(b,ax,ay)-Math.abs(ds*ax+dx*ay);
-   if(overlap<=0){hit=false;break;}if(overlap<pen){pen=overlap;nx=ax;ny=ay;}}
+  const a=cars[i],b=cars[j],pa=carPose(a),pb=carPose(b);
+  const dx=pb.px-pa.px,dz=pb.pz-pa.pz;
+  if(dx*dx+dz*dz>64)continue; // broadphase 8m
+  const axes=[];
+  for(const q of[pa,pb]){const fx=Math.sin(q.yaw),fz=Math.cos(q.yaw);
+   axes.push([fx,fz],[-fz,fx]);} // forward, right
+  let pen=Infinity,nx=1,nz=0,hit=true;
+  for(const[ax,az]of axes){
+   const ra=HL*Math.abs(Math.sin(pa.yaw)*ax+Math.cos(pa.yaw)*az)
+           +HW*Math.abs(-Math.cos(pa.yaw)*ax+Math.sin(pa.yaw)*az);
+   const rb=HL*Math.abs(Math.sin(pb.yaw)*ax+Math.cos(pb.yaw)*az)
+           +HW*Math.abs(-Math.cos(pb.yaw)*ax+Math.sin(pb.yaw)*az);
+   const overlap=ra+rb-Math.abs(dx*ax+dz*az);
+   if(overlap<=0){hit=false;break;}
+   if(overlap<pen){pen=overlap;nx=ax;nz=az;}}
   if(!hit)continue;
-  if(ds*nx+dx*ny<0){nx=-nx;ny=-ny;} // normal points a -> b
-  // equal positional separation: neither car ends up inside the other
-  a.total-=nx*pen/2;a.x-=ny*pen/2;b.total+=nx*pen/2;b.x+=ny*pen/2;
-  a.x=Math.min(a.x,HALF_W-.9);b.x=Math.min(b.x,HALF_W-.9);syncS(a);syncS(b);
+  if(dx*nx+dz*nz<0){nx=-nx;nz=-nz;} // normal a -> b
+  pen+=.02; // rest touching, not overlapping
+  // equal separation; fence-clamped share transfers to the other car
+  const shortA=moveCarWorld(a,-nx*pen/2,-nz*pen/2);
+  const shortB=moveCarWorld(b,nx*pen/2,nz*pen/2);
+  if(shortA>0)moveCarWorld(b,nx*shortA,nz*shortA);
+  if(shortB<0)moveCarWorld(a,-nx*(-shortB),-nz*(-shortB));
+  if(a===player||b===player)playerMoved=true;
   if(iter>0)continue; // impulse once; later iterations only separate
-  // equal-mass momentum impulse, identical for player and AI
-  const getV=c=>{if(c===player){const p=trackPoint(c.s,0);
-     return[c.vx*p.tx+c.vz*p.tz,c.vx*p.rx+c.vz*p.rz];}
-    return[c.v*Math.cos(c.psi),c.v*Math.sin(c.psi)];};
-  let[vax,vay]=getV(a),[vbx,vby]=getV(b);
-  const rel=(vbx-vax)*nx+(vby-vay)*ny;
-  if(rel<0){if((a===player||b===player)&&-rel>2.5)markIncident('contact');const imp=-(1.12)*rel/2; // restitution .12
-   vax-=imp*nx;vay-=imp*ny;vbx+=imp*nx;vby+=imp*ny;
-   for(const[c,vx,vy]of[[a,vax,vay],[b,vbx,vby]]){const sp=Math.hypot(vx,vy);
-    if(c===player){const p=trackPoint(c.s,0); // impulse into free velocity, yaw stays driver's
-     c.vx=p.tx*vx+p.rx*vy;c.vz=p.tz*vx+p.rz*vy;c.v=sp;
-     c.yawRate+=clamp((vy-(c===a?vay:vby))*.02,-.5,.5);}
-    else{if(sp>.5)c.psi=clamp(Math.atan2(vy,vx),-.9,.9);c.v=sp;}}
-   // bumper push: longitudinal hit shoves the front car wide, whoever is driving
-   if(Math.abs(nx)>.7){const front=ds>0?b:a,rear=ds>0?a:b,closing=-rel;
-    const side=Math.sign(front.x-rear.x)||(front.x>=0?1:-1);
-    front.psi=clamp(front.psi+side*Math.min(.10,closing*.02),-.9,.9);
-    front.x=Math.min(HALF_W-.9,front.x+side*Math.min(.25,closing*.05));
-    if(rear===player||front===player)msg('Contact! Bumper on — push them wide, protect the inside.');}
+  const rel=(pb.vx-pa.vx)*nx+(pb.vz-pa.vz)*nz;
+  if(rel<0){if((a===player||b===player)&&-rel>2.5)markIncident('contact');
+   const imp=-(1.12)*rel/2; // equal mass, restitution .12, both ways
+   const vax=pa.vx-imp*nx,vaz=pa.vz-imp*nz,vbx=pb.vx+imp*nx,vbz=pb.vz+imp*nz;
+   for(const[c,vx,vz]of[[a,vax,vaz],[b,vbx,vbz]]){
+    if(c===player){c.vx=vx;c.vz=vz;c.v=Math.hypot(vx,vz);
+     c.yawRate+=clamp((c===a?1:-1)*imp*.03,-.4,.4);}
+    else setAIVelocity(c,vx,vz);}
+   const lonA=Math.abs(nx*Math.sin(pa.yaw)+nz*Math.cos(pa.yaw));
+   if(lonA>.7){const front=b,rear=a,closing=-rel;
+    if(front!==player)front.psi=clamp(front.psi+
+      (Math.sign(front.x-rear.x)||1)*Math.min(.08,closing*.015),-.9,.9);
+    if(a===player||b===player)msg('Contact! Bumper on — push them wide.');}
    else if(a===player||b===player)msg('Side contact! Nerf rails doing their job.');}
-  // sustained bumper push while rear car is on the throttle (same rule both ways)
-  if(Math.abs(nx)>.7){const front=ds>0?b:a,rear=ds>0?a:b;
-   const pushing=rear===player?keys.up:aiTargetSpeed(rear)>front.v+1;
-   if(pushing&&rear.v>=front.v-.5){const amt=Math.min(2.2*dt,Math.max(0,rear.v-front.v)*.5+.02);
+  // sustained bumper push while rear car on throttle (same rule both ways)
+  const lonN=Math.abs(nx*Math.sin(pa.yaw)+nz*Math.cos(pa.yaw));
+  if(lonN>.7){const front=b,rear=a;
+   const pushing=rear===player?keys.up:(rear.targetV||0)>front.v+.5;
+   if(pushing&&rear.v>=front.v-.5){
+    const amt=Math.min(2.2*dt,Math.max(0,rear.v-front.v)*.5+.02);
     bumpSpeed(front,amt);bumpSpeed(rear,-amt*.35);}}}}
+ if(playerMoved)projectPlayer();}
 function triggerYellow(label){if(phase!=='racing'||flag==='yellow')return;
  setFlag('yellow',label);yellowTimer=6;markIncident('yellow');msg('Yellow waved — slow to 5 mph, no overtaking, prepare to stop.');}
 function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
@@ -509,10 +546,7 @@ function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
  syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;formGap=leaderLap>=5?7.8:9;formMin=8;lastFormSec=-1;
  setFlag('green',leaderLap>=5?'RESTART — SINGLE FILE':'RESTART — GRID ORDER');
  msg(leaderLap>=5?'Single-file restart (after 5 laps). Rolling…':'Grid-order restart. Rolling…');}
-function contactPlayer(){const t0=player.total,x0=player.x,psi0=player.psi;contact(1/60);
- const p=trackPoint(player.s,0),dt2=player.total-t0,dx2=player.x-x0;
- if(dt2||dx2){player.px+=p.tx*dt2+p.rx*dx2;player.pz+=p.tz*dt2+p.rz*dx2;}
- player.yaw-=wrapAngle(player.psi-psi0);projectPlayer();}
+function contactPlayer(dt){contact(dt||1/60);projectPlayer();}
 /* --- Multiple cameras + replay (Gemini-built, Brit-Max checked/fixed) --- */
 const CAM_MODES=['chase','cockpit','bonnet','rear','tv','overhead'];
 const CAM_LABELS={chase:'Chase',cockpit:'Cockpit',bonnet:'Bonnet',rear:'Rear',tv:'Trackside TV',overhead:'Overhead'};
@@ -728,16 +762,18 @@ function handleResetKey(k,shiftKey){if(k!=='r')return false;
  if(shiftKey)restartRace();else resetCarToTrack();return true;}
 
 function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu')return;raceTime+=dt;
- if(phase==='formation'){phaseTimer-=dt;formationT+=dt;updatePlayer(dt);
-  cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt));contactPlayer();
+ if(phase==='formation'){phaseTimer-=dt;formationT+=dt;
+  for(let st=0;st<3;st++){updatePlayer(dt/3);
+   cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt/3));contactPlayer(dt/3);}
   const sec=Math.floor(formationT);
   if(sec!==lastFormSec){lastFormSec=sec;
    setFlag('green',formationT<formMin?'FORMATION — ROLLING START':'FORMATION — GREEN SOON, HOLD YOUR SLOT');}
   const bunched=cars.filter(c=>Math.abs(formationDesired(c)-c.total)<11).length>=Math.ceil(FIELD*.8); // player manual pace cannot stall green
   if((bunched&&formationT>=formMin)||formationT>=42){const base=cars[0].total;cars.forEach(c=>{c.total-=base;c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);});
    phase='racing';setFlag('green','GREEN FLAG — GO!');msg('GREEN! Counter-clockwise, infield on your left. E = gear up.');}}
- else if(phase==='racing'||phase==='finished'){updatePlayer(dt);
-  cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt));contactPlayer();
+ else if(phase==='racing'||phase==='finished'){
+  for(let st=0;st<3;st++){updatePlayer(dt/3);
+   cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt/3));contactPlayer(dt/3);}
   if(phase==='racing'){const leader=[...cars].sort((a,b)=>b.total-a.total)[0];
    if(!halfwayShown&&leader.lap>=TOTAL_LAPS/2){halfwayShown=true;setFlag('green','🇬🇧 HALFWAY');msg('British flag — race at half way.');}
    if(flag==='yellow'){yellowTimer-=dt;if(yellowTimer<=0)restartField();}
