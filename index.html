@@ -25,6 +25,8 @@ button:active{background:#c9a227;color:#000}
 .touch button{width:72px;height:72px;border-radius:50%;padding:0;font-size:15px;background:#000a;touch-action:none;user-select:none;-webkit-user-select:none}
 #touchL{left:14px}#touchR{right:14px;bottom:118px}
 @media(pointer:coarse){.touch{display:flex}#dash{bottom:118px}}
+body[data-controller="keyboard"] .touch,body[data-controller="ps"] .touch,body[data-controller="xbox"] .touch{display:none!important}
+body[data-controller="touch"] .touch{display:flex}
 #creator{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;font-size:14px}
 #creator label{background:#1118;border:1px solid #8a6d2f;border-radius:8px;padding:7px 9px}
 #creator select,#creator input{margin-left:6px;font-weight:800}
@@ -91,7 +93,7 @@ html,body{height:100dvh}
 <div id="msg" class="panel">Rolling start — hold your grid slot</div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div class="touch" id="touchR"><button data-k="down">BRAKE</button><button data-k="up">GAS</button><button data-k="shift">GEAR</button></div>
-<div id="viewBar"><button id="camBtn">CAM: Chase</button><button id="replayBtn">REPLAY</button><button id="resetBtn">RESET</button><button id="assistBtn">PACE ASSIST: ON</button></div>
+<div id="viewBar"><button id="camBtn">CAM: Chase</button><button id="replayBtn">REPLAY</button><button id="resetBtn">RESET</button><button id="assistBtn">PACE ASSIST: ON</button><button id="controllerBtn">CONTROLLER: AUTO</button></div>
 <div id="resetBar" class="panel"><b>Reset options</b><button id="resetCarBtn">Reset Car to Track</button><button id="restartRaceBtn">Restart Race</button><button id="resetCancelBtn">Cancel</button></div>
 <div id="replayBar" class="panel">
 <div id="rpLabel">REPLAY</div>
@@ -105,14 +107,14 @@ html,body{height:100dvh}
 <h1>V8SR</h1><h2>V8 Stox Racing — Kings Lynn Demo</h2>
 <p>Small shale quarter-mile, counter-clockwise. No inner wall — infield slightly slows you, no stoppage.
 Rolling start in grid order, 7 car lengths between grid slots. Locked diff, 2 gears + reverse, rev limiter. Single central seat.</p>
-<p><b>Keys:</b> WASD / arrows drive · E/Q gears · Space handbrake · C camera · V replay · T pace assist · R reset car · Shift+R restart<br>
-<b>Touch:</b> on-screen buttons · <b>Controller:</b> PS/Xbox pad supported</p>
+<p id="controllerHelp"><b>Keys:</b> WASD / arrows drive · E/Q gears · Space handbrake · C camera · V replay · T pace assist · R reset car · Shift+R restart</p>
 <div id="creator">
 <label>Grade roof <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver</option></select></label>
 <label>Body <input id="cBody" type="color" value="#d7263d"></label>
 <label>Wing <input id="cWing" type="color" value="#d7263d"></label>
 <label>Accent <input id="cAccent" type="color" value="#f4d35e"></label>
 <label>Number <input id="cNum" type="number" min="1" max="999" value="7"></label>
+<label>Controller <select id="cController"><option value="auto">Auto</option><option value="touch">Touch</option><option value="keyboard">Keyboard</option><option value="ps">PlayStation</option><option value="xbox">Xbox</option></select></label>
 <label>Livery <select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
 </div>
 <button id="startBtn">START RACE</button>
@@ -120,7 +122,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, 2 ge
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.9 — solid contact, fence releases';
+const BUILD='V8SR demo build 2026-12-28.10 — controller option, solid cars, formation';
 /* Kings Lynn shale ~396m paper-clip counter-clockwise. s=metres along, x lateral (+outside/fence right, -infield left). No inner wall. */
 const HALF_STRAIGHT=55,RADIUS=28,HALF_W=8,STRAIGHT=2*HALF_STRAIGHT,CURVE=Math.PI*RADIUS,LAP=2*STRAIGHT+2*CURVE;
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
@@ -286,8 +288,41 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
    geo.setIndex(b.idx);g.add(new THREE.Mesh(geo,material));}}
  g.userData.wheels=wheels;return g;}
 const TOTAL_LAPS=16,FIELD=20,NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215];
-let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false;let formationT=0,formGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
+let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
 const keys={};
+/* Controller type (Gemini-built design, Brit-Max checked/gated) */
+let controllerType=localStorage.getItem('v8sr_controller')||'auto';
+if(!['auto','touch','keyboard','ps','xbox'].includes(controllerType))controllerType='auto';
+let lastInput='auto';
+const CTRL_LABEL={auto:'Auto',touch:'Touch',keyboard:'Keyboard',ps:'PlayStation',xbox:'Xbox'};
+function padKind(gp){const id=(gp&&gp.id||'').toLowerCase();
+ return /sony|dualsense|dualshock|playstation|054c/.test(id)?'ps':'xbox';}
+function effectiveController(){if(controllerType!=='auto')return controllerType;
+ if(lastInput!=='auto')return lastInput;
+ const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
+ if(gp)return padKind(gp);
+ return matchMedia('(pointer:coarse)').matches?'touch':'keyboard';}
+function inputAllowed(kind){if(controllerType==='auto')return true;
+ if(kind==='pad')return controllerType==='ps'||controllerType==='xbox';
+ return controllerType===kind;}
+function setLastInput(kind){if(controllerType==='auto'&&lastInput!==kind){
+  for(const k of['up','down','left','right','hand'])keys[k]=false;lastInput=kind;syncControllerUI();}}
+function syncControllerUI(){const eff=effectiveController();
+ document.body.dataset.controller=controllerType==='auto'?'auto':eff;
+ const sel=document.getElementById('cController');if(sel)sel.value=controllerType;
+ const btn=document.getElementById('controllerBtn');
+ if(btn)btn.textContent='CONTROLLER: '+CTRL_LABEL[controllerType].toUpperCase()+(controllerType==='auto'?' ('+CTRL_LABEL[eff]+')':'');
+ const help=document.getElementById('controllerHelp');if(!help)return;
+ const prompts={touch:'<b>Touch:</b> steer ◀ ▶ · GAS / BRAKE · GEAR button',
+  keyboard:'<b>Keyboard:</b> WASD / arrows drive · E/Q gears · Space handbrake',
+  ps:'<b>PlayStation:</b> left stick steer · R2 gas · L2 brake · Cross gas · Square brake · R1/L1 gears · Triangle camera · Options replay',
+  xbox:'<b>Xbox:</b> left stick steer · RT gas · LT brake · A gas · X brake · RB/LB gears · Y camera · Menu replay'};
+ help.innerHTML=prompts[eff]+' · C camera · V replay · T pace assist · R reset · Shift+R restart';}
+function setControllerType(v){controllerType=v;try{localStorage.setItem('v8sr_controller',v);}catch(_){}
+ for(const k of['up','down','left','right','hand'])keys[k]=false;syncControllerUI();
+ msg('Controller: '+CTRL_LABEL[v]+(v==='auto'?' — last input wins':''));}
+function cycleController(){const m=['auto','touch','keyboard','ps','xbox'];
+ setControllerType(m[(m.indexOf(controllerType)+1)%m.length]);}
 const CREATOR_KEY='v8sr_creator_v1';
 let creator={grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){}
@@ -312,23 +347,27 @@ function setupRace(){if(typeof replay!=='undefined'&&replay.active)exitReplay();
   cars.push({di,slot,mesh,s:-Math.floor(slot/2)*GRID_GAP,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-Math.floor(slot/2)*GRID_GAP,
    skill:.95+((di*37)%8)/100,gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,
    px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0});});
- player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;formGap=9;formMin=18;lastFormSec=-1;
+ player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;formStartGap=GRID_GAP;formEndGap=GRID_GAP; // hold 7-length grid rows all formationformGap=GRID_GAP;formMin=18;lastFormSec=-1;
  setFlag('green','FORMATION — ROLLING START');msg('Rolling start — full gas/brake/steer. Pace assist gentle (T toggles).');}
 function setFlag(f,label){flag=f;const el=document.getElementById('flag');
  el.className='panel '+(f==='yellow'?'yellow':f==='cheq'?'cheq':'green');el.textContent=label||f.toUpperCase();
  if(flagMat)flagMat.color.set(f==='yellow'?0xffd60a:f==='cheq'?0xffffff:0x1d9e42);}
 function msg(t){document.getElementById('msg').textContent=t;}
 const KEYMAP={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right',' ':'hand'};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(handleResetKey(k,e.shiftKey)||handleCamReplayKey(k)){e.preventDefault();return;}if(KEYMAP[k]){keys[KEYMAP[k]]=true;e.preventDefault();}
- if(k==='t')toggleAssist();if(k==='e')shiftGear(1);if(k==='q')shiftGear(-1);});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(handleResetKey(k,e.shiftKey)||handleCamReplayKey(k)){e.preventDefault();return;}
+ if(KEYMAP[k]&&inputAllowed('keyboard')){setLastInput('keyboard');keys[KEYMAP[k]]=true;e.preventDefault();}
+ if(k==='t')toggleAssist();if(inputAllowed('keyboard')&&k==='e')shiftGear(1);if(inputAllowed('keyboard')&&k==='q')shiftGear(-1);});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(KEYMAP[k])keys[KEYMAP[k]]=false;});
 document.querySelectorAll('.touch button').forEach(b=>{const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!inputAllowed('touch'))return;setLastInput('touch');
+  try{b.setPointerCapture(e.pointerId);}catch(_){}
   if(k==='shift')shiftGear(player&&player.gear===1?1:-1);else keys[k]=true;});
  ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
 function shiftGear(d){if(!player)return;player.gear=clamp(player.gear+d,-1,2);if(player.gear===0)player.gear=d>0?1:-1;}
-function gamepadInput(){const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
+function gamepadInput(){if(!inputAllowed('pad'))return{steer:0,gas:0,brake:0};
+ const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
  if(!gp)return{steer:0,gas:0,brake:0};const dead=v=>Math.abs(v)<.14?0:v;
+ if(Math.abs(gp.axes[0]||0)>.14||gp.buttons.some(b=>b.pressed))setLastInput(padKind(gp));
  if(gp.buttons[5]?.pressed&&!keys._rb)shiftGear(1);keys._rb=!!gp.buttons[5]?.pressed;
  if(gp.buttons[4]?.pressed&&!keys._lb)shiftGear(-1);keys._lb=!!gp.buttons[4]?.pressed;
  return{steer:dead(gp.axes[0]||0),gas:Math.max(gp.buttons[7]?.value||0,gp.buttons[0]?.pressed?1:0),
@@ -373,9 +412,11 @@ function fencePlayer(p){ // steel plate outside, soft infield bound; no inner wa
   const out=-(player.vx*p.rx+player.vz*p.rz);
   if(out>0){player.vx+=p.rx*out;player.vz+=p.rz*out;}projectPlayer();}}
 function formationPace(){return Math.min(10.5,5.5+formationT*.35);} // leader pace ramps slowly, no jump
-function formationDesired(c){return cars[0].total-Math.floor(c.formSlot/2)*formGap;}
+function formationDesired(c){const t=clamp(formationT/Math.max(1,formMin-2),0,1);
+ formGap=lerp(formStartGap,formEndGap,t*t*(3-2*t)); // grid rows close gradually, no catch-up chaos
+ return cars[0].total-Math.floor(c.formSlot/2)*formGap;}
 function formationTarget(c){if(c===cars[0])return formationPace();
- const pace=formationPace();return clamp(pace+(formationDesired(c)-c.total)*.16,3,pace+13);} // capped catch-up
+ const pace=formationPace();return clamp(pace+(formationDesired(c)-c.total)*.22,pace-2.5,pace+2.5);}
 function updatePlayer(dt){const gp=gamepadInput();
  const steerIn=clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1);
  const gas=Math.max(keys.up?1:0,gp.gas),brake=Math.max(keys.down?1:0,gp.brake);
@@ -400,6 +441,10 @@ function updatePlayer(dt){const gp=gamepadInput();
   if(gas>.2&&spd>4&&player.gear>0)                            // locked diff: power oversteer
    yawTarget+=-player.steerSm*gas*.16;
   if(hand&&spd>2)yawTarget+=-player.steerSm*.55;               // handbrake flick
+  if(phase==='formation'&&assistEnabled&&Math.abs(steerIn)<.05){
+   const tp0=trackPoint(player.s,0),tp1=trackPoint(player.s+8,0);
+   yawTarget+=wrapAngle(tp1.angle-tp0.angle)/8*Math.max(0,fSpeed) // steer round bend with track
+    +clamp((player.x-(player.slot%2?2.6:-2.6))*.2+player.psi*.8,-.8,.8);}
   yawTarget=clamp(yawTarget,-1.5,1.5);
   const driftAng=Math.atan2(lSpeed,spd+1);
   if(Math.abs(driftAng)>.55&&!hand)yawTarget*=.5; // tyres saturated: nose stops winding on
@@ -418,7 +463,7 @@ function updatePlayer(dt){const gp=gamepadInput();
    else{accel=(!limiter?gas*(player.gear===1?14*Math.max(0,1-fSpeed/29):9.5*Math.max(0,1-fSpeed/44)):0)
      -brake*19*Math.sign(fSpeed||1); // FULL gas/brake, same as racing
     if(assistEnabled&&assistPause<=0&&gas<.05&&brake<.05)
-     accel+=clamp((formationTarget(player)-fSpeed)*.55,-1.8,1.8);} // gentle nudge, never fights
+     accel+=.35+clamp((formationTarget(player)-fSpeed)*3,-6,6);}
   }
   else if(flag==='yellow'){accel=gas*4-brake*16;if(fSpeed>2.24)accel-=10;}
   else if(player.gear===-1){accel=-gas*8*Math.max(0,1-Math.abs(fSpeed)/9.5);
@@ -450,21 +495,24 @@ function aiTargetSpeed(c){let top=(trackPoint(c.s+26,0).curve?23:37)*c.skill;
  if(flag==='yellow')top=Math.min(top,2.24);
  // Braking-distance following, ALL cars incl player: no speed floor, so AI
  // stops behind a stopped player instead of driving through. (Gemini spec)
- for(const o of cars){if(o===c)continue;const ds=o.total-c.total;
-  if(ds>0&&ds<30&&Math.abs(o.x-c.x)<2.6){
-   let allowed=o.v+Math.sqrt(Math.max(0,2*14*Math.max(0,ds-5.2)));
-   if(ds<6.5)allowed=Math.min(allowed,Math.max(0,o.v-.3));
+ for(const o of cars){if(o===c)continue;const ds=o.total-c.total,dx=o.x-c.x;
+  if(ds>0&&ds<30&&Math.abs(dx)<2.7){ // directly ahead incl player: brake, never ghost through
+   let allowed=o.v+Math.sqrt(Math.max(0,2*10*Math.max(0,ds-5.4)));
+   if(ds<6.8)allowed=Math.min(allowed,Math.max(0,o.v-.5));
    top=Math.min(top,allowed);
-   if(ds<14&&phase==='racing') // move lane away early, never through fence
-    c.lane=clamp(c.lane+(o.x>=c.x?-1:1)*.09,-5.6,5.6);}}
+   if(ds<14&&phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*.09,-5.6,5.6);}
+  else if(Math.abs(ds)<5.2&&Math.abs(dx)>=2.6&&Math.abs(dx)<4.2){ // alongside: hold off, don't cross into them
+   top=Math.min(top,o.v+2);
+   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*.12,-5.6,5.6);}}
  return Math.max(0,top);}
 function updateAI(c,dt){if(c.spin>0){c.spin-=dt;c.psi+=dt*6;c.v*=Math.pow(.3,dt);advance(c,dt);return;}
  const top=aiTargetSpeed(c);c.targetV=top;
  // strong braking so following cap is actually met before contact
- c.v+=phase==='formation'?clamp(top-c.v,-14*dt,3.2*dt)
+ c.v+=phase==='formation'?clamp(top-c.v,-10*dt,1.6*dt)
    :clamp(top-c.v,-22*dt,8.5*dt*(.9+c.skill*.2));
  if(c.v<0)c.v=0;
- if(phase==='racing'&&flag==='green')c.lane=clamp(c.lane+Math.sin(raceTime*.35+c.di*2.1)*dt*1.1,-5.8,5.8);
+ if(phase==='formation')c.lane=c.formSlot%2?2.6:-2.6; // hold grid lane, no wander
+ else if(phase==='racing'&&flag==='green')c.lane=clamp(c.lane+Math.sin(raceTime*.35+c.di*2.1)*dt*1.1,-5.8,5.8);
  c.psi=lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),1-Math.pow(.01,dt));
  c.gear=c.v>23?2:1;c.rpm=engineRpm(c);advance(c,dt);}
 const HL=2.35,HW=1.28; // half length / half width incl nerf rails (+margin)
@@ -488,11 +536,11 @@ function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0);
  c.psi=clamp(Math.atan2(lat,Math.max(1,lon)),-.9,.9);
  c.v=lon<=0?0:Math.hypot(lon,lat);}
 function contact(dt){let playerMoved=false;
- for(let iter=0;iter<4;iter++){
+ for(let iter=0;iter<8;iter++){
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
   const a=cars[i],b=cars[j],pa=carPose(a),pb=carPose(b);
   const dx=pb.px-pa.px,dz=pb.pz-pa.pz;
-  if(dx*dx+dz*dz>64)continue; // broadphase 8m
+  if(dx*dx+dz*dz>144)continue; // broadphase 12m
   const axes=[];
   for(const q of[pa,pb]){const fx=Math.sin(q.yaw),fz=Math.cos(q.yaw);
    axes.push([fx,fz],[-fz,fx]);} // forward, right
@@ -521,7 +569,7 @@ function contact(dt){let playerMoved=false;
    const vax=pa.vx-imp*nx,vaz=pa.vz-imp*nz,vbx=pb.vx+imp*nx,vbz=pb.vz+imp*nz;
    for(const[c,vx,vz]of[[a,vax,vaz],[b,vbx,vbz]]){
     if(c===player){c.vx=vx;c.vz=vz;c.v=Math.hypot(vx,vz);
-     c.yawRate+=clamp((c===a?1:-1)*imp*.03,-.4,.4);}
+     c.yawRate+=clamp((c===a?1:-1)*imp*.015,-.25,.25);}
     else setAIVelocity(c,vx,vz);}
    const lonA=Math.abs(nx*Math.sin(pa.yaw)+nz*Math.cos(pa.yaw));
    if(lonA>.7){const front=b,rear=a,closing=-rel;
@@ -533,17 +581,19 @@ function contact(dt){let playerMoved=false;
   const lonN=Math.abs(nx*Math.sin(pa.yaw)+nz*Math.cos(pa.yaw));
   if(lonN>.7){const front=b,rear=a;
    const pushing=rear===player?keys.up:(rear.targetV||0)>front.v+.5;
-   if(pushing&&rear.v>=front.v-.5){
+   if(pushing&&rel<1&&rear.v>=front.v-.5){
     const amt=Math.min(2.2*dt,Math.max(0,rear.v-front.v)*.5+.02);
     bumpSpeed(front,amt);bumpSpeed(rear,-amt*.35);}}}}
- if(playerMoved)projectPlayer();}
+ if(playerMoved)fencePlayer(projectPlayer());}
 function triggerYellow(label){if(phase!=='racing'||flag==='yellow')return;
  setFlag('yellow',label);yellowTimer=6;markIncident('yellow');msg('Yellow waved — slow to 5 mph, no overtaking, prepare to stop.');}
 function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
  const order=[...cars].sort((a,b)=>b.total-a.total),base=order[0].total;
- order.forEach((c,i)=>{c.total=base-i*CAR_LEN*1.7;c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);
+ order.forEach((c,i)=>{c.total=base-(leaderLap>=5?i*7.8:Math.floor(i/2)*9);
+  c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);
   c.x=leaderLap>=5?0:(i%2?2.6:-2.6);c.lane=c.x;c.psi=0;c.spin=0;c.v=5.5;c.formSlot=leaderLap>=5?i*2:i;});
- syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;formGap=leaderLap>=5?7.8:9;formMin=8;lastFormSec=-1;
+ syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;
+ formStartGap=formEndGap=formGap=leaderLap>=5?7.8:9;formMin=8;lastFormSec=-1;
  setFlag('green',leaderLap>=5?'RESTART — SINGLE FILE':'RESTART — GRID ORDER');
  msg(leaderLap>=5?'Single-file restart (after 5 laps). Rolling…':'Grid-order restart. Rolling…');}
 function contactPlayer(dt){contact(dt||1/60);projectPlayer();}
@@ -728,7 +778,7 @@ function handleCamReplayKey(k){if(k==='c'){cycleCam();return true;}
  if(k==='escape'){exitReplay();return true;}
  return false;}
 let _padPrev=[];
-function pollPadCamReplay(){const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
+function pollPadCamReplay(){if(!inputAllowed('pad'))return;const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
  if(!gp)return;const pressed=i=>!!gp.buttons[i]?.pressed;
  const edge=i=>pressed(i)&&!_padPrev[i];
  if(edge(3))cycleCam();                 // Y / triangle
@@ -753,7 +803,9 @@ function hideResetBar(){document.getElementById('resetBar').classList.remove('on
 function toggleAssist(){assistEnabled=!assistEnabled;assistPause=0;
  document.getElementById('assistBtn').textContent='PACE ASSIST: '+(assistEnabled?'ON':'OFF');
  msg('Pace assist '+(assistEnabled?'ON — gentle nudge only, your pedals always win':'OFF — full manual')); }
-function wireReset(){document.getElementById('assistBtn').onclick=toggleAssist;document.getElementById('resetBtn').onclick=()=>{
+function wireReset(){document.getElementById('controllerBtn').onclick=cycleController;
+ document.getElementById('cController').onchange=e=>setControllerType(e.target.value);
+ syncControllerUI();document.getElementById('assistBtn').onclick=toggleAssist;document.getElementById('resetBtn').onclick=()=>{
   document.getElementById('resetBar').classList.toggle('on');};
  document.getElementById('resetCarBtn').onclick=resetCarToTrack;
  document.getElementById('restartRaceBtn').onclick=restartRace;
@@ -763,17 +815,17 @@ function handleResetKey(k,shiftKey){if(k!=='r')return false;
 
 function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu')return;raceTime+=dt;
  if(phase==='formation'){phaseTimer-=dt;formationT+=dt;
-  for(let st=0;st<3;st++){updatePlayer(dt/3);
-   cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt/3));contactPlayer(dt/3);}
+  for(let st=0;st<6;st++){updatePlayer(dt/6);
+   cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt/6));contactPlayer(dt/6);}
   const sec=Math.floor(formationT);
   if(sec!==lastFormSec){lastFormSec=sec;
    setFlag('green',formationT<formMin?'FORMATION — ROLLING START':'FORMATION — GREEN SOON, HOLD YOUR SLOT');}
-  const bunched=cars.filter(c=>Math.abs(formationDesired(c)-c.total)<11).length>=Math.ceil(FIELD*.8); // player manual pace cannot stall green
-  if((bunched&&formationT>=formMin)||formationT>=42){const base=cars[0].total;cars.forEach(c=>{c.total-=base;c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);});
+  const bunched=cars.filter(c=>Math.abs(formationDesired(c)-c.total)<4).length>=Math.ceil(FIELD*.9);
+  if((bunched&&formationT>=formMin)||formationT>=42){/* keep totals: normalising broke player world projection (ghosting/backwards jump) */
    phase='racing';setFlag('green','GREEN FLAG — GO!');msg('GREEN! Counter-clockwise, infield on your left. E = gear up.');}}
  else if(phase==='racing'||phase==='finished'){
-  for(let st=0;st<3;st++){updatePlayer(dt/3);
-   cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt/3));contactPlayer(dt/3);}
+  for(let st=0;st<6;st++){updatePlayer(dt/6);
+   cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt/6));contactPlayer(dt/6);}
   if(phase==='racing'){const leader=[...cars].sort((a,b)=>b.total-a.total)[0];
    if(!halfwayShown&&leader.lap>=TOTAL_LAPS/2){halfwayShown=true;setFlag('green','🇬🇧 HALFWAY');msg('British flag — race at half way.');}
    if(flag==='yellow'){yellowTimer-=dt;if(yellowTimer<=0)restartField();}
@@ -813,6 +865,6 @@ function loop(now){const dt=clamp((now-last)/1000,0,.033);last=now;
  pollPadCamReplay();if(replay.active)updateReplay(dt);else if(phase!=='menu')update(dt);renderer.render(scene,camera);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 window.__V8SR={BUILD,trackPoint,LAP,GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
- get phase(){return phase},get flag(){return flag},setupRace,update,keys,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,
+ get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
 </script></body></html>
