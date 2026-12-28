@@ -195,7 +195,7 @@ function updatePlayer(dt){const gp=gamepadInput();
    if(brake)player.v-=brake*dt*20;if(player.v<0)player.v=0;
    player.v=Math.min(player.v,GEAR_TOP[player.gear]+2);}
   if(onInfield&&Math.abs(player.v)>4){player.offTimer+=dt;
-   if(player.offTimer>.12){player.spin=1.7;player.offTimer=0;triggerYellow('YELLOW WAVED — CAR SPUN ON INFIELD');}}
+   if(player.offTimer>.12){player.spin=1.7;player.offTimer=0;msg('Spun on infield — race continues!');}}
   else player.offTimer=0;
   if(partlyOff)player.v*=Math.pow(.55,dt);}
  advance(player,dt);}
