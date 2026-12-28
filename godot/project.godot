@@ -1,0 +1,8 @@
+; BritMax F1 Stock Cars - Godot project skeleton
+; Target: Windows 7+ offline, web one-track demo, PS/Xbox gamepad + keyboard + touch
+config_version=5
+[application]
+config/name="BritMax F1 Stock Cars"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
