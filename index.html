@@ -71,14 +71,14 @@ html,body{height:100dvh}
 }
 
 /* Steering wheel / tilt (Gemini-built, checked) */
-#wheel{position:fixed;z-index:7;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:148px;height:148px;border-radius:50%;display:none;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(circle,#222 0 24%,transparent 25%),conic-gradient(from 0deg,#3a3a3d,#111,#3a3a3d,#111,#3a3a3d);border:10px solid #1b1b1b;box-shadow:inset 0 0 0 3px #8a6d2f,0 4px 18px #000c}
+#wheel{position:fixed;z-index:7;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:min(184px,44vw);height:min(184px,44vw);border-radius:50%;display:none;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(circle,#222 0 24%,transparent 25%),conic-gradient(from 0deg,#3a3a3d,#111,#3a3a3d,#111,#3a3a3d);border:10px solid #1b1b1b;box-shadow:inset 0 0 0 3px #8a6d2f,0 4px 18px #000c}
 #wheel.on{display:block}
 #wheelRotor{position:absolute;inset:0;border-radius:50%}
 #wheelRotor:before{content:'';position:absolute;left:8%;right:8%;top:47%;height:9px;background:linear-gradient(#c9a227,#6d5516);border-radius:5px}
 #wheelRotor:after{content:'';position:absolute;left:47%;top:50%;width:9px;height:42%;background:linear-gradient(#c9a227,#6d5516);border-radius:5px}
 #wheelHub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#666,#151515);border:3px solid #c9a227;color:#f4d35e;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center}
 #wheelMark{position:absolute;left:50%;top:2px;width:8px;height:20px;margin-left:-4px;background:#e33;border-radius:4px}
-@media(orientation:landscape) and (max-height:540px){#wheel{width:112px;height:112px;bottom:calc(8px + env(safe-area-inset-bottom))}}
+@media(orientation:landscape) and (max-height:540px){#wheel{width:min(136px,34vh);height:min(136px,34vh);left:calc(10px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom))}}
 /* Camera / replay / reset bars (Gemini-built, checked) */
 #viewBar{position:fixed;right:calc(8px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:8}
 #viewBar button,#replayBar button,#resetBar button{padding:8px 10px;font-size:13px}
@@ -134,7 +134,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.12 — steering wheel + tilt option';
+const BUILD='V8SR demo build 2026-12-28.13 — steering wheel fixed';
 /* Kings Lynn shale ~396m paper-clip counter-clockwise. s=metres along, x lateral (+outside/fence right, -infield left). No inner wall. */
 const HALF_STRAIGHT=55,RADIUS=28,HALF_W=8,STRAIGHT=2*HALF_STRAIGHT,CURVE=Math.PI*RADIUS,LAP=2*STRAIGHT+2*CURVE;
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
@@ -434,30 +434,41 @@ function onTilt(e){if(steerMode!=='tilt'||!steerAnalogActive())return;
  d=Math.abs(d)<dead?0:d-Math.sign(d)*dead;
  tiltSteer=clamp(d/23*steerSens,-1,1);setLastInput('touch');}
 async function setSteerMode(m){steerMode=m;try{localStorage.setItem('v8sr_steer_mode',m);}catch(_){}
- keys.left=keys.right=false;wheelSteer=0;tiltSteer=0;syncSteerUI();
+ keys.left=keys.right=false;wheelSteer=0;tiltSteer=0;if(window.__wheelReset)__wheelReset();syncSteerUI();
  if(m==='tilt')await enableTilt();syncSteerUI();
  msg('Steering: '+m+(m==='wheel'?' — drag wheel, release centres':m==='tilt'?' — tilt phone':' — ◀ ▶ buttons'));}
-function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_steer_sens',steerSens);}catch(_){}syncSteerUI();}
+function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_steer_sens',steerSens);}catch(_){}if(window.__wheelApply)__wheelApply();syncSteerUI();}
 (function wireWheel(){const el=document.getElementById('wheel'),rotor=document.getElementById('wheelRotor');
- let pid=null,startAng=0,startSteer=0;
- const angOf=e=>{const r=el.getBoundingClientRect();
-  return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
- const draw=()=>rotor.style.transform='rotate('+(wheelSteer/steerSens*120)+'deg)';
- el.addEventListener('pointerdown',e=>{e.preventDefault();if(!steerAnalogActive()||steerMode!=='wheel')return;
-  pid=e.pointerId;startAng=angOf(e);startSteer=wheelSteer;
+ let pid=null,lastAng=null,angle=0,centreRaf=0,lastT=0;
+ const draw=()=>rotor.style.transform='rotate('+angle+'deg)';
+ const apply=()=>{const dz=3,a=Math.abs(angle)<dz?0:Math.sign(angle)*(Math.abs(angle)-dz)/(120-dz);
+  wheelSteer=clamp(Math.sign(a)*Math.pow(Math.abs(a),1.15)*steerSens,-1,1);draw();};
+ const stopCentre=()=>{if(centreRaf)cancelAnimationFrame(centreRaf);centreRaf=0;};
+ const centre=t=>{const dt=Math.min(.05,lastT?(t-lastT)/1000:.016);lastT=t;
+  angle*=Math.exp(-10*dt);if(Math.abs(angle)<.4){angle=0;apply();centreRaf=0;return;}
+  apply();centreRaf=requestAnimationFrame(centre);};
+ const release=()=>{if(pid===null&&angle===0)return;pid=null;lastAng=null;lastT=0;stopCentre();centreRaf=requestAnimationFrame(centre);};
+ const pos=e=>{const r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  return{ang:Math.atan2(dy,dx)*180/Math.PI,rad:Math.hypot(dx,dy),min:r.width*.18};};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null||!steerAnalogActive()||steerMode!=='wheel')return;
+  stopCentre();pid=e.pointerId;const q=pos(e);lastAng=q.rad>q.min?q.ang:null;
   try{el.setPointerCapture(pid);}catch(_){}setLastInput('touch');});
- el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;e.preventDefault();
-  let d=angOf(e)-startAng;while(d>180)d-=360;while(d<-180)d+=360;
-  wheelSteer=clamp(startSteer+d/120*steerSens,-1,1);draw();});
- const end=e=>{if(e.pointerId!==pid)return;pid=null;wheelSteer=0;draw();}; // spring centre
- el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;e.preventDefault();const q=pos(e);
+  if(q.rad<=q.min){lastAng=null;return;} // near hub angle is noise: hold steer, don't jump
+  if(lastAng!==null){let d=q.ang-lastAng;while(d>180)d-=360;while(d<-180)d+=360;
+   if(Math.abs(d)<45)angle=clamp(angle+d,-135,135);} // ignore teleport spikes
+  lastAng=q.ang;apply();});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{if(e.pointerId===pid)release();}));
+ addEventListener('blur',release);document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
+ window.__wheelReset=()=>{pid=null;lastAng=null;angle=0;stopCentre();wheelSteer=0;draw();};
+ window.__wheelApply=apply;
  document.getElementById('steerBtn').onclick=()=>{
   const m=['buttons','wheel','tilt'];setSteerMode(m[(m.indexOf(steerMode)+1)%3]);};
  document.getElementById('tiltCalBtn').onclick=async()=>{
   if(await enableTilt()){tiltCentre=tiltRaw;tiltSteer=0;msg('Tilt calibrated — this angle is straight ahead');}};
  document.getElementById('cSteerMode').onchange=e=>setSteerMode(e.target.value);
  document.getElementById('cSteerSens').oninput=e=>setSteerSens(parseFloat(e.target.value));
- syncSteerUI();})();
+ syncSteerUI();draw();})();
 const CREATOR_KEY='v8sr_creator_v1';
 let creator={grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){}
@@ -493,11 +504,11 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(handleResetKey(k,e
  if(KEYMAP[k]&&inputAllowed('keyboard')){setLastInput('keyboard');keys[KEYMAP[k]]=true;e.preventDefault();}
  if(k==='t')toggleAssist();if(k==='m')SFX.cycle();});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(KEYMAP[k])keys[KEYMAP[k]]=false;});
-document.querySelectorAll('.touch button').forEach(b=>{const k=b.dataset.k;
+document.querySelectorAll('.touch button').forEach(b=>{const k=b.dataset.k,held=new Set();
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!inputAllowed('touch'))return;setLastInput('touch');
   try{b.setPointerCapture(e.pointerId);}catch(_){}
-  keys[k]=true;});
- ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
+  held.add(e.pointerId);keys[k]=true;});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,e=>{held.delete(e.pointerId);if(!held.size)keys[k]=false;}));});
 function gamepadInput(){if(!inputAllowed('pad'))return{steer:0,gas:0,brake:0};
  const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);
  if(!gp)return{steer:0,gas:0,brake:0};const dead=v=>Math.abs(v)<.14?0:v;
