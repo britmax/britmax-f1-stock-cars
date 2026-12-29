@@ -70,6 +70,15 @@ html,body{height:100dvh}
  #msg{bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 
+/* Steering wheel / tilt (Gemini-built, checked) */
+#wheel{position:fixed;z-index:7;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));width:148px;height:148px;border-radius:50%;display:none;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(circle,#222 0 24%,transparent 25%),conic-gradient(from 0deg,#3a3a3d,#111,#3a3a3d,#111,#3a3a3d);border:10px solid #1b1b1b;box-shadow:inset 0 0 0 3px #8a6d2f,0 4px 18px #000c}
+#wheel.on{display:block}
+#wheelRotor{position:absolute;inset:0;border-radius:50%}
+#wheelRotor:before{content:'';position:absolute;left:8%;right:8%;top:47%;height:9px;background:linear-gradient(#c9a227,#6d5516);border-radius:5px}
+#wheelRotor:after{content:'';position:absolute;left:47%;top:50%;width:9px;height:42%;background:linear-gradient(#c9a227,#6d5516);border-radius:5px}
+#wheelHub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#666,#151515);border:3px solid #c9a227;color:#f4d35e;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center}
+#wheelMark{position:absolute;left:50%;top:2px;width:8px;height:20px;margin-left:-4px;background:#e33;border-radius:4px}
+@media(orientation:landscape) and (max-height:540px){#wheel{width:112px;height:112px;bottom:calc(8px + env(safe-area-inset-bottom))}}
 /* Camera / replay / reset bars (Gemini-built, checked) */
 #viewBar{position:fixed;right:calc(8px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:8}
 #viewBar button,#replayBar button,#resetBar button{padding:8px 10px;font-size:13px}
@@ -92,8 +101,9 @@ html,body{height:100dvh}
 <div id="dash" class="panel"><span id="speed">0</span> mph &nbsp;<span id="gear">D</span><div id="rpmbar"><div id="rpmfill"></div></div><div id="rpmText">1000 rpm</div></div>
 <div id="msg" class="panel">Rolling start — hold your grid slot</div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
+<div id="wheel"><div id="wheelRotor"><div id="wheelMark"></div></div><div id="wheelHub">V8SR</div></div>
 <div class="touch" id="touchR"><button data-k="down">BRAKE</button><button data-k="up">GAS</button></div>
-<div id="viewBar"><button id="camBtn">CAM: Chase</button><button id="replayBtn">REPLAY</button><button id="resetBtn">RESET</button><button id="assistBtn">PACE ASSIST: ON</button><button id="controllerBtn">CONTROLLER: AUTO</button><button id="soundBtn">SOUND: 70%</button></div>
+<div id="viewBar"><button id="camBtn">CAM: Chase</button><button id="replayBtn">REPLAY</button><button id="resetBtn">RESET</button><button id="assistBtn">PACE ASSIST: ON</button><button id="controllerBtn">CONTROLLER: AUTO</button><button id="soundBtn">SOUND: 70%</button><button id="steerBtn">STEER: BUTTONS</button><button id="tiltCalBtn" style="display:none">CALIBRATE TILT</button></div>
 <div id="resetBar" class="panel"><b>Reset options</b><button id="resetCarBtn">Reset Car to Track</button><button id="restartRaceBtn">Restart Race</button><button id="resetCancelBtn">Cancel</button></div>
 <div id="replayBar" class="panel">
 <div id="rpLabel">REPLAY</div>
@@ -115,6 +125,8 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 <label>Accent <input id="cAccent" type="color" value="#f4d35e"></label>
 <label>Number <input id="cNum" type="number" min="1" max="999" value="7"></label>
 <label>Controller <select id="cController"><option value="auto">Auto</option><option value="touch">Touch</option><option value="keyboard">Keyboard</option><option value="ps">PlayStation</option><option value="xbox">Xbox</option></select></label>
+<label>Steering <select id="cSteerMode"><option value="buttons">Buttons</option><option value="wheel">Steering wheel</option><option value="tilt">Tilt phone</option></select></label>
+<label>Sensitivity <input id="cSteerSens" type="range" min="0.5" max="2" step="0.1" value="1"></label>
 <label>Livery <select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
 </div>
 <button id="startBtn">START RACE</button>
@@ -122,7 +134,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.11 — sound FX, no gears, fair rolling start';
+const BUILD='V8SR demo build 2026-12-28.12 — steering wheel + tilt option';
 /* Kings Lynn shale ~396m paper-clip counter-clockwise. s=metres along, x lateral (+outside/fence right, -infield left). No inner wall. */
 const HALF_STRAIGHT=55,RADIUS=28,HALF_W=8,STRAIGHT=2*HALF_STRAIGHT,CURVE=Math.PI*RADIUS,LAP=2*STRAIGHT+2*CURVE;
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
@@ -383,12 +395,69 @@ function syncControllerUI(){const eff=effectiveController();
   keyboard:'<b>Keyboard:</b> WASD / arrows drive · hold BRAKE to reverse · Space handbrake · M sound',
   ps:'<b>PlayStation:</b> left stick steer · R2 gas · L2 brake/reverse hold · Cross gas · Square brake · Triangle camera · Options replay',
   xbox:'<b>Xbox:</b> left stick steer · RT gas · LT brake/reverse hold · A gas · X brake · Y camera · Menu replay'};
- help.innerHTML=prompts[eff]+' · C camera · V replay · T pace assist · R reset · Shift+R restart';}
+ help.innerHTML=prompts[eff]+' · C camera · V replay · T pace assist · R reset · Shift+R restart';
+ if(typeof syncSteerUI==='function')syncSteerUI();}
 function setControllerType(v){controllerType=v;try{localStorage.setItem('v8sr_controller',v);}catch(_){}
  for(const k of['up','down','left','right','hand'])keys[k]=false;syncControllerUI();
  msg('Controller: '+CTRL_LABEL[v]+(v==='auto'?' — last input wins':''));}
 function cycleController(){const m=['auto','touch','keyboard','ps','xbox'];
  setControllerType(m[(m.indexOf(controllerType)+1)%m.length]);}
+/* Steering wheel + tilt (Gemini-built design, Brit-Max checked: no innerHTML
+   button destruction, relative wheel drag, landscape tilt sign) */
+let steerMode=localStorage.getItem('v8sr_steer_mode')||'buttons';
+if(!['buttons','wheel','tilt'].includes(steerMode))steerMode='buttons';
+let steerSens=clamp(parseFloat(localStorage.getItem('v8sr_steer_sens'))||1,.5,2);
+let wheelSteer=0,tiltSteer=0,tiltCentre=null,tiltRaw=null,tiltListening=false;
+function steerAnalogActive(){return (controllerType==='auto'||controllerType==='touch')&&steerMode!=='buttons';}
+function syncSteerUI(){const active=steerAnalogActive();
+ document.getElementById('wheel').classList.toggle('on',active&&steerMode==='wheel');
+ document.getElementById('touchL').style.display=(active)?'none':'';
+ const b=document.getElementById('steerBtn');
+ b.textContent='STEER: '+steerMode.toUpperCase()+' '+steerSens.toFixed(1)+'x';
+ document.getElementById('tiltCalBtn').style.display=(active&&steerMode==='tilt')?'':'none';
+ const sel=document.getElementById('cSteerMode');if(sel)sel.value=steerMode;
+ const rng=document.getElementById('cSteerSens');if(rng)rng.value=steerSens;
+ if(!active){wheelSteer=0;tiltSteer=0;}}
+async function enableTilt(){try{
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+   const r=await DeviceOrientationEvent.requestPermission();
+   if(r!=='granted'){msg('Tilt permission denied — wheel/buttons still work');return false;}}
+  if(!tiltListening){addEventListener('deviceorientation',onTilt);tiltListening=true;}
+  tiltCentre=null;msg('Tilt steering on — hold phone steady, tap CALIBRATE TILT');return true;
+ }catch(_){msg('Tilt unavailable on this device/browser');return false;}}
+function onTilt(e){if(steerMode!=='tilt'||!steerAnalogActive())return;
+ const ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+ let v; // tilt left = steer left (-1) in portrait and both landscapes
+ if(ang===90)v=-(e.beta??0);else if(ang===-90||ang===270)v=(e.beta??0);else v=e.gamma??0;
+ tiltRaw=v;if(tiltCentre===null)tiltCentre=v;
+ let d=v-tiltCentre;const dead=2;
+ d=Math.abs(d)<dead?0:d-Math.sign(d)*dead;
+ tiltSteer=clamp(d/23*steerSens,-1,1);setLastInput('touch');}
+async function setSteerMode(m){steerMode=m;try{localStorage.setItem('v8sr_steer_mode',m);}catch(_){}
+ keys.left=keys.right=false;wheelSteer=0;tiltSteer=0;syncSteerUI();
+ if(m==='tilt')await enableTilt();syncSteerUI();
+ msg('Steering: '+m+(m==='wheel'?' — drag wheel, release centres':m==='tilt'?' — tilt phone':' — ◀ ▶ buttons'));}
+function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_steer_sens',steerSens);}catch(_){}syncSteerUI();}
+(function wireWheel(){const el=document.getElementById('wheel'),rotor=document.getElementById('wheelRotor');
+ let pid=null,startAng=0,startSteer=0;
+ const angOf=e=>{const r=el.getBoundingClientRect();
+  return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
+ const draw=()=>rotor.style.transform='rotate('+(wheelSteer/steerSens*120)+'deg)';
+ el.addEventListener('pointerdown',e=>{e.preventDefault();if(!steerAnalogActive()||steerMode!=='wheel')return;
+  pid=e.pointerId;startAng=angOf(e);startSteer=wheelSteer;
+  try{el.setPointerCapture(pid);}catch(_){}setLastInput('touch');});
+ el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;e.preventDefault();
+  let d=angOf(e)-startAng;while(d>180)d-=360;while(d<-180)d+=360;
+  wheelSteer=clamp(startSteer+d/120*steerSens,-1,1);draw();});
+ const end=e=>{if(e.pointerId!==pid)return;pid=null;wheelSteer=0;draw();}; // spring centre
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ document.getElementById('steerBtn').onclick=()=>{
+  const m=['buttons','wheel','tilt'];setSteerMode(m[(m.indexOf(steerMode)+1)%3]);};
+ document.getElementById('tiltCalBtn').onclick=async()=>{
+  if(await enableTilt()){tiltCentre=tiltRaw;tiltSteer=0;msg('Tilt calibrated — this angle is straight ahead');}};
+ document.getElementById('cSteerMode').onchange=e=>setSteerMode(e.target.value);
+ document.getElementById('cSteerSens').oninput=e=>setSteerSens(parseFloat(e.target.value));
+ syncSteerUI();})();
 const CREATOR_KEY='v8sr_creator_v1';
 let creator={grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){}
@@ -480,7 +549,9 @@ function formationDesired(c){const t=clamp(formationT/Math.max(1,formMin-2),0,1)
 function formationTarget(c){if(c===cars[0])return formationPace();
  const pace=formationPace();return clamp(pace+(formationDesired(c)-c.total)*.22,pace-2.5,pace+2.5);}
 function updatePlayer(dt){const gp=gamepadInput();
- const steerIn=clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1);
+ const analogSteer=steerAnalogActive()?(steerMode==='wheel'?wheelSteer:tiltSteer):0;
+ const steerIn=steerAnalogActive()?clamp(analogSteer,-1,1)
+  :clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1); // analog priority, no double count
  const gas=Math.max(keys.up?1:0,gp.gas),brake=Math.max(keys.down?1:0,gp.brake);
  const hand=!!keys.hand;
  {const dSteer=steerIn-player.steerSm,rate=(Math.abs(steerIn)>.05?11:7)*dt; // Gemini: snappy touch bite, calmer release
@@ -935,6 +1006,6 @@ function loop(now){const dt=clamp((now-last)/1000,0,.033);last=now;
  pollPadCamReplay();if(replay.active)updateReplay(dt);else if(phase!=='menu')update(dt);SFX.update(dt,replay.active);renderer.render(scene,camera);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 window.__V8SR={BUILD,trackPoint,LAP,GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
- get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
+ get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
 </script></body></html>
