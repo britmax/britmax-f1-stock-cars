@@ -59,16 +59,16 @@ html,body{height:100dvh}
 #wheelRotor:after{content:'';position:absolute;left:47%;top:50%;width:9px;height:42%;background:linear-gradient(#c9a227,#6d5516);border-radius:5px}
 #wheelHub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#666,#151515);border:3px solid #c9a227;color:#f4d35e;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center}
 #wheelMark{position:absolute;left:50%;top:2px;width:8px;height:20px;margin-left:-4px;background:#e33;border-radius:4px}
-@media(orientation:landscape) and (max-height:540px){#wheel{width:min(136px,34vh);height:min(136px,34vh);left:calc(10px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom))}}/* Replay/reset bars */#replayBar button,#resetBar button{padding:8px 10px;font-size:13px}
-#replayBar{position:fixed;bottom:calc(64px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;flex-wrap:wrap;gap:6px;padding:8px;max-width:96vw;z-index:9;align-items:center}
+@media(orientation:landscape) and (max-height:540px){#wheel{width:min(136px,34vh);height:min(136px,34vh);left:calc(10px + env(safe-area-inset-left));bottom:calc(8px + env(safe-area-inset-bottom))}}/* Replay/reset bars: compact basics bar (Gemini-built, Brit-Max checked) */#resetBar button{padding:8px 10px;font-size:13px}
+#replayBar{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;flex-wrap:nowrap;gap:8px;padding:6px 10px;width:min(720px,96vw);height:56px;box-sizing:border-box;z-index:9;align-items:center}
 #replayBar.on{display:flex}
-#rpLabel{width:100%;text-align:center;font-weight:900}
-#rpScrub{flex:1 1 160px;min-width:120px}
+#replayBar button{flex:0 0 44px;width:44px;height:44px;padding:0;font-size:18px}
+#rpLabel{flex:0 0 auto;text-align:center;font-weight:900;font-size:12px;white-space:nowrap}
+#rpScrub{flex:1 1 auto;min-width:60px}
 #resetBar{position:fixed;bottom:calc(120px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:none;flex-direction:column;gap:8px;padding:12px;z-index:9;text-align:center}
 #resetBar.on{display:flex}
-@media(orientation:portrait){#replayBar{bottom:calc(176px + env(safe-area-inset-bottom))}#resetBar{bottom:calc(230px + env(safe-area-inset-bottom));width:72vw}}
-@media(orientation:landscape) and (max-height:540px){#replayBar button,#resetBar button{padding:5px 7px;font-size:11px}
- #replayBar{bottom:calc(8px + env(safe-area-inset-bottom));max-width:60vw;padding:5px}
+@media(orientation:portrait){#resetBar{bottom:calc(230px + env(safe-area-inset-bottom));width:72vw}#rpLabel{font-size:11px}}
+@media(orientation:landscape) and (max-height:540px){#resetBar button{padding:5px 7px;font-size:11px}
  #resetBar{bottom:calc(8px + env(safe-area-inset-bottom));padding:8px}}
 /* V8SR basics window (Gemini-built, Brit-Max checked): strict driving window */
 body.replay-active #pauseBtn,body.replay-active .touch,body.replay-active #wheel{display:none!important}
@@ -126,7 +126,7 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.21</div>
+<div id="buildStamp" draggable="false">.22</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -141,16 +141,12 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <button id="soundBtn">SOUND: 70%</button><button id="steerBtn">STEER: BUTTONS</button>
 <button id="tiltCalBtn" style="display:none">CALIBRATE TILT</button>
 </div>
+<div id="rpTools" style="margin-top:12px"><b>Replay tools</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button id="rpBack">-10s</button><button id="rpFwd">+10s</button><button id="rpSpeed">SPEED 1×</button><button id="rpTarget">TARGET: You</button><button id="rpSaveRace">SAVE RACE</button><button id="rpSaveIncident">SAVE INCIDENT</button><button id="rpLoadRace">LOAD RACE</button><button id="rpLoadIncident">LOAD INCIDENT</button></div></div>
 <div id="resetBar" class="panel" style="position:static;width:auto;transform:none;margin-top:10px"><b>Reset options</b><button id="resetCarBtn">Reset Car to Track</button><button id="restartRaceBtn">Restart Race</button><button id="resetCancelBtn">Cancel</button></div>
 </div>
 </div>
 <div id="replayBar" class="panel">
-<div id="rpLabel">REPLAY</div>
-<button id="rpPlay">⏸ Pause</button><button id="rpBack">-10s</button><button id="rpFwd">+10s</button>
-<button id="rpSpeed">1×</button><input type="range" id="rpScrub" min="0" max="1000" value="0">
-<button id="rpTarget">TARGET: You</button><button id="rpSaveRace">SAVE RACE</button>
-<button id="rpSaveIncident">SAVE INCIDENT</button><button id="rpLoadRace">LOAD RACE</button>
-<button id="rpLoadIncident">LOAD INCIDENT</button><button id="rpExit">EXIT</button>
+<button id="rpPlay" aria-label="Play or pause replay">⏸</button><input type="range" id="rpScrub" min="0" max="1000" value="0" aria-label="Replay scrub"><div id="rpLabel">0:00 / 0:00</div><button id="rpMore" aria-label="Replay tools">⋯</button><button id="rpExit" aria-label="Exit replay">✕</button>
 </div>
 <div id="menu"><div class="box panel">
 <h1>V8SR</h1><h2>V8 Stox Racing — Kings Lynn Demo</h2>
@@ -173,7 +169,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.21 — pause fix + competitive pace';
+const BUILD='V8SR demo build 2026-12-28.22 — compact replay bar';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -1152,7 +1148,7 @@ function loadReplay(key,label){try{const s=localStorage.getItem(key);
   enterReplay(decodeFrames(JSON.parse(s)),label);
  }catch(e){msg('Saved replay could not be read.');}}
 function enterReplay(frames,label){if(!frames||frames.length<2){msg('No replay yet — race first.');return;}
- if(paused)togglePause();
+ if(paused)togglePause();document.getElementById('pauseOverlay').style.display='none';document.getElementById('resumeBtn').textContent='RESUME';
  document.body.classList.add('replay-active');
  replay.active=true;replay.frames=frames;replay.t=0;
  replay.dur=Math.max(0,frames[frames.length-1].t-frames[0].t);
@@ -1160,7 +1156,7 @@ function enterReplay(frames,label){if(!frames||frames.length<2){msg('No replay y
  document.getElementById('replayBar').classList.add('on');
  camSnap=true;keys.hand=false;syncReplayUI();updateReplay(0);
  msg('REPLAY: '+label+' — race paused. C camera · F target · Esc exit');}
-function exitReplay(){if(!replay.active)return;replay.active=false;
+function exitReplay(){if(!replay.active)return;replay.active=false;document.getElementById('pauseOverlay').style.display='none';document.getElementById('resumeBtn').textContent='RESUME';
  document.body.classList.remove('replay-active');
  document.getElementById('replayBar').classList.remove('on');camSnap=true;
  if(phase==='menu'){camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();}
@@ -1201,14 +1197,13 @@ function updateReplay(dt){if(replay.playing){replay.t+=dt*replay.speed;
  document.getElementById('speed').textContent=Math.round(Math.abs(ts.v)*2.237);
  updateCamera(dt);
  if(!replay.scrubbing)document.getElementById('rpScrub').value=replay.dur?replay.t/replay.dur*1000:0;
- document.getElementById('rpLabel').textContent='REPLAY '+replay.label+'  '+mmss(replay.t)+' / '+
-  mmss(replay.dur)+'  ·  '+replay.speed+'×  ·  '+CAM_LABELS[CAM_MODES[camIdx]];}
+ document.getElementById('rpLabel').textContent=mmss(replay.t)+' / '+mmss(replay.dur);}
 function cycleTarget(){const pair=frameAt(replay.t);
  const order=cars.map((c,i)=>({c,total:interpCar(pair,i).total})).sort((a,b)=>b.total-a.total);
  const idx=order.findIndex(x=>x.c===replay.target);
  replay.target=order[(idx+1)%order.length].c;camSnap=true;syncReplayUI();updateReplay(0);}
-function syncReplayUI(){document.getElementById('rpPlay').textContent=replay.playing?'⏸ Pause':'▶ Play';
- document.getElementById('rpSpeed').textContent=replay.speed+'×';
+function syncReplayUI(){document.getElementById('rpPlay').textContent=replay.playing?'⏸':'▶';
+ document.getElementById('rpSpeed').textContent='SPEED '+replay.speed+'×';
  document.getElementById('rpTarget').textContent='TARGET: '+
   (!replay.target||replay.target===player?'You':'#'+NUMS[replay.target.di]);}
 function toggleReplay(){if(replay.active)exitReplay();
@@ -1216,18 +1211,19 @@ function toggleReplay(){if(replay.active)exitReplay();
  else loadReplay('v8sr_replay_race','Saved race');}
 function wireCamReplay(){document.getElementById('camBtn').onclick=cycleCam;
  document.getElementById('replayBtn').onclick=()=>{if(paused)togglePause();toggleReplay();};
- document.getElementById('resumeBtn').onclick=togglePause;
+ document.getElementById('resumeBtn').onclick=()=>{if(replay.active){document.getElementById('pauseOverlay').style.display='none';document.getElementById('resumeBtn').textContent='RESUME';}else togglePause();};
+ document.getElementById('rpMore').onclick=()=>{replay.playing=false;syncReplayUI();document.getElementById('resumeBtn').textContent='BACK TO REPLAY';msg('Replay tools — target, speed, save and load.');document.getElementById('pauseOverlay').style.display='flex';};
  document.getElementById('pauseBtn').onclick=togglePause;
  document.getElementById('rpPlay').onclick=()=>{replay.playing=!replay.playing;syncReplayUI();};
- document.getElementById('rpBack').onclick=()=>{replay.t=Math.max(0,replay.t-10);updateReplay(0);};
- document.getElementById('rpFwd').onclick=()=>{replay.t=Math.min(replay.dur,replay.t+10);updateReplay(0);};
+ document.getElementById('rpBack').onclick=()=>{if(!replay.active){msg('Start replay first for target and seek tools.');return;}replay.t=Math.max(0,replay.t-10);updateReplay(0);};
+ document.getElementById('rpFwd').onclick=()=>{if(!replay.active){msg('Start replay first for target and seek tools.');return;}replay.t=Math.min(replay.dur,replay.t+10);updateReplay(0);};
  document.getElementById('rpSpeed').onclick=()=>{
   replay.speed=SPEEDS[(SPEEDS.indexOf(replay.speed)+1)%SPEEDS.length];syncReplayUI();updateReplay(0);};
  const scrub=document.getElementById('rpScrub');
  scrub.addEventListener('pointerdown',()=>replay.scrubbing=true);
  addEventListener('pointerup',()=>replay.scrubbing=false);
  scrub.addEventListener('input',()=>{replay.t=scrub.value/1000*replay.dur;updateReplay(0);});
- document.getElementById('rpTarget').onclick=cycleTarget;
+ document.getElementById('rpTarget').onclick=()=>{if(replay.active)cycleTarget();else msg('Start replay first for target and seek tools.');};
  document.getElementById('rpSaveRace').onclick=()=>saveReplay('v8sr_replay_race',recFrames,'Race replay saved');
  document.getElementById('rpSaveIncident').onclick=()=>saveReplay('v8sr_replay_incident',incidentFrames(),'Incident replay saved');
  document.getElementById('rpLoadRace').onclick=()=>loadReplay('v8sr_replay_race','Saved race');
