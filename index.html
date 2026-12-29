@@ -8,7 +8,7 @@ canvas{display:block}
 .panel{background:linear-gradient(145deg,#3a3a3d,#171717 55%,#2b2118);border:2px solid #8a6d2f;box-shadow:inset 0 0 0 2px #111,0 4px 18px #000c;border-radius:10px}
 #hud{position:fixed;z-index:5;top:10px;left:10px;padding:10px 14px;min-width:230px}
 #hud b{font-size:24px;letter-spacing:1px;color:#f4d35e;text-shadow:2px 2px #000}
-#hud .sub{font-size:13px;opacity:.92;line-height:1.45}
+#hud .sub{font-size:13px;opacity:1;color:#fff;font-weight:600;line-height:1.45}
 #dash{position:fixed;z-index:5;right:10px;bottom:10px;padding:10px 16px;text-align:right;min-width:190px}
 #speed{font-size:44px;font-weight:900;line-height:1}#gear{font-size:28px;font-weight:900;color:#f4d35e}
 #rpmbar{height:12px;background:#111;border:1px solid #777;margin-top:6px}#rpmfill{height:100%;width:0;background:linear-gradient(90deg,#39d353,#f4d35e 65%,#e33)}
@@ -19,7 +19,7 @@ canvas{display:block}
 #menu .box{max-width:620px;width:92%;padding:26px;text-align:center}
 #menu h1{margin:0;font-size:52px;color:#f4d35e;text-shadow:3px 3px #000;letter-spacing:2px}
 #menu p{line-height:1.55}
-button{background:linear-gradient(#5a5a5e,#222);color:#fff;border:2px solid #c9a227;border-radius:9px;padding:12px 22px;font-weight:900;font-size:18px;cursor:pointer}
+button{background:linear-gradient(#5a5a5e,#222);color:#fff;border:2px solid #c9a227;border-radius:9px;padding:14px 24px;font-weight:900;font-size:18px;cursor:pointer;min-height:48px;min-width:48px}
 button:active{background:#c9a227;color:#000}
 .touch{position:fixed;z-index:7;bottom:16px;display:none;gap:10px}
 .touch button{width:72px;height:72px;border-radius:50%;padding:0;font-size:15px;background:#000a;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -134,7 +134,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.13 — steering wheel fixed';
+const BUILD='V8SR demo build 2026-12-28.14 — refined';
 /* Kings Lynn shale ~396m paper-clip counter-clockwise. s=metres along, x lateral (+outside/fence right, -infield left). No inner wall. */
 const HALF_STRAIGHT=55,RADIUS=28,HALF_W=8,STRAIGHT=2*HALF_STRAIGHT,CURVE=Math.PI*RADIUS,LAP=2*STRAIGHT+2*CURVE;
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
@@ -356,12 +356,12 @@ const SFX=(()=>{const vols=[0,.35,.7,1];let volIdx=2;
    const freq=30+rpm*.017*(limiter?.92+Math.random()*.14:1);
    osc.frequency.setTargetAtTime(freq,t,.04);osc2.frequency.setTargetAtTime(freq/2,t,.04);
    engFilt.frequency.setTargetAtTime(240+throttle*850+rpm*.09,t,.05);
-   const eng=(phase==='menu'||inReplay)?.012:.035+throttle*.11+spd*.0016;
+   const eng=(phase==='menu'||inReplay)?.004:Math.min(.16,.025+throttle*.09+spd*.0014);
    engGain.gain.setTargetAtTime(eng*(limiter?.55+Math.random()*.7:1),t,.045);
    exhGain.gain.setTargetAtTime(.008+throttle*.05+spd*.0007,t,.06);
    const fx=Math.sin(player.yaw),fz=Math.cos(player.yaw);
    const lat=Math.abs(-player.vx*fz+player.vz*fx);
-   const scrub=clamp((lat-1.2)*.035+Math.abs(player.yawRate||0)*spd*.004,0,.22);
+   const scrub=clamp((lat-1.0)*.04+Math.abs(player.yawRate||0)*spd*.004,0,.18);
    scrubGain.gain.setTargetAtTime(inReplay?0:scrub,t,.05);
    scrubFilt.frequency.setTargetAtTime(player.x<-HALF_W?420:780+lat*45,t,.08);
    rumbleGain.gain.setTargetAtTime(!inReplay&&player.x<-HALF_W?clamp(spd*.008,0,.16):0,t,.07);
@@ -562,10 +562,11 @@ function formationTarget(c){if(c===cars[0])return formationPace();
 function updatePlayer(dt){const gp=gamepadInput();
  const analogSteer=steerAnalogActive()?(steerMode==='wheel'?wheelSteer:tiltSteer):0;
  const steerIn=steerAnalogActive()?clamp(analogSteer,-1,1)
-  :clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1); // analog priority, no double count
+  :clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1);
  const gas=Math.max(keys.up?1:0,gp.gas),brake=Math.max(keys.down?1:0,gp.brake);
  const hand=!!keys.hand;
- {const dSteer=steerIn-player.steerSm,rate=(Math.abs(steerIn)>.05?11:7)*dt; // Gemini: snappy touch bite, calmer release
+ {const spdFactor=clamp(1.0 - (Math.abs(player.vx*Math.sin(player.yaw)+player.vz*Math.cos(player.yaw))/45), 0.4, 1.2);
+  const dSteer=steerIn-player.steerSm,rate=(Math.abs(steerIn)>.05?12:8)*spdFactor*dt;
   player.steerSm+=clamp(dSteer,-rate,rate);}
  if(phase==='formation'&&(gas>.05||brake>.05||Math.abs(steerIn)>.05))assistPause=1.2;else assistPause=Math.max(0,assistPause-dt);
  const steps=2,h=dt/steps;
@@ -601,22 +602,21 @@ function updatePlayer(dt){const gp=gamepadInput();
   const yawGrip=(onInfield?2.4:4.8)*(hand?.6:1); // faster yaw response = easier turn-in
   player.yawRate=lerp(player.yawRate,yawTarget,1-Math.pow(Math.exp(-yawGrip),h));
   player.yaw+=player.yawRate*h;
-  /* engine / brake / reverse along the nose; gas really is acceleration */
   const rpm=clamp(1000+Math.abs(fSpeed)/38*5800,1000,6800);
   const limiter=rpm>=6750;player.rpm=limiter?6400+Math.random()*400:rpm;
-  player.gear=fSpeed<-.5?-1:1; // display D/R only — no gear shifting
-  /* Single throttle: GAS accelerates, BRAKE slows then held BRAKE reverses,
-     GAS brakes reverse. No stop-and-go gear steps. */
+  player.gear=fSpeed<-.5?-1:1;
   let accel=0;
-  const drive=limiter?0:gas*13.5*Math.max(0,1-Math.max(0,fSpeed)/42);
-  const revDrive=-brake*7.5*Math.max(0,1-Math.max(0,-fSpeed)/9.5);
+  const throttleTaper = gas * (1.0 - 0.15 * Math.pow(Math.max(0, fSpeed)/42, 2));
+  const brakePower = brake * 22.0;
+  const drive=limiter?0:throttleTaper*14.0*Math.max(0,1-Math.max(0,fSpeed)/42);
+  const revDrive=-brake*8.0*Math.max(0,1-Math.max(0,-fSpeed)/9.5);
   if(phase==='formation'){
-   accel=fSpeed>.6?drive-brake*19:fSpeed<-.6?revDrive+gas*16:drive+revDrive;
+   accel=fSpeed>.6?drive-brakePower*0.9:fSpeed<-.6?revDrive+gas*16:drive+revDrive;
    if(assistEnabled&&assistPause<=0&&gas<.05&&brake<.05&&fSpeed>=-.6)
     accel+=.35+clamp((formationTarget(player)-fSpeed)*3,-6,6);
   }
-  else if(flag==='yellow'&&phase==='racing'){accel=gas*4-brake*16;if(fSpeed>2.24)accel-=10;}
-  else accel=fSpeed>.6?drive-brake*19:fSpeed<-.6?revDrive+gas*16:drive+revDrive;
+  else if(flag==='yellow'&&phase==='racing'){accel=throttleTaper*4-brakePower;if(fSpeed>2.24)accel-=10;}
+  else accel=fSpeed>.6?drive-brakePower:fSpeed<-.6?revDrive+gas*16:drive+revDrive;
   fSpeed+=accel*h;
   if(!brake&&!gas&&Math.abs(fSpeed)<.25)fSpeed=0; // settle at stop; held BRAKE reverses
   /* drag + rolling + infield slight slow (only when actually on it) */
@@ -638,26 +638,28 @@ function updatePlayer(dt){const gp=gamepadInput();
 function aiTargetSpeed(c){let top=(trackPoint(c.s+26,0).curve?23:37)*c.skill;
  if(phase==='formation')top=formationTarget(c);
  if(flag==='yellow')top=Math.min(top,2.24);
- // Braking-distance following, ALL cars incl player: no speed floor, so AI
- // stops behind a stopped player instead of driving through. (Gemini spec)
  for(const o of cars){if(o===c)continue;const ds=o.total-c.total,dx=o.x-c.x;
-  if(ds>0&&ds<30&&Math.abs(dx)<2.7){ // directly ahead incl player: brake, never ghost through
-   let allowed=o.v+Math.sqrt(Math.max(0,2*10*Math.max(0,ds-5.4)));
+  if(ds>0&&ds<34&&Math.abs(dx)<3.0){
+   const closingSpeed = c.v - o.v;
+   let allowed = o.v + Math.sqrt(Math.max(0, 2 * 12 * Math.max(0, ds - 5.0)));
+   if (closingSpeed > 2.0) allowed = Math.min(allowed, o.v - closingSpeed * 0.5);
    if(ds<6.8)allowed=Math.min(allowed,Math.max(0,o.v-.5));
    top=Math.min(top,allowed);
-   if(ds<14&&phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*.09,-5.6,5.6);}
-  else if(Math.abs(ds)<5.2&&Math.abs(dx)>=2.6&&Math.abs(dx)<4.2){ // alongside: hold off, don't cross into them
-   top=Math.min(top,o.v+2);
-   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*.12,-5.6,5.6);}}
+   if(phase==='racing'){const passOffset = (o === player ? 1.8 : 1.2) * (dx >= 0 ? -1 : 1);
+    c.lane=clamp(c.lane + passOffset * 0.15, -5.6, 5.6);}}
+  else if(Math.abs(ds)<6.0&&Math.abs(dx)>=2.6&&Math.abs(dx)<4.8){
+   top=Math.min(top,o.v+1.5);
+   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*0.18,-5.6,5.6);}}
  return Math.max(0,top);}
 function updateAI(c,dt){if(c.spin>0){c.spin-=dt;c.psi+=dt*6;c.v*=Math.pow(.3,dt);advance(c,dt);return;}
  const top=aiTargetSpeed(c);c.targetV=top;
- // strong braking so following cap is actually met before contact
  c.v+=phase==='formation'?clamp(top-c.v,-10*dt,1.6*dt)
    :clamp(top-c.v,-22*dt,8.5*dt*(.9+c.skill*.2));
  if(c.v<0)c.v=0;
- if(phase==='formation')c.lane=c.formSlot%2?2.6:-2.6; // hold grid lane, no wander
- else if(phase==='racing'&&flag==='green')c.lane=clamp(c.lane+Math.sin(raceTime*.35+c.di*2.1)*dt*1.1,-5.8,5.8);
+ if(phase==='formation')c.lane=c.formSlot%2?2.6:-2.6;
+ else if(phase==='racing'&&flag==='green'){let frontCar=false;
+  for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.lap===c.lap&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
+  if(!frontCar){c.lane=clamp(c.lane+Math.sin(raceTime*.35+c.di*2.1)*dt*1.1,-5.8,5.8);}}
  c.psi=lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),1-Math.pow(.01,dt));
  c.gear=1;c.rpm=engineRpm(c);advance(c,dt);}
 const HL=2.35,HW=1.28; // half length / half width incl nerf rails (+margin)
@@ -710,7 +712,7 @@ function contact(dt){let playerMoved=false;
   if(iter>0)continue; // impulse once; later iterations only separate
   const rel=(pb.vx-pa.vx)*nx+(pb.vz-pa.vz)*nz;
   if(rel<0){if(a===player||b===player)SFX.thud(-rel);if((a===player||b===player)&&-rel>2.5)markIncident('contact');
-   const imp=-(1.12)*rel/2; // equal mass, restitution .12, both ways
+   const e=Math.min(0.18,Math.max(0.04,Math.abs(rel)*0.08)); const imp=-(1+e)*rel/2; // equal mass, variable restitution, both ways
    const vax=pa.vx-imp*nx,vaz=pa.vz-imp*nz,vbx=pb.vx+imp*nx,vbz=pb.vz+imp*nz;
    for(const[c,vx,vz]of[[a,vax,vaz],[b,vbx,vbz]]){
     if(c===player){c.vx=vx;c.vz=vz;c.v=Math.hypot(vx,vz);
@@ -761,12 +763,15 @@ function updateCamera(dt){const f=focusState(),mode=CAM_MODES[camIdx];
  const aspect=innerWidth/innerHeight,baseFov=aspect<1?76:62;let targetFov=baseFov;
  camera.up.set(0,1,0);
  if(mode==='chase'){if(camYawSm===null||camSnap)camYawSm=f.yaw;
-  else camYawSm+=wrapAngle(f.yaw-camYawSm)*(1-Math.pow(.001,dt));
-  const d=aspect<1?17.5:13.5,h=aspect<1?8.4:6.2;
+  else camYawSm+=wrapAngle(f.yaw-camYawSm)*(1-Math.pow(.0005,dt));
+  const speedBoost = Math.min(4.0, (f.v || 0) * 0.08);
+  const d=(aspect<1?17.5:13.5) + speedBoost,h=(aspect<1?8.4:6.2) + speedBoost * 0.3;
+  const lookAheadDist = 17.0 + speedBoost * 1.5;
   const tx=f.px-Math.sin(camYawSm)*d,tz=f.pz-Math.cos(camYawSm)*d;
   if(camSnap)camera.position.set(tx,h,tz);
-  else camera.position.lerp(_v1.set(tx,h,tz),1-Math.pow(.0001,dt));
-  camera.lookAt(f.px+Math.sin(camYawSm)*17,1.4,f.pz+Math.cos(camYawSm)*17);}
+  else camera.position.lerp(_v1.set(tx,h,tz),1-Math.pow(.00005,dt));
+  camera.lookAt(f.px+Math.sin(camYawSm)*lookAheadDist,1.4,f.pz+Math.cos(camYawSm)*lookAheadDist);
+  targetFov = baseFov + speedBoost * 1.8;}
  else if(mode==='cockpit'){localToWorld(f,0,1.60,-0.10,camera.position);
   camera.lookAt(localToWorld(f,0,1.15,16,_v2));targetFov=baseFov+6;}
  else if(mode==='bonnet'){localToWorld(f,0,1.48,0.95,camera.position);
@@ -785,7 +790,7 @@ function updateCamera(dt){const f=focusState(),mode=CAM_MODES[camIdx];
   camera.up.set(Math.sin(f.yaw),0,Math.cos(f.yaw));
   camera.position.set(f.px-Math.sin(f.yaw)*7,58,f.pz-Math.cos(f.yaw)*7);
   camera.lookAt(f.px,0,f.pz);targetFov=55;}
- if(Math.abs(camera.fov-targetFov)>.1){camera.fov=targetFov;camera.updateProjectionMatrix();}
+ if(Math.abs(camera.fov-targetFov)>.001){camera.fov+=(targetFov-camera.fov)*Math.min(1,dt*12);camera.updateProjectionMatrix();}
  camSnap=false;}
 const REC_HZ=15,SPEEDS=[0.25,0.5,1,2];
 let recFrames=[],recAcc=0,lastIncidentT=-99,lastIncidentReason='';
@@ -1009,7 +1014,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
 buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);
 syncCreatorUI();wireCamReplay();wireReset();
 document.getElementById('startBtn').onclick=()=>{SFX.resume();readCreatorUI();document.getElementById('menu').style.display='none';setupRace();};
-function fitViewport(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?76:62;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);}
+function fitViewport(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?76:62;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));renderer.setSize(w,h);}
 addEventListener('resize',fitViewport);addEventListener('orientationchange',()=>setTimeout(fitViewport,60));
 if(window.visualViewport)visualViewport.addEventListener('resize',fitViewport);fitViewport();
 let last=performance.now();
