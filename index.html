@@ -102,13 +102,21 @@ body.replay-active #pauseBtn,body.replay-active .touch,body.replay-active #wheel
 }
 
 #buildStamp{position:fixed;z-index:6;left:calc(6px + env(safe-area-inset-left));bottom:calc(2px + env(safe-area-inset-bottom));font-size:9px;opacity:.55;pointer-events:none;letter-spacing:1px}
+/* .19 iOS callout fix (Gemini-built, Brit-Max checked) */
+*,*::before,*::after{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas,#lapPosPill,#dash,#buildStamp,#pauseBtn,#touchL,#touchR,#wheel,#replayBar,.touch,.touch button,button{touch-action:none}
+#menu,#menu *,#pauseOverlay,#pauseOverlay *{touch-action:pan-y}
+#menu button,#pauseOverlay button{touch-action:manipulation}
+input,select,textarea{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+#creator input[type=range]{touch-action:pan-x}
+#rpScrub{touch-action:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head><body>
 <div id="lapPosPill" class="panel green">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause">⏸</button>
 <div id="dash" class="panel"><span id="speed">0</span> mph</div>
-<div id="buildStamp">.18</div>
+<div id="buildStamp">.19</div>
 <div class="touch" id="touchL"><button data-k="left">◀</button><button data-k="right">▶</button></div>
 <div id="wheel"><div id="wheelRotor"><div id="wheelMark"></div></div><div id="wheelHub">V8SR</div></div>
 <div class="touch" id="touchR"><button data-k="down">BRAKE</button><button data-k="up">ACCEL</button></div>
@@ -155,7 +163,9 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.18 — basics window strict';
+const BUILD='V8SR demo build 2026-12-28.19 — iOS callout fix';
+/* .19: block iOS Copy/Translate callout during play (Gemini-built, checked) */
+['contextmenu','selectstart','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!(e.target.closest&&e.target.closest('input,select,textarea')))e.preventDefault();},{passive:false}));
 /* Kings Lynn shale ~396m paper-clip counter-clockwise. s=metres along, x lateral (+outside/fence right, -infield left). No inner wall. */
 const HALF_STRAIGHT=55,RADIUS=28,HALF_W=8,STRAIGHT=2*HALF_STRAIGHT,CURVE=Math.PI*RADIUS,LAP=2*STRAIGHT+2*CURVE;
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
