@@ -141,7 +141,7 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.31</div>
+<div id="buildStamp" draggable="false">.32</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -189,7 +189,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.31 — steering direction, ladder chassis';
+const BUILD='V8SR demo build 2026-12-28.32 — car yaw direction, wheels unchanged';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -856,10 +856,10 @@ function updatePlayer(dt){const gp=gamepadInput();
   // Gemini lock curve, checked: strong low speed, peak bend, tapered straight
   const lock=spd<16?.78+spd*.03:spd<24?1.26:Math.max(.98,1.26-(spd-24)*.025);
   const dirSign=fSpeed>=.5?1:fSpeed<=-.5?-1:fSpeed/.5;
-  let yawTarget=-player.steerSm*(fSpeed<0?revLock:lock)*dirSign;
+  let yawTarget=player.steerSm*(fSpeed<0?revLock:lock)*dirSign; // .32 flip car yaw only; wheel visual was correct
   if(gas>.2&&spd>4&&fSpeed>0)                            // locked diff: power oversteer
-   yawTarget+=-player.steerSm*gas*.16;
-  if(hand&&spd>2&&fSpeed>0)yawTarget+=-player.steerSm*.55;               // handbrake flick
+   yawTarget+=player.steerSm*gas*.16;
+  if(hand&&spd>2&&fSpeed>0)yawTarget+=player.steerSm*.55;               // handbrake flick
   const slotLane=player.formLane??(player.slot%2?2.6:-2.6);
   const offSlot=Math.abs(player.x-slotLane)>2.2||player.x<-HALF_W+1.2;
   if(phase==='formation'&&Math.abs(steerIn)<.05&&(assistEnabled||offSlot)&&fSpeed>-.2){
