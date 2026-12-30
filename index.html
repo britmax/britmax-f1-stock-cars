@@ -136,12 +136,18 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 #dash::after{content:" mph";font-size:16px;font-weight:900}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+window.__liteCar=null;
+Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.part-'+x).then(r=>r.text()))).then(parts=>{const bin=atob(parts.join(''));const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);new GLTFLoader().parse(buf.buffer,'',g=>{window.__liteCar=g.scene;console.log('lite car loaded');},e=>console.warn(e));}).catch(e=>console.warn(e));
+</script>
 </head><body>
 <div id="touchShield" draggable="false"></div>
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.42</div>
+<div id="buildStamp" draggable="false">.43</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -196,7 +202,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.42 — multiplayer room code (local tabs/bots, online needs server)';
+const BUILD='V8SR demo build 2026-12-28.43 — multiplayer room code (local tabs/bots, online needs server)';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -332,7 +338,7 @@ function buildWorld(){const world=new THREE.Group();scene.add(world);
  {
   const N=360,rows=6,pos=[],uv=[],idx=[];
   const profile=[
-   {y:0.00,off:0.02},{y:0.18,off:0.08},{y:0.42,off:0.00},
+   {y:0.00,off:0.02},{y:0.18,off:0.08},{y:0.43,off:0.00},
    {y:0.65,off:0.12},{y:0.88,off:0.02},{y:1.05,off:0.06}
   ];
   const baseOff=0.55; // trackward ridge face at HALF_W+0.55, aligned to fence clamp
@@ -381,7 +387,7 @@ function buildWorld(){const world=new THREE.Group();scene.add(world);
  podium.rotation.y=pp.angle+Math.PI;world.add(podium);
  const stand=box(96,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(100,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
- for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.42).getHex(),-45+Math.random()*90,2+Math.random()*9,-RADIUS-HALF_W-19.2));
+ for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.43).getHex(),-45+Math.random()*90,2+Math.random()*9,-RADIUS-HALF_W-19.2));
  const sponsorTex=(txt,bg,fg)=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=192;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,192);g.fillStyle=fg;g.font='900 82px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,96);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;};
  const sponsors=[sponsorTex('BRITMAX PRODUCTIONS','#0a0a0a','#d4af37'),sponsorTex('BRITMAX SUPER SPORTS','#101820','#ffffff'),sponsorTex('V8SR','#852024','#ffffff')];
  for(let i=0;i<26;i++){const p=trackPoint(i/26*LAP,HALF_W+4.2);
@@ -484,7 +490,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  const exh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.9,10),M(ALU,.3));exh.rotation.x=Math.PI/2;exh.position.set(.80,.28,-.20);g.add(exh);
  const muff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.75,12),M(ALU,.41));muff.rotation.x=Math.PI/2;muff.position.set(.80,.28,-.80);g.add(muff);
  const wheels=[];const wheelPivots=[];
- [[ -.92,1.45,.42,.44,1],[.92,1.45,.42,.44,1],[-.90,-1.45,.52,.78,0],[.90,-1.45,.52,.78,0]].forEach(([x,z,r,w,front])=>{
+ [[ -.92,1.45,.43,.44,1],[.92,1.45,.43,.44,1],[-.90,-1.45,.52,.78,0],[.90,-1.45,.52,.78,0]].forEach(([x,z,r,w,front])=>{
   const steerPivot=new THREE.Group();steerPivot.position.set(x,r,z);g.add(steerPivot);
   const spinGroup=new THREE.Group();steerPivot.add(spinGroup);
   const k=r+','+w+',30';
@@ -713,7 +719,7 @@ function readCreatorUI(){creator={grade:+document.getElementById('cGrade').value
 function setupRace(){if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
  const order=[];for(let i=1;i<FIELD;i++)order.push(i);order.splice(11,0,0);
  order.forEach((di,slot)=>{const grade=di===0?creator.grade:Math.min(4,Math.floor(slot/5));
-  const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.42).getHex();
+  const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.43).getHex();
   const mesh=di===0?makeCar(colour,creator.num,grade,{wingColour:parseInt(creator.wing.slice(1),16),
    accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
    :makeCar(colour,NUMS[di],grade);scene.add(mesh);
@@ -1336,7 +1342,7 @@ function loop(now){const dt=clamp((now-last)/1000,0,.033);last=now;
  pollPadCamReplay();if(!paused){if(replay.active)updateReplay(dt);else if(phase!=='menu')update(dt);}SFX.update(dt,replay.active||paused);renderer.render(scene,camera);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 
-/* .42 multiplayer (Gemini-built, Brit-Max directed/checked): room code,
+/* .43 multiplayer (Gemini-built, Brit-Max directed/checked): room code,
    same-device BroadcastChannel presence, bot fallback. Honest limit:
    static Pages, no server/signalling, so no true online yet. */
 (function(){const $=id=>document.getElementById(id),nameEl=$('mpName'),roomEl=$('mpRoom'),st=$('mpStatus');
