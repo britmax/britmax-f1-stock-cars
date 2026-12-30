@@ -152,7 +152,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.54</div>
+<div id="buildStamp" draggable="false">.55</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -161,7 +161,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <h2>Pause Menu</h2>
 <div id="pauseMsg" class="sub" style="margin-bottom:10px">Paused</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<button id="resumeBtn">RESUME</button><button id="camBtn">CAM: Chase</button>
+<button id="resumeBtn">RESUME</button><button id="camBtn">CAM: Chase Close</button>
 <button id="replayBtn">REPLAY</button><button id="resetBtn">RESET</button>
 <button id="assistBtn">PACE ASSIST: ON</button><button id="controllerBtn">CONTROLLER: AUTO</button>
 <button id="soundBtn">SOUND: 70%</button><button id="steerBtn">STEER: BUTTONS</button>
@@ -207,7 +207,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.54 — rear wheels round + spin';
+const BUILD='V8SR demo build 2026-12-28.55 — smaller wheels + Chase Close/Far';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -772,16 +772,17 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   mesh.children.forEach(ch=>{ch.visible=false;});
   mesh.add(lite);
   frontPivots.forEach(w=>{const sx=Math.sign(w.steer.position.x)||1;
-   /* .53: overlay was buried inside baked tyre (same radius, narrower).
-      Bigger + pushed outboard so it fully covers baked tyre; white cross
-      spokes + rim on outer face make spin unmistakable; steer lock .68. */
-   w.steer.position.set(sx*(.832*scale+.05),.44*1.14,1.15*scale+lite.position.z);
-   w.r=.44*1.14;w.spin.scale.set(1.5,1.14,1.14);
+   /* .53 overlay covers baked tyre, spokes make spin unmistakable.
+      .55 (Brit-Max): Richard said wheels work great but oversized, so
+      radius .502->.466, width .66->.55, still covering baked tyre
+      (~.43 radius) and touching ground; steer lock .68 unchanged. */
+   w.steer.position.set(sx*(.832*scale+.03),.44*1.06,1.15*scale+lite.position.z);
+   w.r=.44*1.06;w.spin.scale.set(1.25,1.06,1.06);
    const spokeMat=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.9,metalness:0});
-   [.0,Math.PI/2].forEach(a=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.05,.80,.13),spokeMat);
-    sp.position.x=sx*.24;sp.rotation.x=a;w.spin.add(sp);});
-   const rim2=new THREE.Mesh(new THREE.TorusGeometry(.31,.045,8,20),spokeMat);
-   rim2.rotation.y=Math.PI/2;rim2.position.x=sx*.24;w.spin.add(rim2);
+   [.0,Math.PI/2].forEach(a=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.05,.72,.12),spokeMat);
+    sp.position.x=sx*.20;sp.rotation.x=a;w.spin.add(sp);});
+   const rim2=new THREE.Mesh(new THREE.TorusGeometry(.28,.04,8,20),spokeMat);
+   rim2.rotation.y=Math.PI/2;rim2.position.x=sx*.20;w.spin.add(rim2);
    w.steer.visible=true;w.steer.traverse(n=>{if(n.isMesh)n.visible=true;});});
   /* .54 rear wheels (Brit-Max): baked rear tyres are decimated/deformed
      and static (rear pivots were hidden). Clean round overlay wheels sit
@@ -793,13 +794,15 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
      in reverse); steer stays 0 at rear. No geometry split. */
   const rearPivots=(mesh.userData.wheelPivots||[]).filter(w=>!w.front);
   rearPivots.forEach(w=>{const sx=Math.sign(w.steer.position.x)||1;
-   w.steer.position.set(sx*.98,.478,-1.30*scale+lite.position.z);
-   w.steer.rotation.y=0;w.r=.478;w.spin.scale.set(.78,.92,.92);
+   /* .55 (Brit-Max): rear radius .478->.447, width .61->.55, centre
+      pulled inboard .98->.96; still covers deformed baked tyre. */
+   w.steer.position.set(sx*.96,.447,-1.30*scale+lite.position.z);
+   w.steer.rotation.y=0;w.r=.447;w.spin.scale.set(.70,.86,.86);
    const spokeMat=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.9,metalness:0});
-   [0,Math.PI/2].forEach(a=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.05,.88,.14),spokeMat);
-    sp.position.x=sx*.41;sp.rotation.x=a;w.spin.add(sp);});
-   const rim2=new THREE.Mesh(new THREE.TorusGeometry(.34,.05,8,20),spokeMat);
-   rim2.rotation.y=Math.PI/2;rim2.position.x=sx*.41;w.spin.add(rim2);
+   [0,Math.PI/2].forEach(a=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.05,.80,.13),spokeMat);
+    sp.position.x=sx*.35;sp.rotation.x=a;w.spin.add(sp);});
+   const rim2=new THREE.Mesh(new THREE.TorusGeometry(.31,.045,8,20),spokeMat);
+   rim2.rotation.y=Math.PI/2;rim2.position.x=sx*.35;w.spin.add(rim2);
    w.steer.visible=true;w.steer.traverse(n=>{if(n.isMesh)n.visible=true;});});
   mesh.userData.wheelPivots=[...frontPivots,...rearPivots];
   mesh.userData.liteApplied=true;});
@@ -1138,16 +1141,23 @@ function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
  msg(leaderLap>=5?'Single-file restart (after 5 laps). Rolling…':'Grid-order restart. Rolling…');}
 function contactPlayer(dt){contact(dt||1/60);projectPlayer();}
 /* --- Multiple cameras + replay (Gemini-built, Brit-Max checked/fixed) --- */
-const CAM_MODES=['chase','cockpit','bonnet','rear','tv','overhead'];
-const CAM_LABELS={chase:'Chase',cockpit:'Cockpit',bonnet:'Bonnet',rear:'Rear',tv:'Trackside TV',overhead:'Overhead'};
-let camIdx=clamp(parseInt(localStorage.getItem('v8sr_cam'))||0,0,5);
+/* .55 Chase Close/Far (Gemini-built, Brit-Max checked): single Chase
+   split into Close (tighter/lower) and Far (pack view); other views
+   unchanged. New storage key so old saved index cannot mislabel. */
+const CAM_MODES=['chaseClose','chaseFar','cockpit','bonnet','rear','tv','overhead'];
+const CAM_LABELS={chaseClose:'Chase Close',chaseFar:'Chase Far',cockpit:'Cockpit',bonnet:'Bonnet',rear:'Rear',tv:'Trackside TV',overhead:'Overhead'};
+let camIdx=clamp(parseInt(localStorage.getItem('v8sr_cam_v2'))||0,0,CAM_MODES.length-1);
 let camSnap=true,tvIdx=0,camYawSm=null;
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3();
 function carWorld(c){if(c===player)return{px:c.px,pz:c.pz,yaw:c.yaw,v:c.v};
  const p=trackPoint(c.s,c.x);return{px:p.px,pz:p.pz,yaw:p.angle-c.psi,v:c.v};}
-function cycleCam(){camIdx=(camIdx+1)%CAM_MODES.length;
- try{localStorage.setItem('v8sr_cam',camIdx);}catch(_){}
- camSnap=true;syncCamBtn();msg('Camera: '+CAM_LABELS[CAM_MODES[camIdx]]+'  (C = next view)');}
+function cycleCam(){const oldMode=CAM_MODES[camIdx];
+ camIdx=(camIdx+1)%CAM_MODES.length;
+ try{localStorage.setItem('v8sr_cam_v2',camIdx);}catch(_){}
+ const newMode=CAM_MODES[camIdx];
+ /* Glide Close<->Far; snap entering chase from another view. */
+ camSnap=!((oldMode==='chaseClose'&&newMode==='chaseFar')||(oldMode==='chaseFar'&&newMode==='chaseClose'));
+ syncCamBtn();msg('Camera: '+CAM_LABELS[newMode]+'  (C = next view)');}
 function syncCamBtn(){const b=document.getElementById('camBtn');
  if(b)b.textContent='CAM: '+CAM_LABELS[CAM_MODES[camIdx]];}
 function localToWorld(f,lx,ly,lz,out){const s=Math.sin(f.yaw),c=Math.cos(f.yaw);
@@ -1155,16 +1165,19 @@ function localToWorld(f,lx,ly,lz,out){const s=Math.sin(f.yaw),c=Math.cos(f.yaw);
 function updateCamera(dt){const f=focusState(),mode=CAM_MODES[camIdx];
  const aspect=innerWidth/innerHeight,baseFov=aspect<1?76:62;let targetFov=baseFov;
  camera.up.set(0,1,0);
- if(mode==='chase'){if(camYawSm===null||camSnap)camYawSm=f.yaw;
+ if(mode==='chaseClose'||mode==='chaseFar'){if(camYawSm===null||camSnap)camYawSm=f.yaw;
   else camYawSm+=wrapAngle(f.yaw-camYawSm)*(1-Math.pow(.0001,dt));
-  const speedBoost = Math.min(4.0, (f.v || 0) * 0.08);
-  const d=(aspect<1?17.5:13.5) + speedBoost,h=(aspect<1?8.4:6.2) + speedBoost * 0.3;
-  const lookAheadDist = 17.0 + speedBoost * 1.5;
+  const speedBoost=Math.min(4.0,(f.v||0)*0.08);
+  const isClose=mode==='chaseClose';
+  const baseD=isClose?(aspect<1?13.0:10.0):(aspect<1?22.0:17.5);
+  const baseH=isClose?(aspect<1?6.2:4.6):(aspect<1?10.8:8.0);
+  const d=baseD+speedBoost*(isClose?0.6:1.2),h=baseH+speedBoost*(isClose?0.2:0.4);
+  const lookAheadDist=(isClose?12.0:22.0)+speedBoost*1.5;
   const tx=f.px-Math.sin(camYawSm)*d,tz=f.pz-Math.cos(camYawSm)*d;
   if(camSnap)camera.position.set(tx,h,tz);
   else camera.position.lerp(_v1.set(tx,h,tz),1-Math.pow(.00001,dt));
   camera.lookAt(f.px+Math.sin(camYawSm)*lookAheadDist,1.4,f.pz+Math.cos(camYawSm)*lookAheadDist);
-  targetFov = baseFov + speedBoost * 1.8;}
+  targetFov=baseFov+speedBoost*(isClose?1.2:2.2);}
  else if(mode==='cockpit'){localToWorld(f,0,1.60,-0.10,camera.position);
   camera.lookAt(localToWorld(f,0,1.15,16,_v2));targetFov=baseFov+6;}
  else if(mode==='bonnet'){localToWorld(f,0,1.48,0.95,camera.position);
