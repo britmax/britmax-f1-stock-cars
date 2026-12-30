@@ -168,7 +168,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.66</div>
+<div id="buildStamp" draggable="false">.67</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -233,7 +233,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.66 — Brandon International Speedway';
+const BUILD='V8SR demo build 2026-12-28.67 — realistic metallic steel wheels';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -585,6 +585,105 @@ function numberTexture(num,bg){const cv=document.createElement('canvas');cv.widt
  g.fillStyle='#ffffff';g.font='900 300px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(String(num),550,208);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+
+/* .67 realistic metallic wheels (Brit-Max): painted-steel stock-car
+   wheel face (dished centre, ventilation windows, lug nuts), tread +
+   sidewall textures, and a small reflection environment used ONLY by
+   the wheel steel so it glints under floodlights without washing out
+   the matt shell/wing. Textures shared by every car (phone budget). */
+let _wheelFaceTex=null,_tyreTreadTex=null,_tyreSideTex=null,_wheelEnvTex=null;
+function wheelFaceTexture(){if(_wheelFaceTex)return _wheelFaceTex;
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+ const cx=128,cy=128;
+ let grad=g.createRadialGradient(cx-30,cy-34,10,cx,cy,128);
+ grad.addColorStop(0,'#c9ced6');grad.addColorStop(.55,'#8d949e');grad.addColorStop(.85,'#565d66');grad.addColorStop(1,'#33383f');
+ g.fillStyle=grad;g.fillRect(0,0,256,256);
+ // dished centre
+ grad=g.createRadialGradient(cx-24,cy-28,8,cx,cy,104);
+ grad.addColorStop(0,'#aeb5bf');grad.addColorStop(.7,'#767e89');grad.addColorStop(1,'#454b54');
+ g.fillStyle=grad;g.beginPath();g.arc(cx,cy,104,0,Math.PI*2);g.fill();
+ // ventilation windows (dark holes leave steel spokes between them)
+ for(let i=0;i<6;i++){const a=i*Math.PI/3+.26,wx=cx+Math.cos(a)*66,wy=cy+Math.sin(a)*66;
+  g.save();g.translate(wx,wy);g.rotate(a+Math.PI/2);
+  g.fillStyle='#101216';g.beginPath();g.ellipse(0,0,17,25,0,0,Math.PI*2);g.fill();
+  g.strokeStyle='rgba(230,236,244,.55)';g.lineWidth=3;
+  g.beginPath();g.ellipse(0,2,17,25,0,Math.PI*.15,Math.PI*.85);g.stroke();
+  g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;
+  g.beginPath();g.ellipse(0,-2,17,25,0,Math.PI*1.15,Math.PI*1.85);g.stroke();
+  g.restore();}
+ // rim lip ring + bead seat shadow
+ g.strokeStyle='#d7dce3';g.lineWidth=7;g.beginPath();g.arc(cx,cy,121,0,Math.PI*2);g.stroke();
+ g.strokeStyle='rgba(20,22,26,.75)';g.lineWidth=5;g.beginPath();g.arc(cx,cy,112,0,Math.PI*2);g.stroke();
+ g.strokeStyle='rgba(235,240,247,.35)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,104,0,Math.PI*2);g.stroke();
+ // hub, lug nuts, centre cap
+ grad=g.createRadialGradient(cx-12,cy-14,4,cx,cy,44);
+ grad.addColorStop(0,'#c3c9d2');grad.addColorStop(1,'#5b626c');
+ g.fillStyle=grad;g.beginPath();g.arc(cx,cy,42,0,Math.PI*2);g.fill();
+ g.strokeStyle='rgba(15,17,20,.65)';g.lineWidth=3;g.beginPath();g.arc(cx,cy,42,0,Math.PI*2);g.stroke();
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2,lx=cx+Math.cos(a)*27,ly=cy+Math.sin(a)*27;
+  grad=g.createRadialGradient(lx-3,ly-3,1,lx,ly,9);
+  grad.addColorStop(0,'#eef1f6');grad.addColorStop(.6,'#9aa2ad');grad.addColorStop(1,'#4a5059');
+  g.fillStyle=grad;g.beginPath();g.arc(lx,ly,8.5,0,Math.PI*2);g.fill();
+  g.fillStyle='#22262c';g.beginPath();g.arc(lx,ly,3.2,0,Math.PI*2);g.fill();}
+ grad=g.createRadialGradient(cx-6,cy-7,2,cx,cy,19);
+ grad.addColorStop(0,'#7d8591');grad.addColorStop(1,'#2c3138');
+ g.fillStyle=grad;g.beginPath();g.arc(cx,cy,18,0,Math.PI*2);g.fill();
+ g.fillStyle='#14171b';g.beginPath();g.arc(cx,cy,6,0,Math.PI*2);g.fill();
+ // shale dust + scratches so it is not showroom chrome
+ for(let i=0;i<700;i++){const a=Math.random()*Math.PI*2,rr=40+Math.random()*86;
+  g.fillStyle='rgba(122,82,48,'+(Math.random()*.16)+')';
+  g.fillRect(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,2,2);}
+ g.strokeStyle='rgba(240,244,250,.18)';g.lineWidth=1;
+ for(let i=0;i<14;i++){const rr=52+Math.random()*62,a0=Math.random()*Math.PI*2;
+  g.beginPath();g.arc(cx,cy,rr,a0,a0+.5+Math.random());g.stroke();}
+ _wheelFaceTex=new THREE.CanvasTexture(cv);_wheelFaceTex.colorSpace=THREE.SRGBColorSpace;
+ _wheelFaceTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return _wheelFaceTex;}
+function tyreTreadTexture(){if(_tyreTreadTex)return _tyreTreadTex;
+ const cv=document.createElement('canvas');cv.width=256;cv.height=128;const g=cv.getContext('2d');
+ g.fillStyle='#151619';g.fillRect(0,0,256,128);
+ for(let x=-32;x<288;x+=32){ // chevron tread blocks
+  g.fillStyle='#232529';
+  g.beginPath();g.moveTo(x,8);g.lineTo(x+20,8);g.lineTo(x+34,64);g.lineTo(x+20,120);g.lineTo(x,120);g.lineTo(x+14,64);g.closePath();g.fill();
+  g.fillStyle='rgba(210,218,228,.13)';
+  g.beginPath();g.moveTo(x,8);g.lineTo(x+20,8);g.lineTo(x+24,26);g.lineTo(x+6,26);g.closePath();g.fill();
+  g.fillStyle='#0b0c0e';g.fillRect(x+26,0,6,128);}
+ g.fillStyle='rgba(122,82,48,.20)';
+ for(let i=0;i<500;i++)g.fillRect(Math.random()*256,Math.random()*128,2,2);
+ _tyreTreadTex=new THREE.CanvasTexture(cv);_tyreTreadTex.colorSpace=THREE.SRGBColorSpace;
+ _tyreTreadTex.wrapS=_tyreTreadTex.wrapT=THREE.RepeatWrapping;_tyreTreadTex.repeat.set(14,1);
+ _tyreTreadTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return _tyreTreadTex;}
+function tyreSidewallTexture(){if(_tyreSideTex)return _tyreSideTex;
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+ const cx=128,cy=128;
+ let grad=g.createRadialGradient(cx,cy,40,cx,cy,128);
+ grad.addColorStop(0,'#1d1f22');grad.addColorStop(.8,'#17181b');grad.addColorStop(1,'#101113');
+ g.fillStyle=grad;g.fillRect(0,0,256,256);
+ [122,108,92].forEach((rr,i)=>{g.strokeStyle=i?'rgba(200,208,218,.10)':'rgba(200,208,218,.16)';
+  g.lineWidth=i?2:4;g.beginPath();g.arc(cx,cy,rr,0,Math.PI*2);g.stroke();});
+ g.fillStyle='rgba(190,198,208,.30)';g.font='700 13px Arial';g.textAlign='center';g.textBaseline='middle';
+ const word='V8SR • BRITMAX • STOCK CAR • ';
+ for(let i=0;i<word.length;i++){const a=i/word.length*Math.PI*2;
+  g.save();g.translate(cx+Math.cos(a)*100,cy+Math.sin(a)*100);g.rotate(a+Math.PI/2);
+  g.fillText(word[i],0,0);g.restore();}
+ for(let i=0;i<400;i++){const a=Math.random()*Math.PI*2,rr=70+Math.random()*56;
+  g.fillStyle='rgba(122,82,48,'+(Math.random()*.20)+')';
+  g.fillRect(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,2,2);}
+ _tyreSideTex=new THREE.CanvasTexture(cv);_tyreSideTex.colorSpace=THREE.SRGBColorSpace;
+ _tyreSideTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return _tyreSideTex;}
+function wheelEnvTexture(){if(_wheelEnvTex)return _wheelEnvTex;
+ const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');
+ const grad=g.createLinearGradient(0,0,0,256);
+ grad.addColorStop(0,'#aebfd2');grad.addColorStop(.42,'#e8eef4');
+ grad.addColorStop(.52,'#fff6e0');grad.addColorStop(.60,'#5c4a33');grad.addColorStop(1,'#241a10');
+ g.fillStyle=grad;g.fillRect(0,0,512,256);
+ [40,150,270,390,480].forEach(x=>{ // floodlight hot spots for steel glints
+  const rg=g.createRadialGradient(x,118,2,x,118,46);
+  rg.addColorStop(0,'rgba(255,255,255,1)');rg.addColorStop(.25,'rgba(255,244,214,.85)');
+  rg.addColorStop(1,'rgba(255,244,214,0)');g.fillStyle=rg;g.fillRect(x-50,66,100,104);});
+ const tex=new THREE.CanvasTexture(cv);tex.mapping=THREE.EquirectangularReflectionMapping;
+ tex.colorSpace=THREE.SRGBColorSpace;
+ const pm=new THREE.PMREMGenerator(renderer);
+ _wheelEnvTex=pm.fromEquirectangular(tex).texture;tex.dispose();pm.dispose();return _wheelEnvTex;}
 const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4,0xd4a017]; // .57 Brit-Max wing colours: white/yellow/blue/red/silver/gold (matt)
 function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
  const cache=makeCar.cache||(makeCar.cache={geo:{},mat:{},tex:{}});
@@ -651,11 +750,19 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
   const steerPivot=new THREE.Group();steerPivot.position.set(x,r,z);g.add(steerPivot);
   const spinGroup=new THREE.Group();steerPivot.add(spinGroup);
   const k=r+','+w+',30';
-  const tyre=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(r,r,w,22)),M(0x1b1c1e,.95,.05));tyre.rotation.z=Math.PI/2;spinGroup.add(tyre);
-  const hub=new THREE.Mesh(cache.geo['h'+k]||(cache.geo['h'+k]=new THREE.CylinderGeometry(r*.45,r*.45,w*.92,16)),M(0x3a3f45,.45,.85));hub.rotation.z=Math.PI/2;spinGroup.add(hub);
-  const rim=new THREE.Mesh(cache.geo['r'+k]||(cache.geo['r'+k]=new THREE.TorusGeometry(r*.56,.035,8,16)),P(accent,.3));rim.rotation.y=Math.PI/2;rim.position.x=Math.sign(x)*(w/2);spinGroup.add(rim);
-  const spoke=new THREE.Mesh(cache.geo['s'+k]||(cache.geo['s'+k]=new THREE.BoxGeometry(.05,r*1.1,.09)),P(accent,.3));spoke.position.x=Math.sign(x)*(w/2+.01);spinGroup.add(spoke);
-  const wall=new THREE.Mesh(cache.geo['w'+k]||(cache.geo['w'+k]=new THREE.TorusGeometry(r*.82,.02,6,16)),M(0x1b1c1e,.95,.05));wall.rotation.y=Math.PI/2;wall.position.x=Math.sign(x)*(w/2+.001);spinGroup.add(wall);
+  const wm=cache.mat.wheelSet||(cache.mat.wheelSet={ // .67 shared realistic wheel materials
+   tread:new THREE.MeshStandardMaterial({map:tyreTreadTexture(),bumpMap:tyreTreadTexture(),bumpScale:.04,roughness:.96,metalness:0}),
+   side:new THREE.MeshStandardMaterial({map:tyreSidewallTexture(),roughness:.94,metalness:0}),
+   face:new THREE.MeshStandardMaterial({map:wheelFaceTexture(),roughness:.34,metalness:.88,envMap:wheelEnvTexture(),envMapIntensity:1.35,side:THREE.DoubleSide}),
+   lip:new THREE.MeshStandardMaterial({color:0xc7ccd4,roughness:.26,metalness:.94,envMap:wheelEnvTexture(),envMapIntensity:1.5}),
+   barrel:new THREE.MeshStandardMaterial({color:0x6a717b,roughness:.42,metalness:.9,envMap:wheelEnvTexture(),envMapIntensity:1.1,side:THREE.DoubleSide})});
+  const tyre=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(r,r,w,28)),[wm.tread,wm.side,wm.side]);tyre.rotation.z=Math.PI/2;spinGroup.add(tyre);
+  const barrel=new THREE.Mesh(cache.geo['barrel'+k]||(cache.geo['barrel'+k]=new THREE.CylinderGeometry(r*.63,r*.63,w*.94,24,1,true)),wm.barrel);barrel.rotation.z=Math.PI/2;spinGroup.add(barrel);
+  const face=new THREE.Mesh(cache.geo['face'+k]||(cache.geo['face'+k]=new THREE.CircleGeometry(r*.63,28)),wm.face);
+  face.rotation.y=Math.sign(x)*Math.PI/2;face.position.x=Math.sign(x)*(w/2-.035);spinGroup.add(face); // dished/recessed steel centre
+  const lip=new THREE.Mesh(cache.geo['lip'+k]||(cache.geo['lip'+k]=new THREE.TorusGeometry(r*.63,.022,8,28)),wm.lip);
+  lip.rotation.y=Math.PI/2;lip.position.x=Math.sign(x)*(w/2-.004);spinGroup.add(lip); // polished rim lip
+  const wall=new THREE.Mesh(cache.geo['w'+k]||(cache.geo['w'+k]=new THREE.TorusGeometry(r*.84,.016,6,28)),M(0x1e2023,.94,.02));wall.rotation.y=Math.PI/2;wall.position.x=Math.sign(x)*(w/2+.001);spinGroup.add(wall);
   wheelPivots.push({steer:steerPivot,spin:spinGroup,r,front});wheels.push(spinGroup);});
  g.userData.wheelPivots=wheelPivots;
  const wingTexKey='w_'+num+'_'+wingColour;
@@ -932,24 +1039,21 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   mesh.children.forEach(ch=>{ch.visible=false;});
   mesh.add(lite);
   frontPivots.forEach(w=>{const sx=Math.sign(w.steer.position.x)||1;
-   /* .53 overlay covers baked tyre, spokes make spin unmistakable.
+   /* .53 overlay covers baked tyre; .67 steel face windows/lugs/tread make spin unmistakable.
       .56 (Brit-Max): Richard said wheels work great but oversized, so
       radius .502->.466, width .66->.56, still covering baked tyre
       (~.43 radius) and touching ground; steer lock .68 unchanged. */
    w.steer.position.set(sx*(.832*scale+.03),.44*1.06,1.15*scale+lite.position.z);
    w.r=.44*1.06;w.spin.scale.set(1.25,1.06,1.06);
-   const spokeMat=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.9,metalness:0});
-   [.0,Math.PI/2].forEach(a=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.05,.72,.12),spokeMat);
-    sp.position.x=sx*.20;sp.rotation.x=a;w.spin.add(sp);});
-   const rim2=new THREE.Mesh(new THREE.TorusGeometry(.28,.04,8,20),spokeMat);
-   rim2.rotation.y=Math.PI/2;rim2.position.x=sx*.20;w.spin.add(rim2);
+   /* .67: white matt cross spokes removed — the overlay wheel's own
+      metallic steel face/lip/tread (makeCar) now shows and spins. */
    w.steer.visible=true;w.steer.traverse(n=>{if(n.isMesh)n.visible=true;});});
   /* .54 rear wheels (Brit-Max): baked rear tyres are decimated/deformed
      and static (rear pivots were hidden). Clean round overlay wheels sit
      over them, aligned to GLB-measured rear axle: model y=1.30 (world
      z=-1.30*scale), radius .368, tyre centre |x|=.832. Overlay radius
-     .478 / width .61 fully covers baked tyre; white cross spokes + rim
-     make spin unmistakable. Existing live+replay code spins every pivot
+     .478 / width .61 fully covers baked tyre; .67 steel face
+     windows/lugs/tread make spin unmistakable. Existing live+replay code spins every pivot
      (rotation.x+=signedSpeed*dt/r, top rolls toward +Z forward, reverses
      in reverse); steer stays 0 at rear. No geometry split. */
   const rearPivots=(mesh.userData.wheelPivots||[]).filter(w=>!w.front);
@@ -958,11 +1062,8 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
       pulled inboard .98->.96; still covers deformed baked tyre. */
    w.steer.position.set(sx*.96,.447,-1.30*scale+lite.position.z);
    w.steer.rotation.y=0;w.r=.447;w.spin.scale.set(.70,.86,.86);
-   const spokeMat=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.9,metalness:0});
-   [0,Math.PI/2].forEach(a=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.05,.80,.13),spokeMat);
-    sp.position.x=sx*.35;sp.rotation.x=a;w.spin.add(sp);});
-   const rim2=new THREE.Mesh(new THREE.TorusGeometry(.31,.045,8,20),spokeMat);
-   rim2.rotation.y=Math.PI/2;rim2.position.x=sx*.35;w.spin.add(rim2);
+   /* .67: white matt cross spokes removed — metallic steel rear
+      face/lip/tread (makeCar) now shows and spins. */
    w.steer.visible=true;w.steer.traverse(n=>{if(n.isMesh)n.visible=true;});});
   mesh.userData.wheelPivots=[...frontPivots,...rearPivots];
   mesh.userData.liteApplied=true;});
