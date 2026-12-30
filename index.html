@@ -147,7 +147,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.46</div>
+<div id="buildStamp" draggable="false">.47</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -202,7 +202,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.46 — floodlighting, brighter track and cars';
+const BUILD='V8SR demo build 2026-12-28.47 — lite front wheels steer/spin';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -721,6 +721,61 @@ function readCreatorUI(){creator={grade:+document.getElementById('cGrade').value
 /* .45 lite car swap (Brit-Max): clone richtrueman CC BY lite model per car,
    scale/centre on its own axles, hide procedural body AND fallback wheels
    (double-wheel offset). Procedural remains if load fails. */
+
+/* .47 split lite front wheels out of baked geometry (Brit-Max).
+   Model local: x=width, y=length (front -y), z=height. Front axle
+   y=-1.15,z=.38,r=.38, outer |x|>.62. World frame: (x,z,-y), front +Z.
+   Steer rotation.y+ = wheels LEFT (matches .33: steer -1 left ->
+   targetSteer +), spin rotation.x+ rolls forward (+Z). */
+function splitLiteFrontWheels(lite){
+ const pivots=[-1,1].map(side=>{
+  const steer=new THREE.Group();steer.position.set(side*.83,.38,1.15);
+  const spin=new THREE.Group();steer.add(spin);lite.add(steer);
+  return {side,steer,spin,r:.45,front:1};});
+ const meshes=[];lite.traverse(n=>{if(n.isMesh)meshes.push(n);});
+ meshes.forEach(n=>{
+  const geo=n.geometry,pos=geo.attributes.position;if(!pos)return;
+  const idx=geo.index?geo.index.array:null,count=idx?idx.length:pos.count;
+  const buckets={body:[],wheel:[]};
+  for(let t=0;t<count;t+=3){
+   const ids=[0,1,2].map(k=>idx?idx[t+k]:t+k);
+   let cx=0,cy=0,cz=0;
+   ids.forEach(i=>{cx+=pos.getX(i);cy+=pos.getY(i);cz+=pos.getZ(i);});
+   cx/=3;cy/=3;cz/=3;
+   const isWheel=Math.abs(cx)>.62&&cy<-0.70&&cy>-1.62&&cz<.84&&
+    ((cy+1.15)*(cy+1.15)+(cz-.38)*(cz-.38))<.44*.44;
+   buckets[isWheel?'wheel':'body'].push(...ids);}
+  const build=ids=>{
+   if(!ids.length)return null;
+   const g=new geo.constructor();
+   for(const name in geo.attributes){
+    const a=geo.attributes[name],arr=new a.array.constructor(ids.length*a.itemSize);
+    ids.forEach((vi,k)=>{for(let c=0;c<a.itemSize;c++)arr[k*a.itemSize+c]=a.array[vi*a.itemSize+c];});
+    g.setAttribute(name,new THREE.BufferAttribute(arr,a.itemSize));}
+   return g;};
+  const bodyGeo=build(buckets.body);
+  if(bodyGeo)n.geometry=bodyGeo;
+  if(buckets.wheel.length){
+   // one wheel mesh per side from this material's wheel triangles
+   [-1,1].forEach(side=>{
+    const ids=[];
+    for(let t=0;t<buckets.wheel.length;t+=3){
+     const tri=buckets.wheel.slice(t,t+3);
+     const cx=tri.reduce((sum,i)=>sum+pos.getX(i),0)/3;
+     if(Math.sign(cx)===side)ids.push(...tri);}
+    const wg=build(ids);if(!wg)return;
+    // model (x,y,z) -> world (x,z,-y), then centre on axle
+    const wp=wg.attributes.position;
+    for(let i=0;i<wp.count;i++){
+     const x=wp.getX(i),y=wp.getY(i),z=wp.getZ(i);
+     wp.setXYZ(i,x-side*.83,z-.38,-y-1.15);}
+    if(wg.attributes.normal){const wn=wg.attributes.normal;
+     for(let i=0;i<wn.count;i++){const x=wn.getX(i),y=wn.getY(i),z=wn.getZ(i);wn.setXYZ(i,x,z,-y);}}
+    wg.computeBoundingSphere();
+    const wm=new n.constructor(wg,n.material);
+    wm.castShadow=true;wm.receiveShadow=true;
+    pivots[side<0?0:1].spin.add(wm);});}});
+ return pivots;}
 const liteTintCache=new Map();
 function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return false;
  const box=new THREE.Box3().setFromObject(src),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
@@ -738,8 +793,11 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
     if(!liteTintCache.has(key)){const cm=m.clone();cm.color=m.color.clone().lerp(tint,.55);liteTintCache.set(key,cm);}
     return liteTintCache.get(key);});
    n.material=Array.isArray(n.material)?tinted:tinted[0];}});
+  const litePivots=splitLiteFrontWheels(lite);
   mesh.children.forEach(ch=>{ch.visible=false;}); // incl. fallback wheels
-  mesh.add(lite);mesh.userData.liteApplied=true;});
+  mesh.add(lite);
+  mesh.userData.wheelPivots=[...litePivots,...(mesh.userData.wheelPivots||[]).filter(w=>!w.front)];
+  mesh.userData.liteApplied=true;});
  console.log('lite cars applied',cars.length);return true;}
 window.__applyLiteCars=applyLiteCars;
 function setupRace(){if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
