@@ -176,7 +176,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.70</div>
+<div id="buildStamp" draggable="false">.71</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -246,7 +246,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.70 — AI contact: player stability, no ping-pong';
+const BUILD='V8SR demo build 2026-12-28.71 — thinner metallic wheels';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -771,7 +771,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  const exh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.9,10),M(ALU,.3));exh.rotation.x=Math.PI/2;exh.position.set(.80,.28,-.20);g.add(exh);
  const muff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.75,12),M(ALU,.41));muff.rotation.x=Math.PI/2;muff.position.set(.80,.28,-.80);g.add(muff);
  const wheels=[];const wheelPivots=[];
- [[ -.92,1.45,.44,.44,1],[.92,1.45,.44,.44,1],[-.90,-1.45,.52,.78,0],[.90,-1.45,.52,.78,0]].forEach(([x,z,r,w,front])=>{
+ [[ -.92,1.45,.44,.40,1],[.92,1.45,.44,.40,1],[-.90,-1.45,.52,.62,0],[.90,-1.45,.52,.62,0]].forEach(([x,z,r,w,front])=>{
   const steerPivot=new THREE.Group();steerPivot.position.set(x,r,z);g.add(steerPivot);
   const spinGroup=new THREE.Group();steerPivot.add(spinGroup);
   const k=r+','+w+',30';
@@ -1068,8 +1068,8 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
       .56 (Brit-Max): Richard said wheels work great but oversized, so
       radius .502->.466, width .66->.56, still covering baked tyre
       (~.43 radius) and touching ground; steer lock .68 unchanged. */
-   w.steer.position.set(sx*(.832*scale+.03),.44*1.06,1.15*scale+lite.position.z);
-   w.r=.44*1.06;w.spin.scale.set(1.25,1.06,1.06);
+   w.steer.position.set(sx*(.832*scale+.09),.44*1.06,1.15*scale+lite.position.z); // .71 centre outboard so outer face/stance stays, tyre thinner inboard
+   w.r=.44*1.06;w.spin.scale.set(1.08,1.06,1.06); // .71 width .55->.43, metallic steel face/lip unchanged
    /* .67: white matt cross spokes removed — the overlay wheel's own
       metallic steel face/lip/tread (makeCar) now shows and spins. */
    w.steer.visible=true;w.steer.traverse(n=>{if(n.isMesh)n.visible=true;});});
@@ -1085,8 +1085,8 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   rearPivots.forEach(w=>{const sx=Math.sign(w.steer.position.x)||1;
    /* .56 (Brit-Max): rear radius .478->.447, width .61->.56, centre
       pulled inboard .98->.96; still covers deformed baked tyre. */
-   w.steer.position.set(sx*.96,.447,-1.30*scale+lite.position.z);
-   w.steer.rotation.y=0;w.r=.447;w.spin.scale.set(.70,.86,.86);
+   w.steer.position.set(sx*1.015,.447,-1.30*scale+lite.position.z); // .71 centre outboard, outer face stays
+   w.steer.rotation.y=0;w.r=.447;w.spin.scale.set(.70,.86,.86); // .71 width .55->.43 (base .62 x .70), metallic unchanged
    /* .67: white matt cross spokes removed — metallic steel rear
       face/lip/tread (makeCar) now shows and spins. */
    w.steer.visible=true;w.steer.traverse(n=>{if(n.isMesh)n.visible=true;});});
