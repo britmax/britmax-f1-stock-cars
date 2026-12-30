@@ -147,7 +147,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.44</div>
+<div id="buildStamp" draggable="false">.45</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -202,7 +202,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.44 — multiplayer room code (local tabs/bots, online needs server)';
+const BUILD='V8SR demo build 2026-12-28.45 — lite car wheels aligned, fallback wheels hidden';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -717,17 +717,17 @@ function readCreatorUI(){creator={grade:+document.getElementById('cGrade').value
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
  livery:document.getElementById('cLivery').value};saveCreator();}
 
-/* .44 lite car swap (Brit-Max): clone richtrueman CC BY lite model per car,
-   scale/orient to procedural footprint, hide procedural body, keep its
-   steering/spinning wheels as fallback. Procedural remains if load fails. */
+/* .45 lite car swap (Brit-Max): clone richtrueman CC BY lite model per car,
+   scale/centre on its own axles, hide procedural body AND fallback wheels
+   (double-wheel offset). Procedural remains if load fails. */
 const liteTintCache=new Map();
 function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return false;
  const box=new THREE.Box3().setFromObject(src),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
- const scale=4.6/Math.max(size.z,.001); // front +Z already, rear wing -Z
+ const scale=4.35/Math.max(size.z,.001); // front +Z, wing -Z; wheelbase ~2.9m
  cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied)return;
   const lite=src.clone(true);lite.name='liteCar';
   lite.scale.setScalar(scale);
-  lite.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale);
+  lite.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale+.12);
   const tint=new THREE.Color(mesh.userData.colour??0xffffff);
   lite.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;
    const mats=Array.isArray(n.material)?n.material:[n.material];
@@ -737,8 +737,7 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
     if(!liteTintCache.has(key)){const cm=m.clone();cm.color=m.color.clone().lerp(tint,.55);liteTintCache.set(key,cm);}
     return liteTintCache.get(key);});
    n.material=Array.isArray(n.material)?tinted:tinted[0];}});
-  const keep=new Set((mesh.userData.wheelPivots||[]).map(w=>w.steer));
-  mesh.children.forEach(ch=>{if(!keep.has(ch))ch.visible=false;});
+  mesh.children.forEach(ch=>{ch.visible=false;}); // incl. fallback wheels
   mesh.add(lite);mesh.userData.liteApplied=true;});
  console.log('lite cars applied',cars.length);return true;}
 window.__applyLiteCars=applyLiteCars;
