@@ -152,7 +152,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.57</div>
+<div id="buildStamp" draggable="false">.58</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -167,7 +167,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="soundBtn">SOUND: 70%</button><button id="steerBtn">STEER: BUTTONS</button>
 <button id="tiltCalBtn" style="display:none">CALIBRATE TILT</button>
 </div>
-<div id="rpTools" style="margin-top:12px"><b>Replay tools</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button id="rpBack">-10s</button><button id="rpFwd">+10s</button><button id="rpSpeed">SPEED 1×</button><button id="rpTarget">TARGET: You</button><button id="rpSaveRace">SAVE RACE</button><button id="rpSaveIncident">SAVE INCIDENT</button><button id="rpLoadRace">LOAD RACE</button><button id="rpLoadIncident">LOAD INCIDENT</button></div></div>
+<div id="rpTools" style="margin-top:12px"><b>Replay tools</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button id="rpBack">-10s</button><button id="rpFwd">+10s</button><button id="rpSpeed">SPEED 1×</button><button id="rpTarget">TARGET: You</button><button id="rpSaveRace">SAVE RACE</button><button id="rpSaveIncident">SAVE INCIDENT</button><button id="rpLoadRace">LOAD RACE</button><button id="rpLoadIncident">LOAD INCIDENT</button><button id="rpDownloadVideo" style="grid-column:1/-1">DOWNLOAD VIDEO (WEBM)</button></div></div>
 <div id="resetBar" class="panel" style="position:static;width:auto;transform:none;margin-top:10px"><b>Reset options</b><button id="resetCarBtn">Reset Car to Track</button><button id="restartRaceBtn">Restart Race</button><button id="resetCancelBtn">Cancel</button></div>
 </div>
 </div>
@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="resultsBtns"><button id="resRestartBtn">RESTART</button><button id="resReplayBtn">REPLAY</button><button id="resMenuBtn">MENU</button></div>
 </div></div>
 <div id="replayBar" class="panel">
-<button id="rpPlay" aria-label="Play or pause replay">⏸</button><input type="range" id="rpScrub" min="0" max="1000" value="0" aria-label="Replay scrub"><div id="rpLabel">0:00 / 0:00</div><button id="rpMore" aria-label="Replay tools">⋯</button><button id="rpExit" aria-label="Exit replay">✕</button>
+<button id="rpPlay" aria-label="Play or pause replay">⏸</button><input type="range" id="rpScrub" min="0" max="1000" value="0" aria-label="Replay scrub"><div id="rpLabel">0:00 / 0:00</div><button id="rpMore" aria-label="Replay tools">⋯</button><button id="rpDownload" aria-label="Download replay video" title="Download replay video (WebM)">⬇</button><button id="rpExit" aria-label="Exit replay">✕</button>
 </div>
 <div id="menu"><div class="box panel">
 <h1>V8SR</h1><h2>V8 Stox Racing — Kings Lynn Demo</h2>
@@ -207,7 +207,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.57 — graded grid, silver/gold champions';
+const BUILD='V8SR demo build 2026-12-28.58 — replay video download (WebM)';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -1258,7 +1258,7 @@ function enterReplay(frames,label){if(!frames||frames.length<2){msg('No replay y
  document.getElementById('replayBar').classList.add('on');
  camSnap=true;keys.hand=false;syncReplayUI();updateReplay(0);
  msg('REPLAY: '+label+' — race paused. C camera · F target · Esc exit');}
-function exitReplay(){if(!replay.active)return;replay.active=false;document.getElementById('pauseOverlay').style.display='none';document.getElementById('resumeBtn').textContent='RESUME';
+function exitReplay(){if(!replay.active)return;if(videoRecording)stopVideoRecording(false);replay.active=false;document.getElementById('pauseOverlay').style.display='none';document.getElementById('resumeBtn').textContent='RESUME';
  document.body.classList.remove('replay-active');
  document.getElementById('replayBar').classList.remove('on');camSnap=true;
  if(phase==='menu'){camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();}
@@ -1286,7 +1286,7 @@ function focusState(){if(!replay.active||!replay.target)
  return{px:c.px,pz:c.pz,yaw:c.yaw,v:c.v,car:replay.target};}
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function updateReplay(dt){if(replay.playing){replay.t+=dt*replay.speed;
-  if(replay.t>=replay.dur){replay.t=replay.dur;replay.playing=false;syncReplayUI();}}
+  if(replay.t>=replay.dur){replay.t=replay.dur;replay.playing=false;syncReplayUI();if(videoRecording)stopVideoRecording(true);}}
  const pair=frameAt(replay.t),states=cars.map((c,i)=>interpCar(pair,i));
  cars.forEach((c,i)=>{const s=states[i];
   c.mesh.position.set(s.px,0,s.pz);c.mesh.rotation.y=s.yaw;c.mesh.rotation.z=0;
@@ -1313,6 +1313,55 @@ function syncReplayUI(){document.getElementById('rpPlay').textContent=replay.pla
 function toggleReplay(){if(replay.active)exitReplay();
  else if(recFrames.length>30)enterReplay(recFrames,'Last race');
  else loadReplay('v8sr_replay_race','Saved race');}
+/* .58 replay video download (Gemini-built, Brit-Max directed/checked):
+   records canvas from current replay point to end, WebM first, MP4
+   fallback (iPhone Safari). Silent: SFX ctx is private. Tap again
+   stops+saves; exit replay discards. */
+let videoRecorder=null,videoStream=null,videoChunks=[],videoRecording=false,videoSave=true,videoMime='';
+function syncVideoBtns(){const b=document.getElementById('rpDownload'),b2=document.getElementById('rpDownloadVideo');
+ if(b){b.textContent=videoRecording?'⏹':'⬇';b.title=videoRecording?'Stop and save video':'Download replay video (WebM)';b.style.color=videoRecording?'#ff4444':'';}
+ if(b2){b2.textContent=videoRecording?'⏹ STOP + SAVE VIDEO':'DOWNLOAD VIDEO (WEBM)';b2.style.background=videoRecording?'#8b0000':'';}}
+function stopVideoRecording(save){videoSave=save;
+ if(videoRecorder&&videoRecorder.state!=='inactive'){try{videoRecorder.stop();}catch(_){}}
+ else{if(videoStream){videoStream.getTracks().forEach(t=>t.stop());videoStream=null;}videoRecording=false;syncVideoBtns();}}
+function downloadReplayVideo(){
+ if(!replay.active){msg('Start replay first, then download video.');return;}
+ if(videoRecording){stopVideoRecording(true);return;}
+ const canvas=renderer.domElement;
+ if(!canvas||!canvas.captureStream||typeof MediaRecorder==='undefined'){
+  msg('Video download not supported in this browser — try Chrome/Edge, or screen-record the replay.');return;}
+ videoMime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4']
+  .find(m=>{try{return MediaRecorder.isTypeSupported(m);}catch(_){return false;}})||'';
+ if(!videoMime){msg('Video download not supported in this browser — try Chrome/Edge, or screen-record the replay.');return;}
+ try{videoStream=canvas.captureStream(30);
+  videoRecorder=new MediaRecorder(videoStream,{mimeType:videoMime,videoBitsPerSecond:6000000});}
+ catch(e){msg('Video download could not start: '+e.message);
+  if(videoStream){videoStream.getTracks().forEach(t=>t.stop());videoStream=null;}return;}
+ videoChunks=[];
+ videoRecorder.ondataavailable=e=>{if(e.data&&e.data.size>0)videoChunks.push(e.data);};
+ videoRecorder.onerror=e=>{msg('Video recording error: '+((e.error&&e.error.message)||'unknown'));
+  videoRecording=false;syncVideoBtns();
+  if(videoStream){videoStream.getTracks().forEach(t=>t.stop());videoStream=null;}};
+ videoRecorder.onstop=()=>{videoRecording=false;syncVideoBtns();
+  if(videoStream){videoStream.getTracks().forEach(t=>t.stop());videoStream=null;}
+  if(!videoSave){videoChunks=[];msg('Video recording discarded.');return;}
+  if(!videoChunks.length){msg('Recorded video was empty — nothing saved.');return;}
+  const blob=new Blob(videoChunks,{type:videoMime});videoChunks=[];
+  const now=new Date(),pad=n=>String(n).padStart(2,'0');
+  const ts=now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds());
+  const filename='v8sr-replay-'+ts+'.'+(videoMime.includes('mp4')?'mp4':'webm');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.style.display='none';a.href=url;a.download=filename;document.body.appendChild(a);a.click();
+  msg('Replay video saved ('+filename+', '+(blob.size/(1024*1024)).toFixed(1)+' MB, silent).');
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},4000);};
+ videoSave=true;videoRecording=true;syncVideoBtns();
+ document.getElementById('pauseOverlay').style.display='none';
+ if(replay.t>=replay.dur)replay.t=0;
+ replay.playing=true;syncReplayUI();
+ msg('Recording replay video (silent) — tap ⏹ to stop and save.');
+ try{videoRecorder.start(1000);}catch(e){msg('Video download could not start: '+e.message);
+  videoRecording=false;syncVideoBtns();
+  if(videoStream){videoStream.getTracks().forEach(t=>t.stop());videoStream=null;}}}
 function wireCamReplay(){document.getElementById('camBtn').onclick=cycleCam;
  document.getElementById('replayBtn').onclick=()=>{if(paused)togglePause();toggleReplay();};
  document.getElementById('resumeBtn').onclick=()=>{if(replay.active){document.getElementById('pauseOverlay').style.display='none';document.getElementById('resumeBtn').textContent='RESUME';}else togglePause();};
@@ -1332,7 +1381,7 @@ function wireCamReplay(){document.getElementById('camBtn').onclick=cycleCam;
  document.getElementById('rpSaveIncident').onclick=()=>saveReplay('v8sr_replay_incident',incidentFrames(),'Incident replay saved');
  document.getElementById('rpLoadRace').onclick=()=>loadReplay('v8sr_replay_race','Saved race');
  document.getElementById('rpLoadIncident').onclick=()=>loadReplay('v8sr_replay_incident','Saved incident');
- document.getElementById('rpExit').onclick=exitReplay;syncCamBtn();}
+ document.getElementById('rpExit').onclick=exitReplay;document.getElementById('rpDownload').onclick=downloadReplayVideo;document.getElementById('rpDownloadVideo').onclick=downloadReplayVideo;syncCamBtn();}
 function handleCamReplayKey(k){if(k==='c'){cycleCam();return true;}
  if(k==='v'){toggleReplay();return true;}
  if(!replay.active)return false;
@@ -1483,7 +1532,7 @@ addEventListener('beforeunload',()=>{if(bc)bc.postMessage({t:'leave',id:me});});
 document.getElementById('startBtn').addEventListener('click',()=>{window.V8SR_MP={room:roomEl.value.trim().toUpperCase()||null,host,name:nameEl.value.trim()||'Driver',peers:[...peers.values()],botsFillTo:20};},true);
 if(q.get('room'))join(code(),false);})();
 
-window.__V8SR={BUILD,trackPoint,LAP,GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
+window.__V8SR={BUILD,trackPoint,downloadReplayVideo,get videoRecording(){return videoRecording},LAP,GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
  get paused(){return paused},togglePause,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
