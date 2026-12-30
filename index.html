@@ -12,7 +12,7 @@ canvas{display:block}
 #menu{position:fixed;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#0008,#000e)}
 #menu .box{max-width:620px;width:92%;padding:26px;text-align:center}
 #menu h1{margin:0;font-size:52px;color:#f4d35e;text-shadow:3px 3px #000;letter-spacing:2px}
-#menu p{line-height:1.55}
+#menu p{line-height:1.56}
 button{background:linear-gradient(#5a5a5e,#222);color:#fff;border:2px solid #c9a227;border-radius:9px;padding:14px 24px;font-weight:900;font-size:18px;cursor:pointer;min-height:48px;min-width:48px}
 button:active{background:#c9a227;color:#000}
 .touch{position:fixed;z-index:7;bottom:16px;display:none;gap:10px}
@@ -121,7 +121,7 @@ body.replay-active #pauseBtn,body.replay-active .touch,body.replay-active #wheel
 #resultsBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
 #resultsBtns button{padding:10px 8px;font-size:14px}
 @media(orientation:landscape) and (max-height:540px){#resultsOverlay .box{padding:10px}#resultsOverlay h2{font-size:22px}#resultsWinner{font-size:16px;margin:2px 0}.resultsRow{padding:4px 8px;font-size:12px}#resultsBtns{margin-top:8px}}
-#buildStamp{position:fixed;z-index:6;left:calc(6px + env(safe-area-inset-left));bottom:calc(2px + env(safe-area-inset-bottom));font-size:9px;opacity:.55;pointer-events:none;letter-spacing:1px}
+#buildStamp{position:fixed;z-index:6;left:calc(6px + env(safe-area-inset-left));bottom:calc(2px + env(safe-area-inset-bottom));font-size:9px;opacity:.56;pointer-events:none;letter-spacing:1px}
 /* .20 iOS callout fix hardened (Gemini-built, Brit-Max checked) */
 *,*::before,*::after{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important;-webkit-tap-highlight-color:transparent}
 canvas,#touchShield,#lapPosPill,#dash,#buildStamp,#pauseBtn,#touchL,#touchR,#wheel,#replayBar,.touch,.touch button,button{touch-action:none}
@@ -152,7 +152,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.55</div>
+<div id="buildStamp" draggable="false">.56</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -207,7 +207,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.55 — smaller wheels + Chase Close/Far';
+const BUILD='V8SR demo build 2026-12-28.56 — heavier cars';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -273,7 +273,7 @@ function shaleTexture(){
  g.fillRect(0,512*0.02,512,512*0.16); // loose lighter shale near fence (v~0.82-0.98)
  g.fillStyle='rgba(38,25,14,0.45)';
  g.fillRect(0,512*0.28,512,512*0.14); // polished outer racing line (v~0.58-0.72)
- g.fillRect(0,512*0.55,512,512*0.15); // polished inner racing line (v~0.30-0.45)
+ g.fillRect(0,512*0.56,512,512*0.15); // polished inner racing line (v~0.30-0.45)
  for(let i=0;i<30;i++){
   g.fillStyle=i%2===0?'rgba(30,18,10,0.41)':'rgba(140,115,85,0.3)';
   g.beginPath();g.arc(Math.random()*512,Math.random()*512,12+Math.random()*25,0,Math.PI*2);g.fill();
@@ -337,7 +337,7 @@ function buildWorld(){const world=new THREE.Group();scene.add(world);
  const shaleMat=new THREE.MeshStandardMaterial({map:shaleTex,bumpMap:shaleTex,bumpScale:0.04,roughness:0.85});
  const shaleRibbon=ribbon(-HALF_W,HALF_W,shaleMat,0);
  shaleRibbon.receiveShadow=true;world.add(shaleRibbon);
- const edgeLineRibbon=ribbon(HALF_W,HALF_W+.55,new THREE.MeshStandardMaterial({color:0xdcdedd,roughness:0.85}),.02);
+ const edgeLineRibbon=ribbon(HALF_W,HALF_W+.56,new THREE.MeshStandardMaterial({color:0xdcdedd,roughness:0.85}),.02);
  edgeLineRibbon.receiveShadow=true;world.add(edgeLineRibbon);
  // Continuous solid corrugated W-beam Armco barrier (outer edge only, no inner fence)
  {
@@ -346,7 +346,7 @@ function buildWorld(){const world=new THREE.Group();scene.add(world);
    {y:0.00,off:0.02},{y:0.18,off:0.08},{y:0.44,off:0.00},
    {y:0.65,off:0.12},{y:0.88,off:0.02},{y:1.05,off:0.06}
   ];
-  const baseOff=0.55; // trackward ridge face at HALF_W+0.55, aligned to fence clamp
+  const baseOff=0.56; // trackward ridge face at HALF_W+0.56, aligned to fence clamp
   for(let i=0;i<=N;i++){
    const s=(i/N)*LAP,tp=trackPoint(s,HALF_W+baseOff),uVal=s/3.5;
    for(let r=0;r<rows;r++){
@@ -385,10 +385,10 @@ function buildWorld(){const world=new THREE.Group();scene.add(world);
  const sp=trackPoint(0,0),line=box(HALF_W*2,.05,1.4,0xd8d8d2,sp.px,.03,sp.pz);line.receiveShadow=true;line.rotation.y=sp.angle+Math.PI/2;world.add(line);
  const pp=trackPoint(0,HALF_W+5),podium=new THREE.Group();podium.position.set(pp.px,0,pp.pz);
  podium.add(box(3.4,3.2,3.4,0x3c4148,0,1.6,0));podium.add(box(4,.3,4,0xc9a227,0,3.41,0));
- podium.add(box(.55,1.5,.4,0x222831,0,4.25,0));
+ podium.add(box(.56,1.5,.4,0x222831,0,4.25,0));
  const head=new THREE.Mesh(new THREE.SphereGeometry(.41,14,12),mat(0xd9a37e));head.position.y=5.3;podium.add(head);
  flagMat=new THREE.MeshBasicMaterial({color:0x1d9e42,side:THREE.DoubleSide});
- flagMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.5),flagMat);flagMesh.position.set(-1.55,5.41,0);podium.add(flagMesh);
+ flagMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.5),flagMat);flagMesh.position.set(-1.56,5.41,0);podium.add(flagMesh);
  podium.rotation.y=pp.angle+Math.PI;world.add(podium);
  const stand=box(96,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(100,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
@@ -451,11 +451,11 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  const STEEL=0x565b61,ALU=0xb9bfc7,DARK=0x111318,CHASSIS=0xb02020;
  
  // .30 BriSCA proportions (Gemini-built/confirmed, Brit-Max directed/checked vs Richard refs)
- B(.92,.26,3.80,colour,0,.41,-.05);B(.80,.18,1.10,colour,0,.30,1.55,-.12);
- B(1.18,.52,1.30,colour,0,.66,-1.41);B(.95,.16,.95,colour,0,.98,-1.55,-.18);
- B(.95,.28,.90,colour,0,.80,.55,.10);B(.85,.22,1.00,colour,0,.66,1.41,.16);
+ B(.92,.26,3.80,colour,0,.41,-.05);B(.80,.18,1.10,colour,0,.30,1.56,-.12);
+ B(1.18,.52,1.30,colour,0,.66,-1.41);B(.95,.16,.95,colour,0,.98,-1.56,-.18);
+ B(.95,.28,.90,colour,0,.80,.56,.10);B(.85,.22,1.00,colour,0,.66,1.41,.16);
  B(.70,.16,.70,colour,0,.52,1.95,.12);B(.18,.04,1.90,accent,0,.82,1.15,.14);
- B(.68,.41,.10,DARK,0,.44,2.18);B(.50,.20,.55,DARK,0,.98,.85);B(.56,.06,.62,STEEL,0,1.10,.85);
+ B(.68,.41,.10,DARK,0,.44,2.18);B(.50,.20,.56,DARK,0,.98,.85);B(.56,.06,.62,STEEL,0,1.10,.85);
  [-.56,.56].forEach(x=>B(.07,.58,3.30,colour,x,.56,-.20));
  const sideTexKey=num+'_'+colour+'_'+accent+'_'+livery;
  const sideTex=cache.tex[sideTexKey]||(cache.tex[sideTexKey]=sideTexture(num,'#'+new THREE.Color(colour).getHexString(),'#'+new THREE.Color(accent).getHexString(),livery));
@@ -471,12 +471,12 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  const screen=new THREE.Mesh(new THREE.PlaneGeometry(.88,.78,9,6),meshMat);screen.position.set(0,1.14,.06);screen.rotation.x=-.18;g.add(screen);
  [-.50,.50].forEach(x=>{const sm=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.72,8,5),meshMat);sm.position.set(x,1.14,-.45);sm.rotation.y=Math.PI/2;g.add(sm);});
  [-.56,.56].forEach(x=>B(.07,.90,.70,colour,x,1.02,-1.05,.25));
- B(.58,.72,.14,DARK,0,.94,-.82);B(.58,.14,.55,DARK,0,.62,-.55);B(.48,.55,.41,0x24304a,0,.92,-.55);
- const helmet=new THREE.Mesh(new THREE.SphereGeometry(.23,14,12),P(colour,.25));helmet.position.set(0,1.18,-.55);g.add(helmet);
- const sw=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,7,18),M(DARK,.7));sw.position.set(0,.98,-.05);sw.rotation.x=-.55;g.add(sw);
+ B(.58,.72,.14,DARK,0,.94,-.82);B(.58,.14,.56,DARK,0,.62,-.56);B(.48,.56,.41,0x24304a,0,.92,-.56);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.23,14,12),P(colour,.25));helmet.position.set(0,1.18,-.56);g.add(helmet);
+ const sw=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,7,18),M(DARK,.7));sw.position.set(0,.98,-.05);sw.rotation.x=-.56;g.add(sw);
  B(2.41,.18,.09,STEEL,0,.41,2.41);B(2.41,.09,.08,STEEL,0,.70,2.41);
- [-1.10,-.55,0,.55,1.10].forEach(x=>bar(x,.32,2.41,x,.74,2.41,.04,STEEL));
- [-.95,.95].forEach(x=>{bar(x,.70,2.41,x*.55,.72,1.60,.04,STEEL);bar(x,.41,2.41,x*.55,.41,1.60,.04,STEEL);bar(x*1.16,.70,2.41,x,.78,2.02,.04,STEEL);});
+ [-1.10,-.56,0,.56,1.10].forEach(x=>bar(x,.32,2.41,x,.74,2.41,.04,STEEL));
+ [-.95,.95].forEach(x=>{bar(x,.70,2.41,x*.56,.72,1.60,.04,STEEL);bar(x,.41,2.41,x*.56,.41,1.60,.04,STEEL);bar(x*1.16,.70,2.41,x,.78,2.02,.04,STEEL);});
  bar(-.92,.41,1.45,.92,.41,1.45,.06,STEEL);bar(-.90,.48,-1.45,.90,.48,-1.45,.07,STEEL);
  // .31 ladder chassis, side fenders, 5-point cage, aluminium panels (Gemini-built, Brit-Max checked)
  [-.52,.52].forEach(x=>bar(x,.30,-1.9,x,.30,2.1,.05,STEEL));
@@ -485,14 +485,14 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  bar(0,1.52,.05,0,1.52,-.95,.045,STEEL);
  [-.48,.48].forEach(x=>{bar(x,1.52,.05,0,1.52,-.45,.04,STEEL);bar(x,1.52,-.95,0,1.52,-.45,.04,STEEL);});
  B(.72,.03,.95,ALU,0,.90,1.15,.14);
- [-.63,.63].forEach(x=>B(.03,.41,.7,ALU,x,.92,-1.55));B(.41,.41,.41,DARK,0,.48,-1.45);
- [-.55,.55].forEach(x=>{bar(x,.41,1.45,x*.8,.58,.85,.04,ALU);bar(x*1.15,.72,1.15,x,.41,1.45,.04,0x1d4e89);bar(x,.48,-1.45,x*.8,.62,-.85,.04,ALU);bar(x*1.15,.74,-1.15,x,.50,-1.45,.04,ALU);});
+ [-.63,.63].forEach(x=>B(.03,.41,.7,ALU,x,.92,-1.56));B(.41,.41,.41,DARK,0,.48,-1.45);
+ [-.56,.56].forEach(x=>{bar(x,.41,1.45,x*.8,.58,.85,.04,ALU);bar(x*1.15,.72,1.15,x,.41,1.45,.04,0x1d4e89);bar(x,.48,-1.45,x*.8,.62,-.85,.04,ALU);bar(x*1.15,.74,-1.15,x,.50,-1.45,.04,ALU);});
  [-1.24,1.24].forEach(x=>{B(.07,.16,2.90,STEEL,x,.41,-.50);bar(x,.74,.95,x,.74,-1.95,.04,STEEL);[-1.95,-1.0,0,.95].forEach(z=>bar(x,.41,z,x,.74,z,.035,STEEL));bar(x,.45,-1.95,x*.60,.48,-1.60,.04,STEEL);bar(x,.45,.95,x*.62,.48,.70,.04,STEEL);});
  B(1.30,.82,.12,colour,0,.68,-1.98);[-.66,.66].forEach(x=>B(.10,.82,.50,colour,x,.68,-1.80));
  B(2.41,.18,.09,STEEL,0,.41,-2.41);B(2.41,.09,.08,STEEL,0,.70,-2.33);
- [-1.10,-.55,0,.55,1.10].forEach(x=>bar(x,.32,-2.41,x,.74,-2.33,.04,STEEL));
- [-.95,.95].forEach(x=>{bar(x,.70,-2.33,x*.55,.72,-1.70,.04,STEEL);bar(x,.41,-2.41,x*.55,.41,-1.70,.04,STEEL);});
- bar(.55,.70,1.0,.80,.30,.45,.035,STEEL);bar(.58,.62,.7,.80,.30,.45,.035,STEEL);
+ [-1.10,-.56,0,.56,1.10].forEach(x=>bar(x,.32,-2.41,x,.74,-2.33,.04,STEEL));
+ [-.95,.95].forEach(x=>{bar(x,.70,-2.33,x*.56,.72,-1.70,.04,STEEL);bar(x,.41,-2.41,x*.56,.41,-1.70,.04,STEEL);});
+ bar(.56,.70,1.0,.80,.30,.45,.035,STEEL);bar(.58,.62,.7,.80,.30,.45,.035,STEEL);
  const exh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.9,10),M(ALU,.3));exh.rotation.x=Math.PI/2;exh.position.set(.80,.28,-.20);g.add(exh);
  const muff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.75,12),M(ALU,.41));muff.rotation.x=Math.PI/2;muff.position.set(.80,.28,-.80);g.add(muff);
  const wheels=[];const wheelPivots=[];
@@ -502,7 +502,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
   const k=r+','+w+',30';
   const tyre=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(r,r,w,22)),M(0x1b1c1e,.95,.05));tyre.rotation.z=Math.PI/2;spinGroup.add(tyre);
   const hub=new THREE.Mesh(cache.geo['h'+k]||(cache.geo['h'+k]=new THREE.CylinderGeometry(r*.45,r*.45,w*.92,16)),M(0x3a3f45,.45,.85));hub.rotation.z=Math.PI/2;spinGroup.add(hub);
-  const rim=new THREE.Mesh(cache.geo['r'+k]||(cache.geo['r'+k]=new THREE.TorusGeometry(r*.55,.035,8,16)),P(accent,.3));rim.rotation.y=Math.PI/2;rim.position.x=Math.sign(x)*(w/2);spinGroup.add(rim);
+  const rim=new THREE.Mesh(cache.geo['r'+k]||(cache.geo['r'+k]=new THREE.TorusGeometry(r*.56,.035,8,16)),P(accent,.3));rim.rotation.y=Math.PI/2;rim.position.x=Math.sign(x)*(w/2);spinGroup.add(rim);
   const spoke=new THREE.Mesh(cache.geo['s'+k]||(cache.geo['s'+k]=new THREE.BoxGeometry(.05,r*1.1,.09)),P(accent,.3));spoke.position.x=Math.sign(x)*(w/2+.01);spinGroup.add(spoke);
   const wall=new THREE.Mesh(cache.geo['w'+k]||(cache.geo['w'+k]=new THREE.TorusGeometry(r*.82,.02,6,16)),M(0x1b1c1e,.95,.05));wall.rotation.y=Math.PI/2;wall.position.x=Math.sign(x)*(w/2+.001);spinGroup.add(wall);
   wheelPivots.push({steer:steerPivot,spin:spinGroup,r,front});wheels.push(spinGroup);});
@@ -513,9 +513,9 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  const rightWingTex=wingTex.clone();rightWingTex.wrapS=THREE.RepeatWrapping;rightWingTex.repeat.x=1;rightWingTex.needsUpdate=true;
  const rightWingMat=new THREE.MeshStandardMaterial({map:rightWingTex,roughness:.92,metalness:0});
  const wing=new THREE.Group();wing.position.set(0,2.12,-.90);wing.rotation.x=.48;g.add(wing);
- const wp=new THREE.Mesh(cache.geo['wp30']||(cache.geo['wp30']=new THREE.BoxGeometry(2.55,.06,2.10)),P(wingColour));wing.add(wp);
- const lip=new THREE.Mesh(cache.geo['wlip30']||(cache.geo['wlip30']=new THREE.BoxGeometry(2.55,.10,.18)),P(accent));lip.position.set(0,.04,1.00);wing.add(lip);
- const flap=new THREE.Mesh(cache.geo['wfl30']||(cache.geo['wfl30']=new THREE.BoxGeometry(2.55,.06,.55)),P(accent));flap.position.set(0,.14,-.95);flap.rotation.x=.41;wing.add(flap);
+ const wp=new THREE.Mesh(cache.geo['wp30']||(cache.geo['wp30']=new THREE.BoxGeometry(2.56,.06,2.10)),P(wingColour));wing.add(wp);
+ const lip=new THREE.Mesh(cache.geo['wlip30']||(cache.geo['wlip30']=new THREE.BoxGeometry(2.56,.10,.18)),P(accent));lip.position.set(0,.04,1.00);wing.add(lip);
+ const flap=new THREE.Mesh(cache.geo['wfl30']||(cache.geo['wfl30']=new THREE.BoxGeometry(2.56,.06,.56)),P(accent));flap.position.set(0,.14,-.95);flap.rotation.x=.41;wing.add(flap);
  const leftMats=[P(wingColour),leftWingMat,P(wingColour),P(wingColour),P(wingColour),P(wingColour)];
  const rightMats=[rightWingMat,P(wingColour),P(wingColour),P(wingColour),P(wingColour),P(wingColour)];
  const leftPlate=new THREE.Mesh(cache.geo['wpl30']||(cache.geo['wpl30']=new THREE.BoxGeometry(.06,1.00,2.30)),leftMats);leftPlate.position.set(-1.28,.02,0);wing.add(leftPlate);
@@ -564,7 +564,7 @@ const SFX=(()=>{const vols=[0,.41,.7,1];let volIdx=2;
   engGain=ctx.createGain();engGain.gain.value=0;engFilt.connect(engGain);engGain.connect(master);
   osc=ctx.createOscillator();osc.type='sawtooth';osc.frequency.value=46;osc.connect(engFilt);osc.start();
   osc2=ctx.createOscillator();osc2.type='square';osc2.frequency.value=23;
-  const g2=ctx.createGain();g2.gain.value=.55;osc2.connect(g2);g2.connect(engFilt);osc2.start();
+  const g2=ctx.createGain();g2.gain.value=.56;osc2.connect(g2);g2.connect(engFilt);osc2.start();
   const exh=loop('bandpass',650,.8);exhGain=exh.g;
   const scr=loop('bandpass',750,1.6);scrubGain=scr.g;scrubFilt=scr.f;
   rumbleGain=loop('lowpass',140).g;
@@ -596,7 +596,7 @@ const SFX=(()=>{const vols=[0,.41,.7,1];let volIdx=2;
    osc.frequency.setTargetAtTime(freq,t,.04);osc2.frequency.setTargetAtTime(freq/2,t,.04);
    engFilt.frequency.setTargetAtTime(240+throttle*850+rpm*.09,t,.05);
    const eng=(phase==='menu'||inReplay)?.004:Math.min(.16,.025+throttle*.09+spd*.0014);
-   engGain.gain.setTargetAtTime(eng*(limiter?.55+Math.random()*.7:1),t,.045);
+   engGain.gain.setTargetAtTime(eng*(limiter?.56+Math.random()*.7:1),t,.045);
    exhGain.gain.setTargetAtTime(.008+throttle*.05+spd*.0007,t,.06);
    const fx=Math.sin(player.yaw),fz=Math.cos(player.yaw);
    const lat=Math.abs(-player.vx*fz+player.vz*fx);
@@ -604,7 +604,7 @@ const SFX=(()=>{const vols=[0,.41,.7,1];let volIdx=2;
    scrubGain.gain.setTargetAtTime(inReplay?0:scrub,t,.05);
    scrubFilt.frequency.setTargetAtTime(player.x<-HALF_W?420:780+lat*45,t,.08);
    rumbleGain.gain.setTargetAtTime(!inReplay&&player.x<-HALF_W?clamp(spd*.008,0,.16):0,t,.07);
-   crowdSwell*=Math.exp(-dt*.55);
+   crowdSwell*=Math.exp(-dt*.56);
    crowdGain.gain.setTargetAtTime(.012+crowdSwell+(phase==='finished'?.05:0),t,.4);}};
 })();
 /* Controller type (Gemini-built design, Brit-Max checked/gated) */
@@ -764,7 +764,7 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
      geometry intact; aligned steering/spinning front wheels sit over the
      baked front tyres. Model coords: front axle y=-1.15, radius .38,
      tyre centre |x|=.832; world z=-model y (root -90deg X), front +Z.
-     Direction: steer -1 LEFT -> targetSteer=-steerSm*.55=+.55 ->
+     Direction: steer -1 LEFT -> targetSteer=-steerSm*.56=+.56 ->
      pivot rotation.y+ points wheels LEFT, same side nose turns (yaw+);
      right mirrored; reverse keeps wheels left, nose swings right.
      Spin rotation.x+=signedSpeed*dt/r rolls tyre top toward +Z forward. */
@@ -773,8 +773,8 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   mesh.add(lite);
   frontPivots.forEach(w=>{const sx=Math.sign(w.steer.position.x)||1;
    /* .53 overlay covers baked tyre, spokes make spin unmistakable.
-      .55 (Brit-Max): Richard said wheels work great but oversized, so
-      radius .502->.466, width .66->.55, still covering baked tyre
+      .56 (Brit-Max): Richard said wheels work great but oversized, so
+      radius .502->.466, width .66->.56, still covering baked tyre
       (~.43 radius) and touching ground; steer lock .68 unchanged. */
    w.steer.position.set(sx*(.832*scale+.03),.44*1.06,1.15*scale+lite.position.z);
    w.r=.44*1.06;w.spin.scale.set(1.25,1.06,1.06);
@@ -794,7 +794,7 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
      in reverse); steer stays 0 at rear. No geometry split. */
   const rearPivots=(mesh.userData.wheelPivots||[]).filter(w=>!w.front);
   rearPivots.forEach(w=>{const sx=Math.sign(w.steer.position.x)||1;
-   /* .55 (Brit-Max): rear radius .478->.447, width .61->.55, centre
+   /* .56 (Brit-Max): rear radius .478->.447, width .61->.56, centre
       pulled inboard .98->.96; still covers deformed baked tyre. */
    w.steer.position.set(sx*.96,.447,-1.30*scale+lite.position.z);
    w.steer.rotation.y=0;w.r=.447;w.spin.scale.set(.70,.86,.86);
@@ -946,8 +946,8 @@ function updatePlayer(dt){const gp=gamepadInput();
   :clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1)); // .33 ONE convention: steer -1 LEFT, +1 RIGHT (buttons/wheel/tilt/pad natural, no flips)
  const gas=Math.max(keys.up?1:0,gp.gas),brake=Math.max(keys.down?1:0,gp.brake);
  const hand=!!keys.hand;
- {const spdFactor=clamp(1.0 - (Math.abs(player.vx*Math.sin(player.yaw)+player.vz*Math.cos(player.yaw))/60), 0.55, 1);
-  const dSteer=steerIn-player.steerSm,rate=(Math.abs(steerIn)>.05?4.5:7)*spdFactor*dt;
+ {const spdFactor=clamp(1.0 - (Math.abs(player.vx*Math.sin(player.yaw)+player.vz*Math.cos(player.yaw))/60), 0.56, 1);
+  const dSteer=steerIn-player.steerSm,rate=(Math.abs(steerIn)>.05?4.0:6.4)*spdFactor*dt;
   player.steerSm+=clamp(dSteer,-rate,rate);}
  if(phase==='formation'&&(gas>.05||brake>.05||Math.abs(steerIn)>.05))assistPause=1.2;else assistPause=Math.max(0,assistPause-dt);
  const steps=2,h=dt/steps;
@@ -959,7 +959,7 @@ function updatePlayer(dt){const gp=gamepadInput();
   let lSpeed=player.vx*rx+player.vz*rz;                        // velocity sideways = slide
   /* steering -> yaw rate (bicycle model). Right steer = yaw decreases in
      this world frame. Speed caps the rate; countersteer is just steer. */
-  const gripRate=onInfield?2.6:6.0;                            // Gemini: looser shale, rear helps turn-in
+  const gripRate=onInfield?2.4:5.3;                            // Gemini: looser shale, rear helps turn-in
   const spd=Math.abs(fSpeed);
   const revLock=Math.min(.41,.08+spd*.04);
   // Gemini lock curve, checked: strong low speed, peak bend, tapered straight
@@ -982,7 +982,7 @@ function updatePlayer(dt){const gp=gamepadInput();
   const driftAng=Math.atan2(lSpeed,spd+1);
   if(Math.abs(driftAng)>.45&&!hand)yawTarget*=.5; // tyres saturated: nose stops winding on
   if(Math.abs(driftAng)>.65&&!hand)player.yawRate*=Math.exp(-3.2*h); // catchable, not a guaranteed spin
-  const yawGrip=(onInfield?2.0:3.6)*(hand?.6:1); // faster yaw response = easier turn-in
+  const yawGrip=(onInfield?1.8:3.1)*(hand?.6:1); // faster yaw response = easier turn-in
   if(Math.abs(player.yawRate)>1.05){ // .41 impact spin persists, countersteer helps
    player.yawRate*=Math.exp(-1.1*h);player.yawRate+=yawTarget*.41*h;}
   else player.yawRate=lerp(player.yawRate,yawTarget,1-Math.pow(Math.exp(-yawGrip),h));
@@ -992,8 +992,8 @@ function updatePlayer(dt){const gp=gamepadInput();
   player.gear=fSpeed<-.5?-1:1;
   let accel=0;
   const throttleTaper = gas;
-  const brakePower = brake * 22.0;
-  const drive=limiter?0:throttleTaper*12.5*Math.max(0,1-Math.pow(Math.max(0,fSpeed)/44,2.2));
+  const brakePower = brake * 19.8;
+  const drive=limiter?0:throttleTaper*11.7*Math.max(0,1-Math.pow(Math.max(0,fSpeed)/46,2.2));
   const revDrive=-brake*8.0*Math.max(0,1-Math.max(0,-fSpeed)/9.5);
   if(phase==='formation'){
    accel=fSpeed>.6?drive-brakePower*0.9:fSpeed<-.6?revDrive+gas*16:drive+revDrive;
@@ -1005,13 +1005,13 @@ function updatePlayer(dt){const gp=gamepadInput();
   fSpeed+=accel*h;
   if(!brake&&!gas&&Math.abs(fSpeed)<.25)fSpeed=0; // settle at stop; held BRAKE reverses
   /* drag + rolling + infield slight slow (only when actually on it) */
-  const drag=.035+.0011*Math.abs(fSpeed)+(onInfield?.30:0);
+  const drag=.029+.0009*Math.abs(fSpeed)+(onInfield?.30:0);
   fSpeed-=fSpeed*drag*h;
   /* lateral grip: slide decays, it is not deleted. Throttle loosens the
      rear (locked diff), handbrake lets it swing, infield barely holds. */
   const latDecay=gripRate*(hand?.30:1)*(1-.18*gas*(fSpeed>0?1:0));
   lSpeed*=Math.exp(-latDecay*h);
-  fSpeed-=Math.abs(lSpeed)*.10*h;                              // scrub while sliding
+  fSpeed-=Math.abs(lSpeed)*.12*h;                              // scrub while sliding
   /* recompose in the OLD frame: velocity lags the nose = shale slide.
      (Recomposing in the new frame would glue velocity to heading: a rail.) */
   player.vx=fx*fSpeed+rx*lSpeed;player.vz=fz*fSpeed+rz*lSpeed;
@@ -1043,8 +1043,8 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.spin>0){c.spin-=dt;if(Math.abs(c.omega)<.41)c.spin=0;
   c.targetV=0;c.gear=1;c.rpm=engineRpm(c);advance(c,dt);return;}
  const top=aiTargetSpeed(c);c.targetV=top;
- c.v+=phase==='formation'?clamp(top-c.v,-10*dt,1.6*dt)
-   :clamp(top-c.v,-22*dt,8.5*dt*(.9+c.skill*.2));
+ c.v+=phase==='formation'?clamp(top-c.v,-8.8*dt,1.6*dt)
+   :clamp(top-c.v,-19.8*dt,7.8*dt*(.9+c.skill*.2));
  if(c.v<0)c.v=0;
  if(phase==='formation')c.lane=c.formSlot%2?2.6:-2.6;
  else if(phase==='racing'&&flag==='green'){let frontCar=false;
@@ -1104,8 +1104,8 @@ function contact(dt){let playerMoved=false;
    // .41 equal-mass rigid impulse: J with angular term, tau=r x n (yaw+ nose left)
    const pcx=(pa.px+pb.px)/2,pcz=(pa.pz+pb.pz)/2;
    const tauA=(pcx-pa.px)*nz-(pcz-pa.pz)*nx,tauB=(pcx-pb.px)*nz-(pcz-pb.pz)*nx;
-   const J=-(1.10)*rel/(2+(tauA*tauA+tauB*tauB)/2.4); // e=.10, I/m=2.4
-   const dOmA=-tauA*J/2.4,dOmB=tauB*J/2.4;
+   const J=-(1.08)*rel/(2+(tauA*tauA+tauB*tauB)/3.0); // e=.08, I/m=3.0 heavier
+   const dOmA=-tauA*J/3.0,dOmB=tauB*J/3.0;
    const vax=pa.vx-J*nx,vaz=pa.vz-J*nz,vbx=pb.vx+J*nx,vbz=pb.vz+J*nz;
    for(const[c,vx,vz,dOm]of[[a,vax,vaz,dOmA],[b,vbx,vbz,dOmB]]){
     if(c===player){c.vx=vx;c.vz=vz;c.v=Math.hypot(vx,vz);
@@ -1141,7 +1141,7 @@ function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
  msg(leaderLap>=5?'Single-file restart (after 5 laps). Rolling…':'Grid-order restart. Rolling…');}
 function contactPlayer(dt){contact(dt||1/60);projectPlayer();}
 /* --- Multiple cameras + replay (Gemini-built, Brit-Max checked/fixed) --- */
-/* .55 Chase Close/Far (Gemini-built, Brit-Max checked): single Chase
+/* .56 Chase Close/Far (Gemini-built, Brit-Max checked): single Chase
    split into Close (tighter/lower) and Far (pack view); other views
    unchanged. New storage key so old saved index cannot mislabel. */
 const CAM_MODES=['chaseClose','chaseFar','cockpit','bonnet','rear','tv','overhead'];
@@ -1181,8 +1181,8 @@ function updateCamera(dt){const f=focusState(),mode=CAM_MODES[camIdx];
  else if(mode==='cockpit'){localToWorld(f,0,1.60,-0.10,camera.position);
   camera.lookAt(localToWorld(f,0,1.15,16,_v2));targetFov=baseFov+6;}
  else if(mode==='bonnet'){localToWorld(f,0,1.48,0.95,camera.position);
-  camera.lookAt(localToWorld(f,0,0.55,18,_v2));}
- else if(mode==='rear'){localToWorld(f,0,1.75,-2.55,camera.position);
+  camera.lookAt(localToWorld(f,0,0.56,18,_v2));}
+ else if(mode==='rear'){localToWorld(f,0,1.75,-2.56,camera.position);
   camera.lookAt(localToWorld(f,0,1.0,-22,_v2));}
  else if(mode==='tv'){let best=tvIdx,bestD=1e9,curD=1e9;
   for(let i=0;i<8;i++){const p=trackPoint(i/8*LAP,HALF_W+16);
@@ -1191,7 +1191,7 @@ function updateCamera(dt){const f=focusState(),mode=CAM_MODES[camIdx];
   if(best!==tvIdx&&(curD-bestD>18||camSnap)){tvIdx=best;camSnap=true;}
   const p=trackPoint(tvIdx/8*LAP,HALF_W+16);
   camera.position.set(p.px,11,p.pz);camera.lookAt(f.px,1,f.pz);
-  targetFov=clamp(Math.hypot(p.px-f.px,p.pz-f.pz)*0.55,26,55);}
+  targetFov=clamp(Math.hypot(p.px-f.px,p.pz-f.pz)*0.56,26,55);}
  else{ /* overhead, heading-up */
   camera.up.set(Math.sin(f.yaw),0,Math.cos(f.yaw));
   camera.position.set(f.px-Math.sin(f.yaw)*7,58,f.pz-Math.cos(f.yaw)*7);
@@ -1431,7 +1431,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
   const targetSteer=c===player?-player.steerSm*.68:clamp(clamp(-c.psi*1.4,-.41,.41)+((p&&p.curve)?.20:0),-.68,.68); // .33 wheel rotation.y+ = wheels LEFT
   c.mesh.userData.wheelPivots.forEach(wp=>{wp.spin.rotation.x+=signedSpeed*dt/wp.r;const t=wp.front?targetSteer:0;wp.steer.rotation.y+=(t-wp.steer.rotation.y)*(1-Math.pow(.001,dt));});}
  updateCamera(dt);
- if(flagMesh)flagMesh.rotation.y=Math.sin(raceTime*(flag==='yellow'?11:5))*.55;
+ if(flagMesh)flagMesh.rotation.y=Math.sin(raceTime*(flag==='yellow'?11:5))*.56;
  const order=[...cars].sort((a,b)=>b.total-a.total);
  updateLapPosPill(clamp(player.lap+1,1,TOTAL_LAPS),order.indexOf(player)+1);
  document.getElementById('speed').textContent=Math.round(Math.abs(player.v)*2.237);}
