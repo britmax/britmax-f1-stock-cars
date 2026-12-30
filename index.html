@@ -152,7 +152,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.52</div>
+<div id="buildStamp" draggable="false">.53</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -207,7 +207,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.52 — matt shell any colour + lite steering wheels';
+const BUILD='V8SR demo build 2026-12-28.53 — front wheels visibly steer/spin';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -772,8 +772,16 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   mesh.children.forEach(ch=>{ch.visible=false;});
   mesh.add(lite);
   frontPivots.forEach(w=>{const sx=Math.sign(w.steer.position.x)||1;
-   w.steer.position.set(sx*.832*scale,.38*scale,1.15*scale+lite.position.z);
-   w.r=.38*scale;w.spin.scale.set(1.06,1.02,1.02); // cover baked tyre
+   /* .53: overlay was buried inside baked tyre (same radius, narrower).
+      Bigger + pushed outboard so it fully covers baked tyre; white cross
+      spokes + rim on outer face make spin unmistakable; steer lock .68. */
+   w.steer.position.set(sx*(.832*scale+.05),.44*1.14,1.15*scale+lite.position.z);
+   w.r=.44*1.14;w.spin.scale.set(1.5,1.14,1.14);
+   const spokeMat=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.9,metalness:0});
+   [.0,Math.PI/2].forEach(a=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.05,.80,.13),spokeMat);
+    sp.position.x=sx*.24;sp.rotation.x=a;w.spin.add(sp);});
+   const rim2=new THREE.Mesh(new THREE.TorusGeometry(.31,.045,8,20),spokeMat);
+   rim2.rotation.y=Math.PI/2;rim2.position.x=sx*.24;w.spin.add(rim2);
    w.steer.visible=true;w.steer.traverse(n=>{if(n.isMesh)n.visible=true;});});
   mesh.userData.wheelPivots=[...frontPivots,...(mesh.userData.wheelPivots||[]).filter(w=>!w.front)];
   mesh.userData.liteApplied=true;});
@@ -1241,7 +1249,7 @@ function updateReplay(dt){if(replay.playing){replay.t+=dt*replay.speed;
  const pair=frameAt(replay.t),states=cars.map((c,i)=>interpCar(pair,i));
  cars.forEach((c,i)=>{const s=states[i];
   c.mesh.position.set(s.px,0,s.pz);c.mesh.rotation.y=s.yaw;c.mesh.rotation.z=0;
-  const fdt=Math.max(.01,pair.b.t-pair.a.t),yawSteerReplay=clamp(wrapAngle(pair.b.cars[i][2]-pair.a.cars[i][2])/fdt*.41,-.55,.55);
+  const fdt=Math.max(.01,pair.b.t-pair.a.t),yawSteerReplay=clamp(wrapAngle(pair.b.cars[i][2]-pair.a.cars[i][2])/fdt*.41,-.68,.68);
   c.mesh.userData.wheelPivots.forEach(wp=>{if(replay.playing)wp.spin.rotation.x+=s.v*dt*replay.speed/wp.r;wp.steer.rotation.y=wp.front?yawSteerReplay:0;});});
  if(pair.a.flag!==replay.lastFlag){replay.lastFlag=pair.a.flag;
   setFlag(pair.a.flag,pair.a.flag==='yellow'?'YELLOW WAVED — REPLAY':
@@ -1389,7 +1397,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
    c.mesh.rotation.y=p.angle-c.psi;
    updateSuspension(c,dt,signedSpeed,targetRoll);
   }
-  const targetSteer=c===player?-player.steerSm*.55:clamp(clamp(-c.psi*1.4,-.41,.41)+((p&&p.curve)?.20:0),-.55,.55); // .33 wheel rotation.y+ = wheels LEFT
+  const targetSteer=c===player?-player.steerSm*.68:clamp(clamp(-c.psi*1.4,-.41,.41)+((p&&p.curve)?.20:0),-.68,.68); // .33 wheel rotation.y+ = wheels LEFT
   c.mesh.userData.wheelPivots.forEach(wp=>{wp.spin.rotation.x+=signedSpeed*dt/wp.r;const t=wp.front?targetSteer:0;wp.steer.rotation.y+=(t-wp.steer.rotation.y)*(1-Math.pow(.001,dt));});}
  updateCamera(dt);
  if(flagMesh)flagMesh.rotation.y=Math.sin(raceTime*(flag==='yellow'?11:5))*.55;
