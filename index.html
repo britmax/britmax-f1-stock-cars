@@ -154,6 +154,14 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 #mpDetails summary{cursor:pointer;font-weight:900;color:#d4af37}
 #pauseOverlay select{width:100%;min-height:44px;font-size:16px;font-weight:700;background:#111;color:#eee;border:1px solid #d4af37;border-radius:6px;margin-top:4px}
 @media(max-height:540px){#cTrack,#pauseOverlay select{min-height:44px;font-size:16px}}
+/* .68 modes (Gemini design briefed/checked; faults rejected, director constants integrated) */
+#modeRow{margin-bottom:10px}#modeRow label{display:block;font-weight:900;color:#f4d35e;letter-spacing:2px;font-size:12px;margin-bottom:4px;text-align:left}
+#cMode{width:100%;min-height:52px;font-size:18px;font-weight:700;padding:8px;background:#111;color:#eee;border:1px solid #d4af37;border-radius:6px}
+#modeDesc{font-size:13px;color:#ddd;margin:6px 0 0;text-align:left}
+#continueBtn{width:100%;margin-top:8px;display:none;background:#c9a227;color:#111}
+#champInfo{font-size:13px;text-align:left;margin:0 0 10px;padding:8px;border:1px solid #8a6d2f;border-radius:8px;background:#0007;display:none;white-space:pre-line}
+#resultsBtns{grid-template-columns:1fr 1fr 1fr 1fr}
+@media(max-height:540px){#cMode{min-height:44px;font-size:16px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -168,7 +176,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.67</div>
+<div id="buildStamp" draggable="false">.68</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -193,9 +201,9 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div>
 </div>
 <div id="resultsOverlay"><div class="box panel">
-<h2>RACE COMPLETE</h2><div id="resultsWinner"></div><div id="resultsMeta"></div>
+<h2 id="resultsTitle">RACE COMPLETE</h2><div id="resultsWinner"></div><div id="resultsMeta"></div><div id="champInfo"></div>
 <div id="resultsList"></div>
-<div id="resultsBtns"><button id="resRestartBtn">RESTART</button><button id="resReplayBtn">REPLAY</button><button id="resMenuBtn">MENU</button></div>
+<div id="resultsBtns"><button id="resNextBtn" style="display:none">NEXT RACE</button><button id="resRestartBtn">RESTART</button><button id="resReplayBtn">REPLAY</button><button id="resMenuBtn">MENU</button></div>
 </div></div>
 <div id="replayBar" class="panel">
 <button id="rpPlay" aria-label="Play or pause replay">⏸</button><input type="range" id="rpScrub" min="0" max="1000" value="0" aria-label="Replay scrub"><div id="rpLabel">0:00 / 0:00</div><button id="rpMore" aria-label="Replay tools">⋯</button><button id="rpDownload" aria-label="Download replay video" title="Download replay video (WebM)">⬇</button><button id="rpExit" aria-label="Exit replay">✕</button>
@@ -203,6 +211,11 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="menu"><div class="box panel">
 <h1>V8SR <span class="unlockBadge">ALL TRACKS UNLOCKED</span></h1><h2 id="menuTitle">V8 Stox Racing — Kings Lynn</h2>
 <p id="menuDesc">Shale quarter-mile, counter-clockwise, no inner wall.</p>
+<div id="modeRow">
+<label>MODE</label>
+<select id="cMode"><option value="single">Single Race</option><option value="track">Track Championship — single meeting</option><option value="points">Points Championship — season</option><option value="world">World Championship — qualifiers + final</option></select>
+<p id="modeDesc"></p>
+</div>
 <div id="trackRow">
 <label>TRACK</label>
 <select id="cTrack"></select>
@@ -228,12 +241,12 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <input type="text" id="mpRoom" placeholder="Room code" maxlength="8" style="text-transform:uppercase">
 <button id="mpCreate" type="button">CREATE ROOM</button><button id="mpJoin" type="button">JOIN</button><button id="mpCopy" type="button">COPY INVITE</button>
 </div><div id="mpStatus" style="font-size:12px">Solo + bots ready. Room code works same-device tabs now; online friends need a signalling server (static Pages has none).</div></details></div>
-<button id="startBtn">START RACE</button>
+<button id="startBtn">START RACE</button><button id="continueBtn">CONTINUE CHAMPIONSHIP</button>
 <p id="build"></p>
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.67 — realistic metallic steel wheels';
+const BUILD='V8SR demo build 2026-12-28.68 — Single / Track / Points / World modes';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -796,7 +809,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
    geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
  g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;return g;}
-const TOTAL_LAPS=16,FIELD=20,NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215];
+let TOTAL_LAPS=16,FIELD=20;const NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215,228,239,247,255,263,271,284,296,303,315,329,337,345,353,361,374,382,390,398,406,418,426,434,442,455,463,477,515];
 let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
 const keys={};
 
@@ -985,7 +998,7 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
   if(!ct.dataset.wired){ct.dataset.wired='1';
    ct.onchange=()=>{creator.track=ct.value;saveCreator();setTrack(creator.track);
     buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);if(pt)pt.value=creator.track;};}}
- if(ptGo&&!ptGo.dataset.wired){ptGo.dataset.wired='1';ptGo.onclick=()=>{if(pt){creator.track=pt.value;saveCreator();setTrack(creator.track);buildWorld();if(ct)ct.value=creator.track;}document.getElementById('menu').style.display='none';setupRace();msg('Track: '+TRACK.name+' — rolling start.');};}
+ if(ptGo&&!ptGo.dataset.wired){ptGo.dataset.wired='1';ptGo.onclick=()=>{if(champ){document.getElementById('menu').style.display='none';restartRace();msg('Championship track is set by the calendar — current race restarted.');return;}if(pt){creator.track=pt.value;saveCreator();setTrack(creator.track);buildWorld();if(ct)ct.value=creator.track;}document.getElementById('menu').style.display='none';setupRace();msg('Track: '+TRACK.name+' — rolling start.');};}
  g.value=creator.grade;document.getElementById('cBody').value=creator.body;markShellSwatch();
 document.getElementById('cAccent').value=creator.accent;
  document.getElementById('cNum').value=creator.num;document.getElementById('cLivery').value=creator.livery;
@@ -1069,31 +1082,183 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   mesh.userData.liteApplied=true;});
  console.log('lite cars applied',cars.length);return true;}
 window.__applyLiteCars=applyLiteCars;
-function setupRace(){if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
- /* .57 graded grid (Gemini-built, Brit-Max checked): White front,
-    Yellow, Blue, Red behind, Silver (points champion) slot18 inside,
-    Gold (world champion) slot19 outside, level with Silver.
-    Counts 4/4/4/6/1/1=20. Player takes last slot of chosen grade
-    block (silver 18, gold 19); exactly one silver + one gold total. */
+/* .68 game modes (Gemini design briefed twice; its invented tracks/
+   locking/minimap/12-lap heats/24-car semis/no-semi world faults
+   rejected, director constants integrated). Research scaled:
+   BriSCA F1 heats16/final20/world25, graded packs, meeting heats+
+   consolation+final+GN, WCQR->semis->consolation->closed final;
+   F2 full-format points tables; V8 HotStox season points silver and
+   world closed grid highest points pole (Richard's rule). Exactly
+   20 cars on track; AI-only races simulated instantly. Cars untouched. */
+const MODE_DESC={
+ single:'One 16-lap graded-pack race on the selected track.',
+ track:'Single meeting, 40-car pool: Heat 1, Heat 2 (simulated), Consolation, 20-lap Final, Grand National. Top 7 from each heat to the Final, top 6 from the Consolation join them. Final winner is Track Champion.',
+ points:'Season: 6 meetings (Kings Lynn, Hednesford, Sheffield, Skegness, Brandon, Buxton), each Heat 16 + Final 20 + Grand National 16. F2-style points every race; highest total wins the silver wing. Progress saves on this phone.',
+ world:'6 World Championship Qualifying Rounds, top 40 to two 20-car Semi-Finals (top 9 each), Consolation top 2, then 25-lap World Final on a closed grid — highest qualifying points on pole. Progress saves on this phone.'};
+const PTS_HEAT=[15,14,13,12,11,10,9,8,7,6,5,4,3,2,1];
+const PTS_CONS=[10,9,8,7,6,5,4,3,2,1,1,1,1,1,1,1,1,1,1,1];
+const PTS_FINAL=[30,28,26,24,22,20,18,16,14,12,10,8,6,4,2];
+const CHAMP_KEY='v8sr_champ_v1';
+let champ=null,currentRace=null,raceRecorded=false;
+function driverGrade(di){if(di===0)return Math.max(0,Math.min(5,creator.grade|0));if(di===39)return 4;if(di===47)return 5;if(di<=10)return 0;if(di<=20)return 1;if(di<=30)return 2;return 3;}
+function driverNum(di){return di===0?creator.num:(NUMS[di]||di);}
+function driverSkill(di){return .90+driverGrade(di)*.018+((di*37)%10)/200;}
+function champRng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffledSeed(arr,seed){const r=champRng(seed),a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function simOrder(entrants,seed){const r=champRng(seed);return [...entrants].sort((a,b)=>(driverSkill(b)+r()*.10)-(driverSkill(a)+r()*.10));}
+function statsFor(table,di){const bag=table==='qual'?champ.qualStats:champ.stats;if(!bag[di])bag[di]={w:0,p:0,b:99};return bag[di];}
+function awardPoints(kind,order,doubleDi){const table=(champ.mode==='world'&&kind!=='worldfinal')?'qual':'points';
+ const pts=kind==='consolation'?PTS_CONS:(kind==='final'||kind==='worldfinal')?PTS_FINAL:PTS_HEAT;
+ const bag=table==='qual'?champ.qual:champ.points;
+ order.forEach((di,i)=>{let p=pts[i]||0;if(di===doubleDi)p*=2;bag[di]=(bag[di]||0)+p;
+  const st=statsFor(table,di);if(i===0)st.w++;if(i<3)st.p++;st.b=Math.min(st.b,i+1);});}
+function standings(ids,table){const bag=table==='qual'?champ.qual:champ.points;
+ return [...ids].sort((a,b)=>((bag[b]||0)-(bag[a]||0))||(statsFor(table,b).w-statsFor(table,a).w)||(statsFor(table,b).p-statsFor(table,a).p)||(statsFor(table,a).b-statsFor(table,b).b)||(a-b));}
+function standingsText(ids,table,title){const bag=table==='qual'?champ.qual:champ.points;
+ return title+'\n'+standings(ids,table).slice(0,10).map((di,i)=>(i+1)+'. #'+driverNum(di)+(di===0?' YOU':'')+' — '+(bag[di]||0)+' pts').join('\n');}
+function saveChamp(){try{if(champ&&!champ.done)localStorage.setItem(CHAMP_KEY,JSON.stringify(champ));else localStorage.removeItem(CHAMP_KEY);}catch(_){}syncContinueBtn();}
+function loadChamp(){try{const c=JSON.parse(localStorage.getItem(CHAMP_KEY)||'null');return c&&!c.done?c:null;}catch(_){return null;}}
+function syncContinueBtn(){const b=document.getElementById('continueBtn');if(!b)return;const c=loadChamp();
+ b.style.display=c?'block':'none';if(c)b.textContent='CONTINUE '+(c.mode==='track'?'TRACK CHAMPIONSHIP':c.mode==='points'?'POINTS CHAMPIONSHIP':'WORLD CHAMPIONSHIP');}
+function gradedOrder(entrants,table){return [...entrants].sort((a,b)=>(driverGrade(a)-driverGrade(b))||(((table==='qual'?champ.qual:champ.points)[a]||0)-((table==='qual'?champ.qual:champ.points)[b]||0))||(a-b));}
+function champSteps(){if(!champ)return[];
+ if(champ.mode==='track')return[{kind:'heat1'},{kind:'heat2'},{kind:'consolation'},{kind:'final'},{kind:'gn'}];
+ if(champ.mode==='points'){const out=[];champ.calendar.forEach((track,round)=>{out.push({kind:'heat',round,track});out.push({kind:'final',round,track});out.push({kind:'gn',round,track});});return out;}
+ const out=champ.calendar.map((track,round)=>({kind:'wcqr',round,track}));
+ out.push({kind:'semi'},{kind:'consolation'},{kind:'worldfinal'});return out;}
+function buildChampRace(def){const T=TRACKS[def.track||champ.track]||TRACK;
+ const base={kind:def.kind,round:def.round||0,track:(def.track||champ.track),grid:'packs',simOnly:false,doubleDi:-1};
+ if(champ.mode==='track'){
+  if(def.kind==='heat1')return{...base,title:'Track Championship — Heat 1',laps:16,entrants:gradedOrder(champ.heat1,'points')};
+  if(def.kind==='heat2')return{...base,title:'Track Championship — Heat 2',laps:16,entrants:champ.heat2,simOnly:true};
+  if(def.kind==='consolation'){const rest=champ.pool.filter(di=>!champ.directFinalists.includes(di))
+    .sort((a,b)=>((champ.heatPos[a]||99)-(champ.heatPos[b]||99))||(a-b)).slice(0,20);
+   champ.consEntrants=rest;return{...base,title:'Track Championship — Consolation (top 6 to Final)',laps:16,entrants:gradedOrder(rest,'points'),simOnly:!rest.includes(0)};}
+  if(def.kind==='final')return{...base,title:'Track Championship — Final',laps:20,entrants:gradedOrder(champ.finalists,'points'),simOnly:!champ.finalists.includes(0)};
+  const gn=[0,...standings(champ.pool,'points').filter(di=>di!==0).slice(0,19)];
+  let order=gradedOrder(gn,'points');if(champ.finalWinner>=0)order=[...order.filter(di=>di!==champ.finalWinner),champ.finalWinner];
+  return{...base,title:'Track Championship — Grand National',laps:16,entrants:order,doubleDi:champ.finalWinner};}
+ if(champ.mode==='points'){const entrants=gradedOrder(champ.pool,'points');
+  const leader=standings(champ.pool,'points')[0];
+  const grades={};entrants.forEach(di=>grades[di]=driverGrade(di));if(champ.step>0&&leader!==undefined)grades[leader]=4;
+  if(def.kind==='gn'&&champ.finalWinner>=0){const order=[...entrants.filter(di=>di!==champ.finalWinner),champ.finalWinner];
+   return{...base,title:'Points Championship R'+(def.round+1)+' '+T.name+' — Grand National',laps:16,entrants:order,grades,doubleDi:champ.finalWinner};}
+  return{...base,title:'Points Championship R'+(def.round+1)+' '+T.name+' — '+(def.kind==='heat'?'Heat':'Final'),
+   laps:def.kind==='heat'?16:20,entrants,grades};}
+ if(def.kind==='wcqr'){const ai=champ.aiPool,rot=[];for(let i=0;i<19;i++)rot.push(ai[(def.round*19+i)%ai.length]);
+  return{...base,title:'World Qualifier '+(def.round+1)+' — '+T.name,laps:16,entrants:gradedOrder([0,...rot],'qual')};}
+ if(def.kind==='semi'){champ.qualifiers=standings(champ.pool,'qual').slice(0,40);
+  champ.semiA=champ.qualifiers.filter((_,i)=>i%2===0);champ.semiB=champ.qualifiers.filter((_,i)=>i%2===1);
+  const mine=champ.semiA.includes(0)?champ.semiA:champ.semiB.includes(0)?champ.semiB:null;
+  return{...base,title:'World Semi-Final (top 9 to Final)',laps:20,grid:'closed',
+   entrants:mine?standings(mine,'qual'):champ.semiA,simOnly:!mine};}
+ if(def.kind==='consolation'){const rest=[...champ.semiA,...champ.semiB].filter(di=>!champ.worldFinalists.includes(di));
+  const entrants=standings(rest,'qual').slice(0,20);champ.consEntrants=entrants;
+  return{...base,title:'World Consolation (top 2 to Final)',laps:16,grid:'closed',entrants,simOnly:!entrants.includes(0)};}
+ const order=standings(champ.worldFinalists,'qual');const grades={};
+ order.forEach(di=>grades[di]=driverGrade(di));if(order.length)grades[order[0]]=4;if(order.includes(47))grades[47]=5;if(order.includes(0)&&creator.grade===5)grades[0]=5;
+ return{...base,title:'WORLD FINAL — closed grid, max points on pole',laps:25,grid:'closed',entrants:order,grades,
+  simOnly:!order.includes(0),track:champ.calendar[champ.calendar.length-1]};}
+function recordChampRace(race,order){awardPoints(race.kind,order,race.doubleDi);
+ const label=race.title+': winner #'+driverNum(order[0])+(order.includes(0)?', you P'+(order.indexOf(0)+1):' (simulated)');
+ champ.log.push(label);
+ if(champ.mode==='track'){
+  if(race.kind==='heat1'||race.kind==='heat2'){order.forEach((di,i)=>champ.heatPos[di]=i+1);
+   champ.directFinalists.push(...order.slice(0,7));}
+  if(race.kind==='consolation')champ.finalists=[...champ.directFinalists,...order.slice(0,6)];
+  if(race.kind==='final'){champ.finalWinner=order[0];champ.champion=order[0];}}
+ if(champ.mode==='points'&&race.kind==='final')champ.finalWinner=order[0];
+ if(champ.mode==='world'){
+  if(race.kind==='wcqr'){const others=champ.pool.filter(di=>!race.entrants.includes(di));
+   awardPoints('wcqr',simOrder(others,champ.seed+race.round*131+7),-1);}
+  if(race.kind==='semi'){const other=race.entrants===champ.semiA||champ.semiA.includes(0)?champ.semiB:champ.semiA;
+   let mine=order,otherOrder;
+   if(race.simOnly){mine=simOrder(champ.semiA,champ.seed+901);otherOrder=simOrder(champ.semiB,champ.seed+902);
+    awardPoints('semi',mine,-1);champ.log.push('World Semi-Final A simulated: winner #'+driverNum(mine[0]));}
+   else otherOrder=simOrder(other,champ.seed+903);
+   awardPoints('semi',otherOrder,-1);
+   champ.log.push('Other World Semi-Final simulated: winner #'+driverNum(otherOrder[0]));
+   champ.worldFinalists=[...mine.slice(0,9),...otherOrder.slice(0,9)];}
+  if(race.kind==='consolation')champ.worldFinalists.push(...order.slice(0,2));
+  if(race.kind==='worldfinal')champ.champion=order[0];}
+ champ.step++;saveChamp();}
+function resolveChamp(){if(!champ)return;document.getElementById('menu').style.display='none';hideResults();
+ const steps=champSteps();
+ while(champ.step<steps.length){const race=buildChampRace(steps[champ.step]);
+  if(race.simOnly){recordChampRace(race,simOrder(race.entrants,champ.seed+champ.step*977+13));continue;}
+  saveChamp();setupRace(race);msg(race.title+' — '+race.laps+' laps'+(race.grid==='closed'?', closed grid':'')+'.');return;}
+ champ.done=true;
+ if(champ.mode==='points')champ.champion=standings(champ.pool,'points')[0];
+ saveChamp();showChampSummary();}
+function startChampionship(mode){const seed=(Date.now()%1000000007)>>>0;
+ champ={mode,step:0,seed,track:creator.track,creator:{...creator},points:{},qual:{},stats:{},qualStats:{},
+  heatPos:{},directFinalists:[],finalists:[],worldFinalists:[],finalWinner:-1,champion:-1,log:[],done:false,
+  calendar:mode==='points'?['kings','hednesford','sheffield','skeggyness','brandon','buxton']
+   :mode==='world'?['kings','hednesford','brandon','skeggyness','sheffield','buxton']:[creator.track]};
+ if(mode==='track'){champ.pool=Array.from({length:40},(_,i)=>i);
+  const ai=shuffledSeed(champ.pool.slice(1),seed);champ.heat1=[0,...ai.slice(0,19)];champ.heat2=ai.slice(19);}
+ if(mode==='points')champ.pool=Array.from({length:20},(_,i)=>i);
+ if(mode==='world'){champ.pool=Array.from({length:48},(_,i)=>i);champ.aiPool=shuffledSeed(champ.pool.slice(1),seed);}
+ saveChamp();resolveChamp();}
+function continueChampionship(){const c=loadChamp();if(!c)return;champ=c;
+ if(champ.creator){creator={...creator,...champ.creator};syncCreatorUI();}
+ resolveChamp();}
+function champInfoText(){if(!champ)return'';
+ const ids=champ.mode==='world'?champ.pool:champ.pool;
+ const table=champ.mode==='world'?'qual':'points';
+ const title=champ.mode==='world'?'World qualifying points':champ.mode==='points'?'Points Championship standings':'Meeting points';
+ const next=champ.done?'':'\nNext: '+(champSteps()[champ.step]?buildChampRace(champSteps()[champ.step]).title:'—');
+ return standingsText(ids,table,title)+next+(champ.log.length?'\n'+champ.log[champ.log.length-1]:'');}
+function showChampSummary(){const table=champ.mode==='world'?'qual':'points';
+ const ids=champ.mode==='world'?champ.worldFinalists:champ.pool;
+ const order=champ.mode==='world'?[champ.champion,...standings(ids,table).filter(di=>di!==champ.champion)]:standings(ids,table);
+ finalClassification=order.map((di,i)=>({pos:i+1,di,num:driverNum(di),isPlayer:di===0,laps:TOTAL_LAPS,
+  gapM:0,points:(table==='qual'?champ.qual:champ.points)[di]||0}));
+ phase='finished';showResults(true);}
+function wireModes(){const sel=document.getElementById('cMode'),desc=document.getElementById('modeDesc');
+ if(sel&&!sel.dataset.wired){sel.dataset.wired='1';
+  const sync=()=>{if(desc)desc.textContent=MODE_DESC[sel.value]||'';
+   document.getElementById('startBtn').textContent=sel.value==='single'?'START RACE':'START CHAMPIONSHIP';};
+  sel.onchange=sync;sync();}
+ const cb=document.getElementById('continueBtn');
+ if(cb&&!cb.dataset.wired){cb.dataset.wired='1';cb.onclick=()=>{SFX.resume();continueChampionship();};}
+ syncContinueBtn();}
+function setupRace(cfg){
+ if(cfg&&cfg.track&&builtTrackId!==cfg.track){setTrack(cfg.track);buildWorld();const ct=document.getElementById('cTrack');if(ct)ct.value=cfg.track;const pt=document.getElementById('pTrack');if(pt)pt.value=cfg.track;}
+ currentRace=cfg||{kind:'single',title:'Single Race',laps:16,grid:'single',track:TRACK.id};raceRecorded=false;TOTAL_LAPS=currentRace.laps||16;if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
+ /* .57 graded grid preserved for Single Race; .68 cfg entrants for modes.
+    Closed grid: rows 7m apart, slot order as given (max points pole).
+    Graded packs: 9.2m rows within grade, 7 car lengths between packs,
+    silver/gold one pack level at back. */
  const GRID_GRADES=[0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,3,3,4,5];
- const gradePlayerSlots=[3,7,11,17,18,19];
- const playerGrade=Math.max(0,Math.min(5,creator.grade|0));
- const assignedPlayerSlot=gradePlayerSlots[playerGrade];
- const order=new Array(FIELD);order[assignedPlayerSlot]=0;
- let aiDi=1;for(let i=0;i<FIELD;i++){if(i!==assignedPlayerSlot)order[i]=aiDi++;}
- order.forEach((di,slot)=>{const grade=GRID_GRADES[slot];
+ let entrants,grades;
+ if(cfg&&cfg.entrants){entrants=cfg.entrants;grades=entrants.map(di=>(cfg.grades&&cfg.grades[di]!==undefined)?cfg.grades[di]:driverGrade(di));}
+ else{const playerGrade=Math.max(0,Math.min(5,creator.grade|0));
+  const gradePlayerSlots=[3,7,11,17,18,19];const assignedPlayerSlot=gradePlayerSlots[playerGrade];
+  entrants=new Array(20);entrants[assignedPlayerSlot]=0;let aiDi=1;
+  for(let i=0;i<20;i++){if(i!==assignedPlayerSlot)entrants[i]=aiDi++;}
+  grades=GRID_GRADES;}
+ FIELD=entrants.length;
+ let rowOffset=0,prevGroup=null;const offsets=[];
+ entrants.forEach((di,slot)=>{const row=Math.floor(slot/2);
+  if(slot%2===0&&row>0){const group=grades[slot]>=4?4:grades[slot];
+   rowOffset+=currentRace.grid==='closed'?7:(currentRace.grid==='single'?packRowOffset(row)-packRowOffset(row-1):(group!==prevGroup?GRID_GAP:PACK_ROW_GAP));
+   prevGroup=group;}
+  if(row===0)prevGroup=grades[slot]>=4?4:grades[slot];
+  offsets[slot]=rowOffset;});
+ entrants.forEach((di,slot)=>{const grade=grades[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
   const mesh=di===0?makeCar(colour,creator.num,grade,{
    accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
-   :makeCar(colour,NUMS[di],grade);scene.add(mesh);
-  const formOffset=packRowOffset(Math.floor(slot/2));
-  cars.push({di,slot,mesh,s:-formOffset,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-formOffset,
-   skill:.95+((di*37)%8)/100,gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,formOffset,formLane:slot%2?2.6:-2.6,
+   :makeCar(colour,driverNum(di),grade);scene.add(mesh);
+  const formOffset=offsets[slot];
+  cars.push({di,slot,grade,mesh,s:-formOffset,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-formOffset,
+   skill:driverSkill(di),gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,formOffset,formLane:slot%2?2.6:-2.6,
    px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0,omega:0,latV:0});});
  player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';
  try{applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}
- camSnap=true;camYawSm=null;phaseTimer=42;formationT=0;formStartGap=formEndGap=formGap=PACK_ROW_GAP;formMin=18;lastFormSec=-1; // hold grade packs all formation
- setFlag('green','FORMATION — ROLLING START');msg('Rolling start — full gas/brake/steer. Pace assist gentle (T toggles).');}
+ camSnap=true;camYawSm=null;phaseTimer=42;formationT=0;formStartGap=formEndGap=formGap=PACK_ROW_GAP;formMin=18;lastFormSec=-1;
+ setFlag('green','FORMATION — ROLLING START');msg((currentRace.title||'Race')+' — '+TOTAL_LAPS+' laps'+(currentRace.grid==='closed'?', closed grid':'')+'. Rolling start, pace assist gentle (T toggles).');}
 let currentStatus='FORMATION';
 function setFlag(f,label){flag=f;
  if(f==='yellow')currentStatus='YELLOW';
@@ -1107,20 +1272,29 @@ function setFlag(f,label){flag=f;
  if(flagMat)flagMat.color.set(f==='yellow'?0xffd60a:f==='cheq'?0xffffff:0x1d9e42);SFX.flag(f,label);}
 function msg(t){const el=document.getElementById('pauseMsg');if(el)el.textContent=t;}
 function hideResults(){const ov=document.getElementById('resultsOverlay');if(ov)ov.classList.remove('on');}
-function showResults(){if(!finalClassification.length)return;const ov=document.getElementById('resultsOverlay');if(!ov)return;
+function showResults(summary){if(!finalClassification.length)return;const ov=document.getElementById('resultsOverlay');if(!ov)return;
  const winner=finalClassification[0],you=finalClassification.find(r=>r.isPlayer);
+ document.getElementById('resultsTitle').textContent=summary?(champ.mode==='world'?'WORLD CHAMPION':champ.mode==='points'?'POINTS CHAMPION':'TRACK CHAMPION'):(currentRace&&currentRace.title?currentRace.title.toUpperCase():'RACE COMPLETE');
  document.getElementById('resultsWinner').textContent=winner.isPlayer?'🏁 YOU WIN!':'🏁 #'+winner.num+' WINS';
- document.getElementById('resultsMeta').textContent='You finished P'+you.pos+'/'+FIELD+' · '+TOTAL_LAPS+' laps · '+mmss(finalRaceTime);
- document.getElementById('resultsList').innerHTML=finalClassification.map(r=>'<div class="resultsRow'+(r.isPlayer?' you':'')+'"><span>P'+r.pos+'</span><span>#'+r.num+(r.isPlayer?' — YOU':'')+' · '+r.laps+'/'+TOTAL_LAPS+' laps</span><span class="gap">'+(r.pos===1?'WINNER':'+'+r.gapM.toFixed(0)+'m')+'</span></div>').join('');
+ document.getElementById('resultsMeta').textContent=summary?'Championship complete':('You finished P'+you.pos+'/'+FIELD+' · '+TOTAL_LAPS+' laps · '+mmss(finalRaceTime));
+ const ci=document.getElementById('champInfo');
+ if(ci){ci.style.display=champ?'block':'none';ci.textContent=champ?champInfoText():'';}
+ document.getElementById('resultsList').innerHTML=finalClassification.map(r=>'<div class="resultsRow'+(r.isPlayer?' you':'')+'"><span>P'+r.pos+'</span><span>#'+r.num+(r.isPlayer?' — YOU':'')+(summary?' · '+r.points+' pts':' · '+r.laps+'/'+TOTAL_LAPS+' laps')+'</span><span class="gap">'+(r.pos===1?'WINNER':summary?r.points+' pts':'+'+r.gapM.toFixed(0)+'m')+'</span></div>').join('');
+ const nb=document.getElementById('resNextBtn');if(nb)nb.style.display=(champ&&!champ.done)?'block':'none';
+ const rb=document.getElementById('resRestartBtn');if(rb)rb.style.display=champ?'none':'block';
+ const rp=document.getElementById('resReplayBtn');if(rp)rp.style.display=summary?'none':'block';
+ const btns=document.getElementById('resultsBtns');if(btns)btns.style.gridTemplateColumns=summary?'1fr':'1fr 1fr 1fr';
  document.getElementById('pauseOverlay').style.display='none';ov.classList.add('on');}
 function finishRace(order){finished=true;phase='finished';finalRaceTime=raceTime;
- finalClassification=order.map((c,i)=>({pos:i+1,num:c.di===0?creator.num:NUMS[c.di],isPlayer:c===player,laps:clamp(c.lap,0,TOTAL_LAPS),gapM:Math.max(0,order[0].total-c.total)}));
+ finalClassification=order.map((c,i)=>({pos:i+1,di:c.di,grade:c.grade,num:driverNum(c.di),isPlayer:c===player,laps:clamp(c.lap,0,TOTAL_LAPS),gapM:Math.max(0,order[0].total-c.total)}));
  keys.up=false;keys.down=false;keys.left=false;keys.right=false;keys.hand=false;
+ if(champ&&!raceRecorded){raceRecorded=true;recordChampRace(currentRace,finalClassification.map(r=>r.di));}
  setFlag('cheq','🟥🏁 END OF RACE');msg('Race complete. You finished P'+finalClassification.find(r=>r.isPlayer).pos+'.');
  updateLapPosPill(TOTAL_LAPS,finalClassification.find(r=>r.isPlayer).pos);showResults();}
 function resultsToMenu(){resultsFromReplay=false;hideResults();phase='menu';document.getElementById('menu').style.display='flex';
- camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();}
-function wireResults(){document.getElementById('resRestartBtn').onclick=()=>{resultsFromReplay=false;hideResults();restartRace();};
+ camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();syncContinueBtn();}
+function wireResults(){const nb=document.getElementById('resNextBtn');if(nb)nb.onclick=()=>{resultsFromReplay=false;hideResults();resolveChamp();};
+ document.getElementById('resRestartBtn').onclick=()=>{resultsFromReplay=false;hideResults();restartRace();};
  document.getElementById('resReplayBtn').onclick=()=>{resultsFromReplay=true;hideResults();toggleReplay();if(!replay.active){resultsFromReplay=false;showResults();}};
  document.getElementById('resMenuBtn').onclick=resultsToMenu;}
 let paused=false;
@@ -1690,7 +1864,7 @@ function resetCarToTrack(){hideResetBar();
  syncFromTrack(player);player.yawRate=0;player.steerSm=0;
  player.camYaw=player.yaw;camSnap=true;positionLiveMeshes();
  msg('Reset to track — go!  (R = reset car · Shift+R = restart race)');}
-function restartRace(){hideResetBar();if(paused)togglePause();setupRace();msg('Race restarted — rolling start.');}
+function restartRace(){hideResetBar();if(paused)togglePause();setupRace(currentRace&&currentRace.kind!=='single'?currentRace:null);msg('Race restarted — rolling start.');}
 function hideResetBar(){document.getElementById('resetBar').classList.remove('on');}
 function toggleAssist(){assistEnabled=!assistEnabled;assistPause=0;
  document.getElementById('assistBtn').textContent='PACE ASSIST: '+(assistEnabled?'ON':'OFF');
@@ -1771,8 +1945,8 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
  updateLapPosPill(clamp(player.lap+1,1,TOTAL_LAPS),order.indexOf(player)+1);
  document.getElementById('speed').textContent=Math.round(Math.abs(player.v)*2.237);}
 setTrack(creator.track);buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);
-syncCreatorUI();wireCamReplay();wireReset();wireResults();
-document.getElementById('startBtn').onclick=()=>{SFX.resume();readCreatorUI();if(builtTrackId!==TRACK.id)buildWorld();document.getElementById('menu').style.display='none';setupRace();};
+syncCreatorUI();wireModes();wireCamReplay();wireReset();wireResults();
+document.getElementById('startBtn').onclick=()=>{SFX.resume();readCreatorUI();const mode=document.getElementById('cMode').value;if(mode==='single'){champ=null;if(builtTrackId!==TRACK.id)buildWorld();document.getElementById('menu').style.display='none';setupRace();}else startChampionship(mode);};
 function fitViewport(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?76:62;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));renderer.setSize(w,h);}
 addEventListener('resize',fitViewport);addEventListener('orientationchange',()=>setTimeout(fitViewport,60));
 if(window.visualViewport)visualViewport.addEventListener('resize',fitViewport);fitViewport();
@@ -1810,6 +1984,6 @@ if(q.get('room'))join(code(),false);})();
 
 window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
- get paused(){return paused},togglePause,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
+ get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
 </script></body></html>
