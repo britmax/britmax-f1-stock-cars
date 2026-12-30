@@ -101,12 +101,27 @@ body.replay-active #pauseBtn,body.replay-active .touch,body.replay-active #wheel
  #touchR button[data-k="down"]{width:56px;height:76px}
 }
 
+/* .23 race completed/results (Gemini-built, Brit-Max checked) */
+#resultsOverlay{display:none;position:fixed;z-index:30;inset:0;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:radial-gradient(circle at 50% 35%,#0009,#000e)}
+#resultsOverlay.on{display:flex}
+#resultsOverlay .box{width:min(560px,96vw);max-height:94dvh;display:flex;flex-direction:column;padding:18px;text-align:center}
+#resultsOverlay h2{margin:0;color:#f4d35e;font-size:30px;letter-spacing:1px}
+#resultsWinner{font-size:20px;font-weight:900;margin:6px 0}
+#resultsMeta{font-size:13px;opacity:.9;margin-bottom:10px}
+#resultsList{overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;border:1px solid #8a6d2f;border-radius:8px;background:#0007}
+.resultsRow{display:grid;grid-template-columns:52px 1fr auto;gap:8px;padding:7px 10px;border-bottom:1px solid #ffffff22;font-size:14px}
+.resultsRow:last-child{border-bottom:0}
+.resultsRow.you{background:#c9a227;color:#111;font-weight:900}
+.resultsRow .gap{opacity:.85;font-variant-numeric:tabular-nums}
+#resultsBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+#resultsBtns button{padding:10px 8px;font-size:14px}
+@media(orientation:landscape) and (max-height:540px){#resultsOverlay .box{padding:10px}#resultsOverlay h2{font-size:22px}#resultsWinner{font-size:16px;margin:2px 0}.resultsRow{padding:4px 8px;font-size:12px}#resultsBtns{margin-top:8px}}
 #buildStamp{position:fixed;z-index:6;left:calc(6px + env(safe-area-inset-left));bottom:calc(2px + env(safe-area-inset-bottom));font-size:9px;opacity:.55;pointer-events:none;letter-spacing:1px}
 /* .20 iOS callout fix hardened (Gemini-built, Brit-Max checked) */
 *,*::before,*::after{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none!important;-webkit-tap-highlight-color:transparent}
 canvas,#touchShield,#lapPosPill,#dash,#buildStamp,#pauseBtn,#touchL,#touchR,#wheel,#replayBar,.touch,.touch button,button{touch-action:none}
-#menu,#menu *,#pauseOverlay,#pauseOverlay *{touch-action:pan-y}
-#menu button,#pauseOverlay button{touch-action:manipulation}
+#menu,#menu *,#pauseOverlay,#pauseOverlay *,#resultsOverlay,#resultsOverlay *{touch-action:pan-y}
+#menu button,#pauseOverlay button,#resultsOverlay button{touch-action:manipulation}
 input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-select:text!important;user-select:text!important;-webkit-user-drag:auto!important;touch-action:manipulation}
 #creator input[type=range]{touch-action:pan-x}
 #rpScrub{touch-action:none}
@@ -126,7 +141,7 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.22</div>
+<div id="buildStamp" draggable="false">.23</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -145,6 +160,11 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <div id="resetBar" class="panel" style="position:static;width:auto;transform:none;margin-top:10px"><b>Reset options</b><button id="resetCarBtn">Reset Car to Track</button><button id="restartRaceBtn">Restart Race</button><button id="resetCancelBtn">Cancel</button></div>
 </div>
 </div>
+<div id="resultsOverlay"><div class="box panel">
+<h2>RACE COMPLETE</h2><div id="resultsWinner"></div><div id="resultsMeta"></div>
+<div id="resultsList"></div>
+<div id="resultsBtns"><button id="resRestartBtn">RESTART</button><button id="resReplayBtn">REPLAY</button><button id="resMenuBtn">MENU</button></div>
+</div></div>
 <div id="replayBar" class="panel">
 <button id="rpPlay" aria-label="Play or pause replay">⏸</button><input type="range" id="rpScrub" min="0" max="1000" value="0" aria-label="Replay scrub"><div id="rpLabel">0:00 / 0:00</div><button id="rpMore" aria-label="Replay tools">⋯</button><button id="rpExit" aria-label="Exit replay">✕</button>
 </div>
@@ -169,14 +189,14 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.22 — compact replay bar';
+const BUILD='V8SR demo build 2026-12-28.23 — race complete results';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
    stopping pointer-based pedals/wheel. touchend is NOT prevented, so
    click still fires for pause/replay buttons. Menu/pause/inputs exempt. */
 ['contextmenu','selectstart','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(!(e.target.closest&&e.target.closest('input,select,textarea')))e.preventDefault();},{passive:false,capture:true}));
-['touchstart','touchmove'].forEach(ev=>document.addEventListener(ev,e=>{if(!(e.target.closest&&e.target.closest('#menu,#pauseOverlay,#pauseBtn,#replayBar,input,select,textarea')))e.preventDefault();},{passive:false,capture:true}));
+['touchstart','touchmove'].forEach(ev=>document.addEventListener(ev,e=>{if(!(e.target.closest&&e.target.closest('#menu,#pauseOverlay,#resultsOverlay,#pauseBtn,#replayBar,input,select,textarea')))e.preventDefault();},{passive:false,capture:true}));
 document.addEventListener('pointerdown',e=>{if(!(e.target.closest&&e.target.closest('input,select,textarea'))){const s=window.getSelection&&window.getSelection();if(s&&s.rangeCount)s.removeAllRanges();}},{passive:true,capture:true});
 document.addEventListener('gesturestart',e=>{if(!(e.target.closest&&e.target.closest('input,select,textarea')))e.preventDefault();},{passive:false,capture:true});
 (function lockDraggable(){const sweep=root=>{if(root.nodeType===1&&!(root.matches&&root.matches('input,select,textarea')))root.draggable=false;if(root.querySelectorAll)root.querySelectorAll('*:not(input):not(select):not(textarea)').forEach(el=>el.draggable=false);};
@@ -577,7 +597,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
  g.userData.wheels=wheels;return g;}
 const TOTAL_LAPS=16,FIELD=20,NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215];
-let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
+let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
 const keys={};
 
 /* --- Sound FX (Gemini-built, Brit-Max checked/fixed: volume load order,
@@ -760,7 +780,7 @@ function readCreatorUI(){creator={grade:+document.getElementById('cGrade').value
  accent:document.getElementById('cAccent').value,
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
  livery:document.getElementById('cLivery').value};saveCreator();}
-function setupRace(){if(paused)togglePause();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;halfwayShown=false;raceTime=0;
+function setupRace(){if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
  const order=[];for(let i=1;i<FIELD;i++)order.push(i);order.splice(11,0,0);
  order.forEach((di,slot)=>{const grade=di===0?creator.grade:Math.min(4,Math.floor(slot/5));
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.42).getHex();
@@ -784,6 +804,23 @@ function setFlag(f,label){flag=f;
  updateLapPosPill();
  if(flagMat)flagMat.color.set(f==='yellow'?0xffd60a:f==='cheq'?0xffffff:0x1d9e42);SFX.flag(f,label);}
 function msg(t){const el=document.getElementById('pauseMsg');if(el)el.textContent=t;}
+function hideResults(){const ov=document.getElementById('resultsOverlay');if(ov)ov.classList.remove('on');}
+function showResults(){if(!finalClassification.length)return;const ov=document.getElementById('resultsOverlay');if(!ov)return;
+ const winner=finalClassification[0],you=finalClassification.find(r=>r.isPlayer);
+ document.getElementById('resultsWinner').textContent=winner.isPlayer?'🏁 YOU WIN!':'🏁 #'+winner.num+' WINS';
+ document.getElementById('resultsMeta').textContent='You finished P'+you.pos+'/'+FIELD+' · '+TOTAL_LAPS+' laps · '+mmss(finalRaceTime);
+ document.getElementById('resultsList').innerHTML=finalClassification.map(r=>'<div class="resultsRow'+(r.isPlayer?' you':'')+'"><span>P'+r.pos+'</span><span>#'+r.num+(r.isPlayer?' — YOU':'')+' · '+r.laps+'/'+TOTAL_LAPS+' laps</span><span class="gap">'+(r.pos===1?'WINNER':'+'+r.gapM.toFixed(0)+'m')+'</span></div>').join('');
+ document.getElementById('pauseOverlay').style.display='none';ov.classList.add('on');}
+function finishRace(order){finished=true;phase='finished';finalRaceTime=raceTime;
+ finalClassification=order.map((c,i)=>({pos:i+1,num:c.di===0?creator.num:NUMS[c.di],isPlayer:c===player,laps:clamp(c.lap,0,TOTAL_LAPS),gapM:Math.max(0,order[0].total-c.total)}));
+ keys.up=false;keys.down=false;keys.left=false;keys.right=false;keys.hand=false;
+ setFlag('cheq','🟥🏁 END OF RACE');msg('Race complete. You finished P'+finalClassification.find(r=>r.isPlayer).pos+'.');
+ updateLapPosPill(TOTAL_LAPS,finalClassification.find(r=>r.isPlayer).pos);showResults();}
+function resultsToMenu(){resultsFromReplay=false;hideResults();phase='menu';document.getElementById('menu').style.display='flex';
+ camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();}
+function wireResults(){document.getElementById('resRestartBtn').onclick=()=>{resultsFromReplay=false;hideResults();restartRace();};
+ document.getElementById('resReplayBtn').onclick=()=>{resultsFromReplay=true;hideResults();toggleReplay();if(!replay.active){resultsFromReplay=false;showResults();}};
+ document.getElementById('resMenuBtn').onclick=resultsToMenu;}
 let paused=false;
 function updateLapPosPill(lapVal,posVal){
  const pill=document.getElementById('lapPosPill');
@@ -802,7 +839,7 @@ function updateLapPosPill(lapVal,posVal){
  }
 }
 function togglePause(){
- if(phase==='menu'||(typeof replay!=='undefined'&&replay.active))return;
+ if(phase==='menu'||phase==='finished'||(typeof replay!=='undefined'&&replay.active))return;
  paused=!paused;
  const ov=document.getElementById('pauseOverlay');
  if(ov)ov.style.display=paused?'flex':'none';
@@ -1162,6 +1199,7 @@ function exitReplay(){if(!replay.active)return;replay.active=false;document.getE
  if(phase==='menu'){camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();}
  else{positionLiveMeshes();
   setFlag(flag,flag==='yellow'?'YELLOW WAVED':flag==='cheq'?'CHEQUERED FLAG':'GREEN FLAG');}
+ if(resultsFromReplay&&phase==='finished'){resultsFromReplay=false;positionLiveMeshes();setFlag('cheq','🟥🏁 END OF RACE');showResults();msg('Race complete.');return;}
  msg('Back to live race.');}
 function positionLiveMeshes(){for(const c of cars){
   if(c===player){c.mesh.position.set(c.px,0,c.pz);c.mesh.rotation.y=c.yaw;
@@ -1277,7 +1315,7 @@ function wireReset(){document.getElementById('controllerBtn').onclick=cycleContr
 function handleResetKey(k,shiftKey){if(k!=='r')return false;
  if(shiftKey)restartRace();else resetCarToTrack();return true;}
 
-function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu')return;raceTime+=dt;
+function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'||phase==='finished')return;raceTime+=dt;
  if(phase==='formation'){phaseTimer-=dt;formationT+=dt;
   for(let st=0;st<6;st++){updatePlayer(dt/6);
    cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt/6));contactPlayer(dt/6);}
@@ -1294,16 +1332,15 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
    setFlag('green','GREEN HELD — RETURN TO YOUR SLOT');
    msg(player.x<-HALF_W?'Green held — you are on the infield. Steer right back to your slot; no teleport, no lost place.'
     :'Green held — return to your grid slot lane.');}}
- else if(phase==='racing'||phase==='finished'){
+ else if(phase==='racing'){
   for(let st=0;st<6;st++){updatePlayer(dt/6);
    cars.filter(c=>c!==player).forEach(c=>updateAI(c,dt/6));contactPlayer(dt/6);}
   if(phase==='racing'){const leader=[...cars].sort((a,b)=>b.total-a.total)[0];
    if(!halfwayShown&&leader.lap>=TOTAL_LAPS/2){halfwayShown=true;setFlag('green','🇬🇧 HALFWAY');msg('British flag — race at half way.');}
    if(flag==='yellow'){yellowTimer-=dt;if(yellowTimer<=0)restartField();}
-   if(leader.lap>=TOTAL_LAPS&&!finished){finished=true;phase='finished';setFlag('cheq','🏁 CHEQUERED FLAG');
-    const order=[...cars].sort((a,b)=>b.total-a.total);
-    msg('Winner crossed the line. You finished P'+(order.indexOf(player)+1)+'. Red + chequered: end of race.');
-    setTimeout(()=>setFlag('cheq','🟥🏁 END OF RACE'),3500);}}}
+   if(leader.lap>=TOTAL_LAPS&&!chequeredOut){chequeredOut=true;setFlag('cheq','🏁 CHEQUERED FLAG');
+    msg(leader===player?'Chequered flag — you win!':'Chequered flag — winner crossed. Finish your lap.');}
+   if(chequeredOut&&player.lap>=TOTAL_LAPS&&!finished){finishRace([...cars].sort((a,b)=>b.total-a.total));}}}
  recordTick(dt);
  for(const c of cars){if(c===player){c.mesh.position.set(c.px,0,c.pz);c.mesh.rotation.y=c.yaw;
    c.mesh.rotation.z=clamp(c.yawRate*.10,-.14,.14);}
@@ -1316,7 +1353,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
  updateLapPosPill(clamp(player.lap+1,1,TOTAL_LAPS),order.indexOf(player)+1);
  document.getElementById('speed').textContent=Math.round(Math.abs(player.v)*2.237);}
 buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);
-syncCreatorUI();wireCamReplay();wireReset();
+syncCreatorUI();wireCamReplay();wireReset();wireResults();
 document.getElementById('startBtn').onclick=()=>{SFX.resume();readCreatorUI();document.getElementById('menu').style.display='none';setupRace();};
 function fitViewport(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?76:62;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));renderer.setSize(w,h);}
 addEventListener('resize',fitViewport);addEventListener('orientationchange',()=>setTimeout(fitViewport,60));
@@ -1327,6 +1364,6 @@ function loop(now){const dt=clamp((now-last)/1000,0,.033);last=now;
 requestAnimationFrame(loop);
 window.__V8SR={BUILD,trackPoint,LAP,GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
- get paused(){return paused},togglePause,
+ get paused(){return paused},togglePause,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
 </script></body></html>
