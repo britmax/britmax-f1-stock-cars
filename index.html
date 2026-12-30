@@ -152,7 +152,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.53</div>
+<div id="buildStamp" draggable="false">.54</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -207,7 +207,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.53 — front wheels visibly steer/spin';
+const BUILD='V8SR demo build 2026-12-28.54 — rear wheels round + spin';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -783,7 +783,25 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
    const rim2=new THREE.Mesh(new THREE.TorusGeometry(.31,.045,8,20),spokeMat);
    rim2.rotation.y=Math.PI/2;rim2.position.x=sx*.24;w.spin.add(rim2);
    w.steer.visible=true;w.steer.traverse(n=>{if(n.isMesh)n.visible=true;});});
-  mesh.userData.wheelPivots=[...frontPivots,...(mesh.userData.wheelPivots||[]).filter(w=>!w.front)];
+  /* .54 rear wheels (Brit-Max): baked rear tyres are decimated/deformed
+     and static (rear pivots were hidden). Clean round overlay wheels sit
+     over them, aligned to GLB-measured rear axle: model y=1.30 (world
+     z=-1.30*scale), radius .368, tyre centre |x|=.832. Overlay radius
+     .478 / width .61 fully covers baked tyre; white cross spokes + rim
+     make spin unmistakable. Existing live+replay code spins every pivot
+     (rotation.x+=signedSpeed*dt/r, top rolls toward +Z forward, reverses
+     in reverse); steer stays 0 at rear. No geometry split. */
+  const rearPivots=(mesh.userData.wheelPivots||[]).filter(w=>!w.front);
+  rearPivots.forEach(w=>{const sx=Math.sign(w.steer.position.x)||1;
+   w.steer.position.set(sx*.98,.478,-1.30*scale+lite.position.z);
+   w.steer.rotation.y=0;w.r=.478;w.spin.scale.set(.78,.92,.92);
+   const spokeMat=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.9,metalness:0});
+   [0,Math.PI/2].forEach(a=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.05,.88,.14),spokeMat);
+    sp.position.x=sx*.41;sp.rotation.x=a;w.spin.add(sp);});
+   const rim2=new THREE.Mesh(new THREE.TorusGeometry(.34,.05,8,20),spokeMat);
+   rim2.rotation.y=Math.PI/2;rim2.position.x=sx*.41;w.spin.add(rim2);
+   w.steer.visible=true;w.steer.traverse(n=>{if(n.isMesh)n.visible=true;});});
+  mesh.userData.wheelPivots=[...frontPivots,...rearPivots];
   mesh.userData.liteApplied=true;});
  console.log('lite cars applied',cars.length);return true;}
 window.__applyLiteCars=applyLiteCars;
