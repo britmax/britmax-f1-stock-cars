@@ -246,7 +246,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.69 — Single / Track / Points / World modes';
+const BUILD='V8SR demo build 2026-12-28.69 — Coventry Stadium shale + modes';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -300,7 +300,19 @@ const TRACKS={
     dirt/loose-shale 384m oval, covered grandstand one side,
     smaller uncovered tiered stand opposite, black/yellow Armco. */
  brandon:{id:'brandon',name:'Brandon International Speedway',surface:'shale',halfStraight:(384-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.25,yawGrip:3.08,aiCurve:23,aiStraight:37,
-  desc:'Dirt / loose shale oval (384m), black and yellow Armco, counter-clockwise, no inner wall.'}};
+  desc:'Dirt / loose shale oval (384m), black and yellow Armco, counter-clockwise, no inner wall.'},
+ /* .69 Coventry Stadium (Gemini briefed x3; halfW:5, faster-than-Kings
+    AI, wrong halfStraight arithmetic and hallucinated anchors rejected,
+    director constants integrated). OSCA downloads list used only as
+    resource confirming Coventry shale — no OSCA file/assets copied
+    (rights unchecked). Real Coventry Stadium, Brandon: shale track
+    301m inside dog track, BriSCA F1 since 1954, many World Finals
+    (one dubious 380m listing noted, 301m documented figure used).
+    Distinct from invented Brandon International Speedway above.
+    R25, straight total 71.96m, LAP exact 301m; grade-pack back row
+    174.8m behind leader leaves 126.2m clear. CCW, no inner wall. */
+ coventry:{id:'coventry',name:'Coventry Stadium',surface:'shale',halfStraight:(301-2*Math.PI*25)/4,radius:25,halfW:8.25,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
+  desc:'Historic loose shale oval (301m), counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
