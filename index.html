@@ -140,14 +140,14 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <script type="module">
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 window.__liteCar=null;
-Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.part-'+x).then(r=>r.text()))).then(parts=>{const bin=atob(parts.join(''));const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);new GLTFLoader().parse(buf.buffer,'',g=>{window.__liteCar=g.scene;console.log('lite car loaded');if(window.__applyLiteCars)window.__applyLiteCars();},e=>console.warn(e));}).catch(e=>console.warn(e));
+Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.part-'+x).then(r=>r.text()))).then(parts=>{const bin=atob(parts.join(''));const buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);new GLTFLoader().parse(buf.buffer,'',g=>{window.__liteCar=g.scene;console.log('lite car loaded');try{if(window.__applyLiteCars)window.__applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}},e=>console.warn(e));}).catch(e=>console.warn(e));
 </script>
 </head><body>
 <div id="touchShield" draggable="false"></div>
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.48</div>
+<div id="buildStamp" draggable="false">.49</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -202,7 +202,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.48 — lite front wheels steer/spin';
+const BUILD='V8SR demo build 2026-12-28.49 — loading/camera fix, lite cars intact';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -722,60 +722,7 @@ function readCreatorUI(){creator={grade:+document.getElementById('cGrade').value
    scale/centre on its own axles, hide procedural body AND fallback wheels
    (double-wheel offset). Procedural remains if load fails. */
 
-/* .48 split lite front wheels out of baked geometry (Brit-Max).
-   Model local: x=width, y=length (front -y), z=height. Front axle
-   y=-1.15,z=.38,r=.38, outer |x|>.62. World frame: (x,z,-y), front +Z.
-   Steer rotation.y+ = wheels LEFT (matches .33: steer -1 left ->
-   targetSteer +), spin rotation.x+ rolls forward (+Z). */
-function splitLiteFrontWheels(lite){
- const pivots=[-1,1].map(side=>{
-  const steer=new THREE.Group();steer.position.set(side*.83,.38,1.15);
-  const spin=new THREE.Group();steer.add(spin);lite.add(steer);
-  return {side,steer,spin,r:.45,front:1};});
- const meshes=[];lite.traverse(n=>{if(n.isMesh)meshes.push(n);});
- meshes.forEach(n=>{
-  const geo=n.geometry,pos=geo.attributes.position;if(!pos)return;
-  const idx=geo.index?geo.index.array:null,count=idx?idx.length:pos.count;
-  const buckets={body:[],wheel:[]};
-  for(let t=0;t<count;t+=3){
-   const ids=[0,1,2].map(k=>idx?idx[t+k]:t+k);
-   let cx=0,cy=0,cz=0;
-   ids.forEach(i=>{cx+=pos.getX(i);cy+=pos.getY(i);cz+=pos.getZ(i);});
-   cx/=3;cy/=3;cz/=3;
-   const isWheel=Math.abs(cx)>.62&&cy<-0.70&&cy>-1.62&&cz<.84&&
-    ((cy+1.15)*(cy+1.15)+(cz-.38)*(cz-.38))<.44*.44;
-   buckets[isWheel?'wheel':'body'].push(...ids);}
-  const build=ids=>{
-   if(!ids.length)return null;
-   const g=new geo.constructor();
-   for(const name in geo.attributes){
-    const a=geo.attributes[name],arr=new a.array.constructor(ids.length*a.itemSize);
-    ids.forEach((vi,k)=>{for(let c=0;c<a.itemSize;c++)arr[k*a.itemSize+c]=a.array[vi*a.itemSize+c];});
-    g.setAttribute(name,new THREE.BufferAttribute(arr,a.itemSize));}
-   return g;};
-  const bodyGeo=build(buckets.body);
-  if(bodyGeo)n.geometry=bodyGeo;
-  if(buckets.wheel.length){
-   // one wheel mesh per side from this material's wheel triangles
-   [-1,1].forEach(side=>{
-    const ids=[];
-    for(let t=0;t<buckets.wheel.length;t+=3){
-     const tri=buckets.wheel.slice(t,t+3);
-     const cx=tri.reduce((sum,i)=>sum+pos.getX(i),0)/3;
-     if(Math.sign(cx)===side)ids.push(...tri);}
-    const wg=build(ids);if(!wg)return;
-    // model (x,y,z) -> world (x,z,-y), then centre on axle
-    const wp=wg.attributes.position;
-    for(let i=0;i<wp.count;i++){
-     const x=wp.getX(i),y=wp.getY(i),z=wp.getZ(i);
-     wp.setXYZ(i,x-side*.83,z-.38,-y-1.15);}
-    if(wg.attributes.normal){const wn=wg.attributes.normal;
-     for(let i=0;i<wn.count;i++){const x=wn.getX(i),y=wn.getY(i),z=wn.getZ(i);wn.setXYZ(i,x,z,-y);}}
-    wg.computeBoundingSphere();
-    const wm=new n.constructor(wg,n.material);
-    wm.castShadow=true;wm.receiveShadow=true;
-    pivots[side<0?0:1].spin.add(wm);});}});
- return pivots;}
+/* .49: wheel-split removed entirely — lite model geometry untouched. */
 const liteTintCache=new Map();
 function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return false;
  const box=new THREE.Box3().setFromObject(src),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
@@ -793,7 +740,7 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
     if(!liteTintCache.has(key)){const cm=m.clone();cm.color=m.color.clone().lerp(tint,.55);liteTintCache.set(key,cm);}
     return liteTintCache.get(key);});
    n.material=Array.isArray(n.material)?tinted:tinted[0];}});
-  const litePivots=/*split disabled*/
+  const litePivots=[]; // .49: NO wheel split — lite model intact, baked wheels static
   mesh.children.forEach(ch=>{ch.visible=false;}); // incl. fallback wheels
   mesh.add(lite);
   mesh.userData.wheelPivots=[...litePivots,...(mesh.userData.wheelPivots||[]).filter(w=>!w.front)];
@@ -810,7 +757,9 @@ function setupRace(){if(paused)togglePause();resultsFromReplay=false;hideResults
   cars.push({di,slot,mesh,s:-Math.floor(slot/2)*GRID_GAP,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-Math.floor(slot/2)*GRID_GAP,
    skill:.95+((di*37)%8)/100,gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,formLane:slot%2?2.6:-2.6,
    px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0,omega:0,latV:0});});
- applyLiteCars();player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;formStartGap=GRID_GAP;formEndGap=GRID_GAP; // hold 7-length grid rows all formationformGap=GRID_GAP;formMin=18;lastFormSec=-1;
+ player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';
+ try{applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}
+ camSnap=true;camYawSm=null;phaseTimer=42;formationT=0;formStartGap=GRID_GAP;formEndGap=GRID_GAP; // hold 7-length grid rows all formationformGap=GRID_GAP;formMin=18;lastFormSec=-1;
  setFlag('green','FORMATION — ROLLING START');msg('Rolling start — full gas/brake/steer. Pace assist gentle (T toggles).');}
 let currentStatus='FORMATION';
 function setFlag(f,label){flag=f;
