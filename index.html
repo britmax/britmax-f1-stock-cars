@@ -139,6 +139,18 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 .touch button[data-k="up"]::after{content:"ACCEL"}
 #wheelHub::after{content:"V8SR"}
 #dash::after{content:" mph";font-size:16px;font-weight:900}
+/* .60 unlocked + track dropdown + clean UI (Gemini-built, Brit-Max checked) */
+#trackRow{margin-bottom:12px}
+#trackRow label{display:block;font-weight:900;color:#f4d35e;letter-spacing:2px;font-size:12px;margin-bottom:4px;text-align:left}
+#cTrack{width:100%;min-height:52px;font-size:18px;font-weight:700;padding:8px;background:#111;color:#eee;border:1px solid #d4af37;border-radius:6px}
+.unlockBadge{display:inline-block;background:#d4af37;color:#111;font-size:11px;font-weight:900;padding:2px 8px;border-radius:4px;margin-left:8px;letter-spacing:1px;vertical-align:middle}
+.menuHead{flex:1 1 100%;text-align:left;font-weight:900;color:#f4d35e;letter-spacing:2px;font-size:12px;margin-top:4px}
+#startBtn{width:100%;font-size:22px;padding:16px;margin-top:10px}
+#keysHelp{margin:10px 0;text-align:left;color:#aaa;font-size:13px;cursor:pointer}
+#keysHelp summary{color:#f4d35e;font-weight:700}
+#mpDetails summary{cursor:pointer;font-weight:900;color:#d4af37}
+#pauseOverlay select{width:100%;min-height:44px;font-size:16px;font-weight:700;background:#111;color:#eee;border:1px solid #d4af37;border-radius:6px;margin-top:4px}
+@media(max-height:540px){#cTrack,#pauseOverlay select{min-height:44px;font-size:16px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -152,7 +164,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.59</div>
+<div id="buildStamp" draggable="false">.60</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -160,6 +172,11 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div class="box">
 <h2>Pause Menu</h2>
 <div id="pauseMsg" class="sub" style="margin-bottom:10px">Paused</div>
+<div style="margin-bottom:10px;text-align:left">
+<label style="font-size:12px;font-weight:900;color:#f4d35e;letter-spacing:2px">TRACK</label>
+<select id="pTrack"><option value="kings">Kings Lynn — shale</option><option value="hednesford">Hednesford Hills — tarmac, banked</option></select>
+<button id="pTrackGo" style="width:100%;margin-top:6px;background:#c9a227;color:#111;font-weight:900">RESTART ON TRACK</button>
+</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
 <button id="resumeBtn">RESUME</button><button id="camBtn">CAM: Chase Close</button>
 <button id="replayBtn">REPLAY</button><button id="resetBtn">RESET</button>
@@ -180,16 +197,20 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="rpPlay" aria-label="Play or pause replay">⏸</button><input type="range" id="rpScrub" min="0" max="1000" value="0" aria-label="Replay scrub"><div id="rpLabel">0:00 / 0:00</div><button id="rpMore" aria-label="Replay tools">⋯</button><button id="rpDownload" aria-label="Download replay video" title="Download replay video (WebM)">⬇</button><button id="rpExit" aria-label="Exit replay">✕</button>
 </div>
 <div id="menu"><div class="box panel">
-<h1>V8SR</h1><h2 id="menuTitle">V8 Stox Racing — Kings Lynn</h2>
-<p id="menuDesc">Small shale quarter-mile, counter-clockwise. No inner wall — infield slightly slows you, no stoppage.
-Rolling start in grid order, 7 car lengths between grid slots. Locked diff, single throttle — hold BRAKE at a stop to reverse. Sound FX (M = volume/mute). Single central seat.</p>
-<p id="controllerHelp"><b>Keys:</b> WASD / arrows drive · hold BRAKE to reverse · Space handbrake · M sound · C camera · V replay · T pace assist · R reset car · Shift+R restart</p>
+<h1>V8SR <span class="unlockBadge">ALL TRACKS UNLOCKED</span></h1><h2 id="menuTitle">V8 Stox Racing — Kings Lynn</h2>
+<p id="menuDesc">Shale quarter-mile, counter-clockwise, no inner wall.</p>
+<div id="trackRow">
+<label>TRACK</label>
+<select id="cTrack"><option value="kings">Kings Lynn — shale</option><option value="hednesford">Hednesford Hills — tarmac, banked</option></select>
+</div>
+<details id="keysHelp"><summary>Keys / help</summary><p id="controllerHelp"><b>Keys:</b> WASD / arrows drive · hold BRAKE to reverse · Space handbrake · M sound · C camera · V replay · T pace assist · R reset car · Shift+R restart</p></details>
 <div id="creator">
-<label>Track <select id="cTrack"><option value="kings">Kings Lynn — shale</option><option value="hednesford">Hednesford Hills — tarmac, banked</option></select></label>
+<div class="menuHead">CAR</div>
 <label>Grade wing <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver (points champion)</option><option value="5">Gold (world champion)</option></select></label>
 <label>Shell / body — any colour, matt <input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label>Accent <input id="cAccent" type="color" value="#f4d35e"></label>
 <label>Number <input id="cNum" type="number" min="1" max="999" value="7"></label>
+<div class="menuHead">CONTROLS</div>
 <label>Controller <select id="cController"><option value="auto">Auto</option><option value="touch">Touch</option><option value="keyboard">Keyboard</option><option value="ps">PlayStation</option><option value="xbox">Xbox</option></select></label>
 <label>Steering <select id="cSteerMode"><option value="buttons">Buttons</option><option value="wheel">Steering wheel</option><option value="tilt">Tilt phone</option></select></label>
 <label>Sensitivity <input id="cSteerSens" type="range" min="0.5" max="2" step="0.1" value="1"></label>
@@ -197,18 +218,18 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div>
 <div id="shellSwatches" aria-label="Shell colour presets"><span>Shell:</span></div>
 <div id="mpBox" style="border:1px solid #d4af37;border-radius:10px;padding:10px;margin:10px 0;background:#111c">
-<b style="color:#d4af37">MULTIPLAYER</b>
+<details id="mpDetails"><summary>MULTIPLAYER (optional)</summary>
 <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0">
 <input type="text" id="mpName" placeholder="Driver name" maxlength="16">
 <input type="text" id="mpRoom" placeholder="Room code" maxlength="8" style="text-transform:uppercase">
 <button id="mpCreate" type="button">CREATE ROOM</button><button id="mpJoin" type="button">JOIN</button><button id="mpCopy" type="button">COPY INVITE</button>
-</div><div id="mpStatus" style="font-size:12px">Solo + bots ready. Room code works same-device tabs now; online friends need a signalling server (static Pages has none).</div></div>
+</div><div id="mpStatus" style="font-size:12px">Solo + bots ready. Room code works same-device tabs now; online friends need a signalling server (static Pages has none).</div></details></div>
 <button id="startBtn">START RACE</button>
 <p id="build"></p>
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.59 — Hednesford Hills track';
+const BUILD='V8SR demo build 2026-12-28.60 — unlocked, track dropdown, clean UI';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -231,9 +252,9 @@ document.addEventListener('gesturestart',e=>{if(!(e.target.closest&&e.target.clo
    noted, 402 used as in tracks.json): HALF_STRAIGHT=(402-2*pi*32)/4. */
 const TRACKS={
  kings:{id:'kings',name:'Kings Lynn',surface:'shale',halfStraight:55,radius:28,halfW:8,bank:0,grip:5.3,yawGrip:3.1,aiCurve:23,aiStraight:37,
-  desc:'Small shale quarter-mile, counter-clockwise. No inner wall — infield slightly slows you, no stoppage. Rolling start in grid order, 7 car lengths between grid slots. Locked diff, single throttle — hold BRAKE at a stop to reverse. Sound FX (M = volume/mute). Single central seat.'},
+  desc:'Shale quarter-mile, counter-clockwise, no inner wall.'},
  hednesford:{id:'hednesford',name:'Hednesford Hills',surface:'tarmac',halfStraight:(402-2*Math.PI*32)/4,radius:32,halfW:9,bank:.16,grip:6.4,yawGrip:3.4,aiCurve:27,aiStraight:39,
-  desc:'Hednesford Hills — fast banked tarmac quarter-mile (402m), wide surface, Armco fence, grass banks and covered grandstands. Counter-clockwise, no inner wall — infield slightly slows you, no stoppage. Rolling start in grid order, locked diff, single throttle — hold BRAKE at a stop to reverse. Sound FX (M = volume/mute). Single central seat.'}};
+  desc:'Banked tarmac quarter-mile (402m), counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
@@ -784,10 +805,14 @@ function wireShellSwatches(){const box=document.getElementById('shellSwatches');
  document.getElementById('cBody').addEventListener('input',e=>{creator.body=e.target.value;saveCreator();markShellSwatch();});}
 function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;wireShellSwatches();
  const ct=document.getElementById('cTrack');
+ const pt=document.getElementById('pTrack');
+ const ptGo=document.getElementById('pTrackGo');
  if(ct){ct.value=TRACKS[creator.track]?creator.track:'kings';
+  if(pt) pt.value=ct.value;
   if(!ct.dataset.wired){ct.dataset.wired='1';
    ct.onchange=()=>{creator.track=ct.value;saveCreator();setTrack(creator.track);
-    buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);};}}
+    buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);if(pt)pt.value=creator.track;};}}
+ if(ptGo&&!ptGo.dataset.wired){ptGo.dataset.wired='1';ptGo.onclick=()=>{if(pt){creator.track=pt.value;saveCreator();setTrack(creator.track);buildWorld();if(ct)ct.value=creator.track;}document.getElementById('menu').style.display='none';setupRace();msg('Track: '+TRACK.name+' — rolling start.');};}
  g.value=creator.grade;document.getElementById('cBody').value=creator.body;markShellSwatch();
 document.getElementById('cAccent').value=creator.accent;
  document.getElementById('cNum').value=creator.num;document.getElementById('cLivery').value=creator.livery;
@@ -951,7 +976,7 @@ function togglePause(){
  if(phase==='menu'||phase==='finished'||(typeof replay!=='undefined'&&replay.active))return;
  paused=!paused;
  const ov=document.getElementById('pauseOverlay');
- if(ov)ov.style.display=paused?'flex':'none';
+ if(ov){ov.style.display=paused?'flex':'none';if(paused){const pt=document.getElementById('pTrack');if(pt)pt.value=creator.track;}}
  if(paused){
   keys.up=false;keys.down=false;keys.left=false;keys.right=false;keys.hand=false;
  }
