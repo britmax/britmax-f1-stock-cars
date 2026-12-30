@@ -147,7 +147,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.47</div>
+<div id="buildStamp" draggable="false">.48</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -202,7 +202,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.47 — lite front wheels steer/spin';
+const BUILD='V8SR demo build 2026-12-28.48 — lite front wheels steer/spin';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -722,7 +722,7 @@ function readCreatorUI(){creator={grade:+document.getElementById('cGrade').value
    scale/centre on its own axles, hide procedural body AND fallback wheels
    (double-wheel offset). Procedural remains if load fails. */
 
-/* .47 split lite front wheels out of baked geometry (Brit-Max).
+/* .48 split lite front wheels out of baked geometry (Brit-Max).
    Model local: x=width, y=length (front -y), z=height. Front axle
    y=-1.15,z=.38,r=.38, outer |x|>.62. World frame: (x,z,-y), front +Z.
    Steer rotation.y+ = wheels LEFT (matches .33: steer -1 left ->
@@ -793,7 +793,7 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
     if(!liteTintCache.has(key)){const cm=m.clone();cm.color=m.color.clone().lerp(tint,.55);liteTintCache.set(key,cm);}
     return liteTintCache.get(key);});
    n.material=Array.isArray(n.material)?tinted:tinted[0];}});
-  const litePivots=splitLiteFrontWheels(lite);
+  const litePivots=/*split disabled*/
   mesh.children.forEach(ch=>{ch.visible=false;}); // incl. fallback wheels
   mesh.add(lite);
   mesh.userData.wheelPivots=[...litePivots,...(mesh.userData.wheelPivots||[]).filter(w=>!w.front)];
