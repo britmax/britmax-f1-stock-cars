@@ -176,7 +176,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.74</div>
+<div id="buildStamp" draggable="false">.75</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -246,7 +246,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.74 — Number 7 fictional public-road track, concrete barriers';
+const BUILD='V8SR demo build 2026-12-28.75 — Coventry home / Northampton back grandstands';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -715,9 +715,35 @@ function buildWorld(){
  flagMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.5),flagMat);flagMesh.position.set(-1.56,5.41,0);podium.add(flagMesh);
  podium.rotation.y=pp.angle+Math.PI;world.add(podium);
  const standW=Math.min(96,STRAIGHT*1.15); // .62: no overhang on short straights
+ /* .75 grandstand (Brit-Max): Sketchfab 'Grandstand' by vitomuschitiello
+    checked 30 Dec 2026 — 542 tris, no CC/free-download licence shown,
+    so exact model NOT downloaded/copied. Original low-poly tiered
+    grandstand in that spirit: stepped seating, side/back walls, roof
+    on posts. Coventry home straight (+z, start side), Northampton
+    back straight (-z, replaces default boxy stand there). */
+ const grandstand=(side)=>{const gw=Math.min(76,STRAIGHT*1.12),gz=side*(RADIUS+HALF_W+23),g=new THREE.Group();
+  const base=box(gw,1.2,13,0x3a4048,0,.6,0);base.castShadow=base.receiveShadow=true;g.add(base);
+  for(let t=0;t<8;t++){const step=box(gw,.85,1.55,t%2?0x4a525e:0x59636f,0,1.6+t*1.05,side*(-4.9+t*1.42));
+   step.castShadow=step.receiveShadow=true;g.add(step);
+   const seat=box(gw-.6,.28,.9,t%3?0x7a2e35:0x2e4a7a,0,2.12+t*1.05,side*(-5.05+t*1.42));g.add(seat);}
+  [-1,1].forEach(e=>{const wall=box(.7,10.5,13,0x353b42,e*(gw/2-.35),5.25,0);
+   wall.castShadow=wall.receiveShadow=true;g.add(wall);});
+  const back=box(gw,11,.7,0x2e333a,0,5.5,side*6.15);back.castShadow=back.receiveShadow=true;g.add(back);
+  for(let i=0;i<7;i++){const post=box(.42,12.6,.42,0x22262c,-gw/2+4+i*(gw-8)/6,6.3,side*-5.6);
+   post.castShadow=true;g.add(post);}
+  const roof=box(gw+3,.65,15,0x525a66,0,12.9,side*.4);roof.rotation.x=side*.07;
+  roof.castShadow=roof.receiveShadow=true;g.add(roof);
+  const fascia=box(gw,.95,.3,0xc9a227,0,12.15,side*-6.9);g.add(fascia);
+  for(let i=0;i<300;i++){const t=Math.floor(Math.random()*8);
+   g.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),
+    -(gw/2-3)+Math.random()*(gw-6),2.65+t*1.05,side*(-5.05+t*1.42)));}
+  g.position.z=gz;world.add(g);};
+ if(TRACK.id==='coventry')grandstand(1); // home straight
+ if(TRACK.id==='northampton')grandstand(-1); // back straight
+ if(TRACK.id!=='northampton'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
- for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));
+ for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
  if(TRACK.id==='hednesford'){ // second covered grandstand, opposite straight (grass-bank bowl venue)
   const stand2=box(Math.min(84,standW),12,9,0x353b42,0,6,RADIUS+HALF_W+24);stand2.castShadow=true;stand2.receiveShadow=true;world.add(stand2);
   const roof2=box(Math.min(84,standW)+4,1,12,0x525a66,0,12.4,RADIUS+HALF_W+24);roof2.castShadow=true;world.add(roof2);
