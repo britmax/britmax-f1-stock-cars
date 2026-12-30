@@ -164,7 +164,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.61</div>
+<div id="buildStamp" draggable="false">.62</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -174,7 +174,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="pauseMsg" class="sub" style="margin-bottom:10px">Paused</div>
 <div style="margin-bottom:10px;text-align:left">
 <label style="font-size:12px;font-weight:900;color:#f4d35e;letter-spacing:2px">TRACK</label>
-<select id="pTrack"><option value="kings">Kings Lynn — shale</option><option value="hednesford">Hednesford Hills — tarmac, banked</option></select>
+<select id="pTrack"></select>
 <button id="pTrackGo" style="width:100%;margin-top:6px;background:#c9a227;color:#111;font-weight:900">RESTART ON TRACK</button>
 </div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -201,7 +201,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <p id="menuDesc">Shale quarter-mile, counter-clockwise, no inner wall.</p>
 <div id="trackRow">
 <label>TRACK</label>
-<select id="cTrack"><option value="kings">Kings Lynn — shale</option><option value="hednesford">Hednesford Hills — tarmac, banked</option></select>
+<select id="cTrack"></select>
 </div>
 <details id="keysHelp"><summary>Keys / help</summary><p id="controllerHelp"><b>Keys:</b> WASD / arrows drive · hold BRAKE to reverse · Space handbrake · M sound · C camera · V replay · T pace assist · R reset car · Shift+R restart</p></details>
 <div id="creator">
@@ -229,7 +229,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.61 — contact realism, no billiard ball';
+const BUILD='V8SR demo build 2026-12-28.62 — several 300-400m shale & tarmac tracks';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -254,7 +254,30 @@ const TRACKS={
  kings:{id:'kings',name:'Kings Lynn',surface:'shale',halfStraight:55,radius:28,halfW:8,bank:0,grip:5.3,yawGrip:3.1,aiCurve:23,aiStraight:37,
   desc:'Shale quarter-mile, counter-clockwise, no inner wall.'},
  hednesford:{id:'hednesford',name:'Hednesford Hills',surface:'tarmac',halfStraight:(402-2*Math.PI*32)/4,radius:32,halfW:9,bank:.16,grip:6.4,yawGrip:3.4,aiCurve:27,aiStraight:39,
-  desc:'Banked tarmac quarter-mile (402m), counter-clockwise, no inner wall.'}};
+  desc:'Banked tarmac quarter-mile (402m), counter-clockwise, no inner wall.'},
+ /* .62 several more ovals 300-400m (Gemini-built design, Brit-Max
+    directed/checked: Gemini lap table/Kings desc/second-stand faults
+    and its hallucinated correction rejected, director constants
+    integrated). UKSOR-listed names Buxton/Skeggyness/Cowdenbeth/
+    Ringwold/Tullyronan + shale Sheffield/Northampton. Lengths:
+    Buxton 380, Skegness 311, Tullyroan ~350 banked (BriSCA figures);
+    Cowdenbeath modelled 368 / Ringwood 370 (approx. listings; other
+    sources 402/385 — capped inside Richard's 300-400 rule).
+    halfStraight=(LAP-2*pi*radius)/4 so LAP is exact. CCW all. */
+ buxton:{id:'buxton',name:'Buxton Raceway',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8,bank:.04,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
+  desc:'Tarmac oval (380m), counter-clockwise, no inner wall.'},
+ skeggyness:{id:'skeggyness',name:'Skeggyness Raceway',surface:'tarmac',halfStraight:(311-2*Math.PI*26)/4,radius:26,halfW:8.5,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
+  desc:'Tarmac oval (311m), counter-clockwise, no inner wall.'},
+ cowdenbeth:{id:'cowdenbeth',name:'Cowdenbeth Racewall',surface:'tarmac',halfStraight:(368-2*Math.PI*29)/4,radius:29,halfW:7.5,bank:.05,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
+  desc:'Tarmac oval (368m), counter-clockwise, no inner wall.'},
+ ringwold:{id:'ringwold',name:'Ringwold Raceway',surface:'tarmac',halfStraight:(370-2*Math.PI*30)/4,radius:30,halfW:8,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
+  desc:'Tarmac oval (370m), counter-clockwise, no inner wall.'},
+ tullyronan:{id:'tullyronan',name:'Tullyronan Oval',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.14,grip:6.5,yawGrip:3.45,aiCurve:26,aiStraight:37,
+  desc:'Banked tarmac oval (350m), counter-clockwise, no inner wall.'},
+ sheffield:{id:'sheffield',name:'Sheffield',surface:'shale',halfStraight:(361-2*Math.PI*27)/4,radius:27,halfW:8,bank:0,grip:5.2,yawGrip:3.05,aiCurve:22,aiStraight:36,
+  desc:'Loose shale oval (361m), counter-clockwise, no inner wall.'},
+ northampton:{id:'northampton',name:'Northampton',surface:'shale',halfStraight:(396-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
+  desc:'Loose shale oval (396m), counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
@@ -263,7 +286,20 @@ function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  if(t)t.textContent='V8 Stox Racing — '+TRACK.name;
  if(d)d.textContent=TRACK.desc;}
 setTrack('kings');
+function populateTrackDropdowns(){['cTrack','pTrack'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;
+ sel.innerHTML='';const groups={shale:document.createElement('optgroup'),tarmac:document.createElement('optgroup')};
+ groups.shale.label='Loose shale ovals';groups.tarmac.label='Tarmac ovals';
+ Object.values(TRACKS).forEach(t=>{const o=document.createElement('option');o.value=t.id;
+  o.textContent=t.name+' — '+t.surface+', '+Math.round(4*t.halfStraight+2*Math.PI*t.radius)+'m'+(t.bank>=.1?', banked':'');
+  groups[t.surface].appendChild(o);});
+ sel.appendChild(groups.shale);sel.appendChild(groups.tarmac);});}
+populateTrackDropdowns();
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN;
+/* .62: 20-car grid back row sits 9 rows back; on short laps full
+   7-length rows would wrap the back row in front of the leader
+   (311m lap: 21m ahead). Compress rows only where needed so 70m
+   of clear track stays ahead of the back row. */
+function gridGapForTrack(){return Math.min(GRID_GAP,(LAP-70)/9);}
 function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0,cu=-1;
  if(d<STRAIGHT){cx=-HALF_STRAIGHT+d;cz=RADIUS;tx=1;tz=0;}
  else if(d<STRAIGHT+CURVE){const a=Math.PI/2-(d-STRAIGHT)/RADIUS;cx=HALF_STRAIGHT+Math.cos(a)*RADIUS;cz=Math.sin(a)*RADIUS;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=(d-STRAIGHT)/CURVE;}
@@ -471,13 +507,14 @@ function buildWorld(){
  flagMat=new THREE.MeshBasicMaterial({color:0x1d9e42,side:THREE.DoubleSide});
  flagMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.5),flagMat);flagMesh.position.set(-1.56,5.41,0);podium.add(flagMesh);
  podium.rotation.y=pp.angle+Math.PI;world.add(podium);
- const stand=box(96,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
- const roofBox=box(100,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
- for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-45+Math.random()*90,2+Math.random()*9,-RADIUS-HALF_W-19.2));
+ const standW=Math.min(96,STRAIGHT*1.15); // .62: no overhang on short straights
+ const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
+ const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
+ for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));
  if(TRACK.id==='hednesford'){ // second covered grandstand, opposite straight (grass-bank bowl venue)
-  const stand2=box(84,12,9,0x353b42,0,6,RADIUS+HALF_W+24);stand2.castShadow=true;stand2.receiveShadow=true;world.add(stand2);
-  const roof2=box(88,1,12,0x525a66,0,12.4,RADIUS+HALF_W+24);roof2.castShadow=true;world.add(roof2);
-  for(let i=0;i<160;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-39+Math.random()*78,2+Math.random()*8,RADIUS+HALF_W+19.2));}
+  const stand2=box(Math.min(84,standW),12,9,0x353b42,0,6,RADIUS+HALF_W+24);stand2.castShadow=true;stand2.receiveShadow=true;world.add(stand2);
+  const roof2=box(Math.min(84,standW)+4,1,12,0x525a66,0,12.4,RADIUS+HALF_W+24);roof2.castShadow=true;world.add(roof2);
+  for(let i=0;i<160;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*8,RADIUS+HALF_W+19.2));}
  const sponsorTex=(txt,bg,fg)=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=192;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,192);g.fillStyle=fg;g.font='900 82px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,96);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;};
  const sponsors=[sponsorTex('BRITMAX PRODUCTIONS','#0a0a0a','#d4af37'),sponsorTex('BRITMAX SUPER SPORTS','#101820','#ffffff'),sponsorTex('V8SR','#852024','#ffffff')];
  for(let i=0;i<26;i++){const p=trackPoint(i/26*LAP,HALF_W+4.2);
@@ -914,17 +951,18 @@ function setupRace(){if(paused)togglePause();resultsFromReplay=false;hideResults
  const assignedPlayerSlot=gradePlayerSlots[playerGrade];
  const order=new Array(FIELD);order[assignedPlayerSlot]=0;
  let aiDi=1;for(let i=0;i<FIELD;i++){if(i!==assignedPlayerSlot)order[i]=aiDi++;}
+ const gGap=gridGapForTrack();
  order.forEach((di,slot)=>{const grade=GRID_GRADES[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
   const mesh=di===0?makeCar(colour,creator.num,grade,{
    accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
    :makeCar(colour,NUMS[di],grade);scene.add(mesh);
-  cars.push({di,slot,mesh,s:-Math.floor(slot/2)*GRID_GAP,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-Math.floor(slot/2)*GRID_GAP,
+  cars.push({di,slot,mesh,s:-Math.floor(slot/2)*gGap,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-Math.floor(slot/2)*gGap,
    skill:.95+((di*37)%8)/100,gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,formLane:slot%2?2.6:-2.6,
    px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0,omega:0,latV:0});});
  player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';
  try{applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}
- camSnap=true;camYawSm=null;phaseTimer=42;formationT=0;formStartGap=GRID_GAP;formEndGap=GRID_GAP; // hold 7-length grid rows all formationformGap=GRID_GAP;formMin=18;lastFormSec=-1;
+ camSnap=true;camYawSm=null;phaseTimer=42;formationT=0;formStartGap=gGap;formEndGap=gGap;formGap=gGap;formMin=18;lastFormSec=-1; // hold grid rows all formation
  setFlag('green','FORMATION — ROLLING START');msg('Rolling start — full gas/brake/steer. Pace assist gentle (T toggles).');}
 let currentStatus='FORMATION';
 function setFlag(f,label){flag=f;
@@ -1639,7 +1677,7 @@ addEventListener('beforeunload',()=>{if(bc)bc.postMessage({t:'leave',id:me});});
 document.getElementById('startBtn').addEventListener('click',()=>{window.V8SR_MP={room:roomEl.value.trim().toUpperCase()||null,host,name:nameEl.value.trim()||'Driver',peers:[...peers.values()],botsFillTo:20};},true);
 if(q.get('room'))join(code(),false);})();
 
-window.__V8SR={BUILD,trackPoint,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
+window.__V8SR={BUILD,TRACKS,gridGapForTrack,trackPoint,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
  get paused(){return paused},togglePause,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
