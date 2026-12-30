@@ -141,7 +141,7 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.33</div>
+<div id="buildStamp" draggable="false">.34</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -189,7 +189,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.33 — steering/control audit, one sign convention';
+const BUILD='V8SR demo build 2026-12-28.34 — bump/spin physics, equal-mass momentum';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -710,7 +710,7 @@ function setupRace(){if(paused)togglePause();resultsFromReplay=false;hideResults
    :makeCar(colour,NUMS[di],grade);scene.add(mesh);
   cars.push({di,slot,mesh,s:-Math.floor(slot/2)*GRID_GAP,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-Math.floor(slot/2)*GRID_GAP,
    skill:.95+((di*37)%8)/100,gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,formLane:slot%2?2.6:-2.6,
-   px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0});});
+   px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0,omega:0,latV:0});});
  player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;formStartGap=GRID_GAP;formEndGap=GRID_GAP; // hold 7-length grid rows all formationformGap=GRID_GAP;formMin=18;lastFormSec=-1;
  setFlag('green','FORMATION — ROLLING START');msg('Rolling start — full gas/brake/steer. Pace assist gentle (T toggles).');}
 let currentStatus='FORMATION';
@@ -874,7 +874,9 @@ function updatePlayer(dt){const gp=gamepadInput();
   if(Math.abs(driftAng)>.45&&!hand)yawTarget*=.5; // tyres saturated: nose stops winding on
   if(Math.abs(driftAng)>.65&&!hand)player.yawRate*=Math.exp(-3.2*h); // catchable, not a guaranteed spin
   const yawGrip=(onInfield?2.0:3.6)*(hand?.6:1); // faster yaw response = easier turn-in
-  player.yawRate=lerp(player.yawRate,yawTarget,1-Math.pow(Math.exp(-yawGrip),h));
+  if(Math.abs(player.yawRate)>1.05){ // .34 impact spin persists, countersteer helps
+   player.yawRate*=Math.exp(-1.1*h);player.yawRate+=yawTarget*.35*h;}
+  else player.yawRate=lerp(player.yawRate,yawTarget,1-Math.pow(Math.exp(-yawGrip),h));
   player.yaw+=player.yawRate*h;
   const rpm=clamp(1000+Math.abs(fSpeed)/41*5800,1000,6800);
   const limiter=rpm>=6750;player.rpm=limiter?6400+Math.random()*400:rpm;
@@ -925,7 +927,12 @@ function aiTargetSpeed(c){let top=(trackPoint(c.s+26,0).curve?23:37)*c.skill;
    top=Math.min(top,o.v+1.5);
    if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*0.18,-5.6,5.6);}}
  return Math.max(0,top);}
-function updateAI(c,dt){if(c.spin>0){c.spin-=dt;c.psi+=dt*6;c.v*=Math.pow(.3,dt);advance(c,dt);return;}
+function updateAI(c,dt){ // .34 omega spin: psi=trackAngle-yaw so psi-=omega*dt
+ c.psi-=c.omega*dt;c.omega*=Math.exp(-(Math.abs(c.psi)>.5?1.1:1.9)*dt);
+ if(Math.abs(c.psi)>.45)c.v*=Math.exp(-1.8*dt); // sideways scrub
+ c.x=clamp(c.x+c.latV*dt,-HALF_W-11,HALF_W-.9);c.latV*=Math.exp(-2.4*dt);
+ if(c.spin>0){c.spin-=dt;if(Math.abs(c.omega)<.35)c.spin=0;
+  c.targetV=0;c.gear=1;c.rpm=engineRpm(c);advance(c,dt);return;}
  const top=aiTargetSpeed(c);c.targetV=top;
  c.v+=phase==='formation'?clamp(top-c.v,-10*dt,1.6*dt)
    :clamp(top-c.v,-22*dt,8.5*dt*(.9+c.skill*.2));
@@ -934,7 +941,7 @@ function updateAI(c,dt){if(c.spin>0){c.spin-=dt;c.psi+=dt*6;c.v*=Math.pow(.3,dt)
  else if(phase==='racing'&&flag==='green'){let frontCar=false;
   for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.lap===c.lap&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
   if(!frontCar){c.lane=clamp(c.lane+Math.sin(raceTime*.35+c.di*2.1)*dt*1.1,-5.8,5.8);}}
- c.psi=lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),1-Math.pow(.01,dt));
+ c.psi=lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),Math.abs(c.omega)<.35?1-Math.pow(.01,dt):dt*.6); // countersteer recovery
  c.gear=1;c.rpm=engineRpm(c);advance(c,dt);}
 const HL=2.35,HW=1.28; // half length / half width incl nerf rails (+margin)
 function syncS(c){c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);}
@@ -945,17 +952,16 @@ function bumpSpeed(c,amt){if(c===player){c.vx+=Math.sin(c.yaw)*amt;c.vz+=Math.co
    Track-coord ds/dx distorts on bends and let cars overlap in world space. */
 function carPose(c){if(c===player)return{px:c.px,pz:c.pz,yaw:c.yaw,vx:c.vx,vz:c.vz};
  const p=trackPoint(c.s,c.x),yaw=p.angle-c.psi;
- return{px:p.px,pz:p.pz,yaw,vx:Math.sin(yaw)*c.v,vz:Math.cos(yaw)*c.v};}
+ return{px:p.px,pz:p.pz,yaw,vx:Math.sin(yaw)*c.v+p.rx*(c.latV||0),vz:Math.cos(yaw)*c.v+p.rz*(c.latV||0)};}
 function moveCarWorld(c,dx,dz){ // returns unapplied lateral metres (fence clamp)
  if(c===player){c.px+=dx;c.pz+=dz;return 0;}
  const p=trackPoint(c.s,0),dTotal=dx*p.tx+dz*p.tz,dLat=dx*p.rx+dz*p.rz;
  c.total+=dTotal;const wantX=c.x+dLat;
  c.x=clamp(wantX,-HALF_W-11,HALF_W-.9);syncS(c);
  return wantX-c.x;} // >0 means fence stopped outward move
-function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0);
+function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0); // .34 heading != velocity
  const lon=vx*p.tx+vz*p.tz,lat=vx*p.rx+vz*p.rz;
- c.psi=clamp(Math.atan2(lat,Math.max(1,lon)),-.9,.9);
- c.v=lon<=0?0:Math.hypot(lon,lat);}
+ c.v=clamp(lon,0,42);c.latV=clamp(lat,-12,12);} // psi untouched, slide in latV
 function contact(dt){let playerMoved=false;
  for(let iter=0;iter<8;iter++){
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
@@ -986,25 +992,32 @@ function contact(dt){let playerMoved=false;
   if(iter>0)continue; // impulse once; later iterations only separate
   const rel=(pb.vx-pa.vx)*nx+(pb.vz-pa.vz)*nz;
   if(rel<0){if(a===player||b===player)SFX.thud(-rel);if((a===player||b===player)&&-rel>2.5)markIncident('contact');
-   const e=Math.min(0.18,Math.max(0.04,Math.abs(rel)*0.08)); const imp=-(1+e)*rel/2; // equal mass, variable restitution, both ways
-   const vax=pa.vx-imp*nx,vaz=pa.vz-imp*nz,vbx=pb.vx+imp*nx,vbz=pb.vz+imp*nz;
-   for(const[c,vx,vz]of[[a,vax,vaz],[b,vbx,vbz]]){
+   // .34 equal-mass rigid impulse: J with angular term, tau=r x n (yaw+ nose left)
+   const pcx=(pa.px+pb.px)/2,pcz=(pa.pz+pb.pz)/2;
+   const tauA=(pcx-pa.px)*nz-(pcz-pa.pz)*nx,tauB=(pcx-pb.px)*nz-(pcz-pb.pz)*nx;
+   const J=-(1.10)*rel/(2+(tauA*tauA+tauB*tauB)/2.4); // e=.10, I/m=2.4
+   const dOmA=-tauA*J/2.4,dOmB=tauB*J/2.4;
+   const vax=pa.vx-J*nx,vaz=pa.vz-J*nz,vbx=pb.vx+J*nx,vbz=pb.vz+J*nz;
+   for(const[c,vx,vz,dOm]of[[a,vax,vaz,dOmA],[b,vbx,vbz,dOmB]]){
     if(c===player){c.vx=vx;c.vz=vz;c.v=Math.hypot(vx,vz);
-     c.yawRate+=clamp((c===a?1:-1)*imp*.015,-.25,.25);}
-    else setAIVelocity(c,vx,vz);}
+     c.yawRate=clamp(c.yawRate+dOm,-3.2,3.2);}
+    else{setAIVelocity(c,vx,vz);c.omega=clamp(c.omega+dOm,-3.2,3.2);
+     if(Math.abs(c.omega)>1.1)c.spin=clamp(Math.abs(c.omega)*.45,.4,1.4);}}
    const lonA=Math.abs(nx*Math.sin(pa.yaw)+nz*Math.cos(pa.yaw));
-   if(lonA>.7){const front=b,rear=a,closing=-rel;
-    if(front!==player)front.psi=clamp(front.psi+
-      (Math.sign(front.x-rear.x)||1)*Math.min(.08,closing*.015),-.9,.9);
-    if(a===player||b===player)msg('Contact! Bumper on — push them wide.');}
+   if(lonA>.7){if(a===player||b===player)msg('Contact! Bumper on — push them wide.');}
    else if(a===player||b===player)msg('Side contact! Nerf rails doing their job.');}
   // sustained bumper push while rear car on throttle (same rule both ways)
   const lonN=Math.abs(nx*Math.sin(pa.yaw)+nz*Math.cos(pa.yaw));
   if(lonN>.7){const front=b,rear=a;
    const pushing=rear===player?keys.up:(rear.targetV||0)>front.v+.5;
    if(pushing&&rel<1&&rear.v>=front.v-.5){
-    const amt=Math.min(2.2*dt,Math.max(0,rear.v-front.v)*.5+.02);
-    bumpSpeed(front,amt);bumpSpeed(rear,-amt*.35);}}}}
+    const amt=Math.min(3.0*dt,Math.max(0,rear.v-front.v)*.5+.02); // .34 push moves them
+    bumpSpeed(front,amt);bumpSpeed(rear,-amt*.5);
+    const offset=front.x-rear.x;
+    if(Math.abs(offset)>.25){const sgn=Math.sign(offset);
+     if(front===player)front.yawRate=clamp(front.yawRate+sgn*amt*.10,-3.2,3.2);
+     else{front.omega=clamp(front.omega+sgn*amt*.10,-3.2,3.2);
+      front.latV=clamp(front.latV+sgn*amt*1.5,-12,12);}}}}}}
  if(playerMoved)fencePlayer(projectPlayer());}
 function triggerYellow(label){if(phase!=='racing'||flag==='yellow')return;
  setFlag('yellow',label);yellowTimer=6;markIncident('yellow');msg('Yellow waved — slow to 5 mph, no overtaking, prepare to stop.');}
@@ -1012,7 +1025,7 @@ function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
  const order=[...cars].sort((a,b)=>b.total-a.total),base=order[0].total;
  order.forEach((c,i)=>{c.total=base-(leaderLap>=5?i*7.8:Math.floor(i/2)*9);
   c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);
-  c.x=leaderLap>=5?0:(i%2?2.6:-2.6);c.lane=c.x;c.formLane=c.x;c.psi=0;c.spin=0;c.v=5.5;c.formSlot=leaderLap>=5?i*2:i;});
+  c.x=leaderLap>=5?0:(i%2?2.6:-2.6);c.lane=c.x;c.formLane=c.x;c.psi=0;c.spin=0;c.omega=0;c.latV=0;c.v=5.5;c.formSlot=leaderLap>=5?i*2:i;});
  syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;
  formStartGap=formEndGap=formGap=leaderLap>=5?7.8:9;formMin=8;lastFormSec=-1;
  setFlag('green',leaderLap>=5?'RESTART — SINGLE FILE':'RESTART — GRID ORDER');
