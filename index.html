@@ -141,7 +141,7 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.27</div>
+<div id="buildStamp" draggable="false">.28</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -189,7 +189,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.27 — BriSCA F1 cars';
+const BUILD='V8SR demo build 2026-12-28.28 — BriSCA F1 cars';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -472,12 +472,12 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  [-.58,.58].forEach(x=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.96,8,5),meshMat);
   s.position.set(x,1.44,-.48);s.rotation.y=Math.PI/2;g.add(s);});
  [-.66,.66].forEach(x=>B(.07,1.17,.85,colour,x,1.40,-1.12,.32));
- B(.6,.84,.16,0x14161c,0,.86,-.92);B(.6,.15,.62,0x14161c,0,.56,-.62);
- B(.5,.62,.4,0x24304a,0,.92,-.6);
+ B(.6,.84,.16,0x14161c,0,1.02,-.92);B(.6,.15,.62,0x14161c,0,.72,-.62);
+ B(.5,.62,.4,0x24304a,0,1.08,-.6);
  const helmet=new THREE.Mesh(new THREE.SphereGeometry(.25,14,12),P(colour,.25));
- helmet.position.set(0,1.22,-.62);g.add(helmet);
+ helmet.position.set(0,1.38,-.62);g.add(helmet);
  const sw=new THREE.Mesh(new THREE.TorusGeometry(.26,.04,7,18),M(DARK,.7));
- sw.position.set(0,.90,-.08);sw.rotation.x=-.55;g.add(sw);
+ sw.position.set(0,1.06,-.08);sw.rotation.x=-.55;g.add(sw);
 
  // 1. FRONT BUMPER FRAME: open rectangular steel cage projecting well ahead (z ~ 2.35)
  B(2.2,.14,.08,STEEL,0,.38,2.35,0,0,0,.55);
@@ -489,11 +489,6 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
   bar(x,.36,2.35,x*.55,.4,1.6,.045,STEEL);
  });
  // Upper & lower longitudinal side rails extending back to chassis (x = +/- 1.05..1.15)
- [-1.12, 1.12].forEach(x => {
-  bar(x, .65, 2.35, x, .65, 1.42, .05, STEEL);
-  bar(x, .35, 2.35, x, .35, 1.42, .05, STEEL);
-  bar(x, .35, 1.42, x, .65, 2.35, .04, STEEL); // diagonal brace forming visible triangle
- });
  
  const frontFlap=new THREE.Mesh(cache.geo['fflap']||(cache.geo['fflap']=new THREE.BoxGeometry(2.0,.04,.35)),P(accent,.4));
  frontFlap.position.set(0,.32,2.1); frontFlap.rotation.x = .25; g.add(frontFlap);
@@ -510,10 +505,9 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
 
  // 2. NERF RAILS: flat-top longitudinal rails (box section) at x = +/- 1.24 from front frame to rear bumper
  [-1.27, 1.27].forEach(x=>{
-  B(.07,.16,4.55,STEEL,x,.42,.02,0,0,0,.5);
-  bar(x,.84,1.8,x,.84,-1.8,.045,STEEL);
-  [-1.8,-.9,0,.9,1.8].forEach(z=>bar(x,.28,z,x,.86,z,.04,STEEL));
-  bar(x,.5,2.35,x*.62,.53,1.6,.04,STEEL);
+  B(.07,.16,2.72,STEEL,x,.42,-.44,0,0,0,.5);
+  bar(x,.84,.92,x,.84,-1.8,.045,STEEL);
+  [-1.8,-.9,0,.9].forEach(z=>bar(x,.28,z,x,.86,z,.04,STEEL));
   bar(x,.5,-2.3,x*.62,.53,-1.65,.04,STEEL);
  });
 
