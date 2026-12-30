@@ -176,7 +176,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.72</div>
+<div id="buildStamp" draggable="false">.73</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -246,7 +246,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.72 — original modular Armco (Sketchfab model checked: paid store/NoAI, not used)';
+const BUILD='V8SR demo build 2026-12-28.73 — Lochgelly-style infield kerbs/tyre stacks at Skegness and Cowdenbeth';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -284,9 +284,9 @@ const TRACKS={
  buxton:{id:'buxton',name:'Buxton Raceway',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8,bank:.04,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (380m), counter-clockwise, no inner wall.'},
  skeggyness:{id:'skeggyness',name:'Skegness Raceway',surface:'tarmac',halfStraight:(311-2*Math.PI*26)/4,radius:26,halfW:8.5,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
-  desc:'Tarmac oval (311m), counter-clockwise, no inner wall.'},
+  desc:'Tarmac oval (311m), segmented yellow infield kerbs and tyre stacks guard the bends, no continuous inner wall.',infieldGuard:true},
  cowdenbeth:{id:'cowdenbeth',name:'Cowdenbeth Racewall',surface:'tarmac',halfStraight:(368-2*Math.PI*29)/4,radius:29,halfW:7.5,bank:.05,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
-  desc:'Tarmac oval (368m), counter-clockwise, no inner wall.'},
+  desc:'Tarmac oval (368m), segmented yellow infield kerbs and tyre stacks guard the bends, no continuous inner wall.',infieldGuard:true},
  ringwold:{id:'ringwold',name:'Ringwood Raceway',surface:'tarmac',halfStraight:(370-2*Math.PI*30)/4,radius:30,halfW:8,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (370m), counter-clockwise, no inner wall.'},
  tullyronan:{id:'tullyronan',name:'Tullyronan Oval',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.14,grip:6.5,yawGrip:3.45,aiCurve:26,aiStraight:37,
@@ -354,7 +354,23 @@ function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0,cu=-1;
  if(TRACK.bank>0&&cu>=0){const r=.18,f=cu<r?cu/r:cu>1-r?(1-cu)/r:1,bf=f*f*(3-2*f);
   y=bf*(Math.max(-HALF_W,Math.min(HALF_W,x))+HALF_W)*Math.tan(TRACK.bank);
   bankRoll=-bf*TRACK.bank;}
- return{px:cx+rx*x,pz:cz+rz*x,y,bankRoll,tx,tz,rx,rz,curve,angle:Math.atan2(tx,tz)};}
+ return{px:cx+rx*x,pz:cz+rz*x,y,bankRoll,tx,tz,rx,rz,curve,cu,angle:Math.atan2(tx,tz)};}
+/* .73 Lochgelly-style infield guard (Gemini briefed x3; invented anchors,
+   lap-fraction cu, on-track kerbs and unfilled instances rejected,
+   director constants integrated). Segmented bend-only elements at
+   Skegness/Cowdenbeth: yellow kerbs + rumble strip + tyre stacks +
+   low blocks, straights and entry/exit open, no continuous inner
+   wall. Physics limit funnels from deep infield at bend entry to
+   centre -HALF_W+1.25 through the apex, back out at exit, so a
+   car already infield is guided back without a teleport. */
+function infieldGuardAt(s){if(!TRACK||!TRACK.infieldGuard)return false;
+ const d=((s%LAP)+LAP)%LAP;let cu=-1;
+ if(d>=STRAIGHT&&d<=STRAIGHT+CURVE)cu=(d-STRAIGHT)/CURVE;
+ else if(d>=2*STRAIGHT+CURVE)cu=(d-2*STRAIGHT-CURVE)/CURVE;
+ if(cu<.02-1e-6||cu>.98+1e-6)return false;
+ const deep=-HALF_W-3.5,full=-HALF_W+1.25;let t=1;
+ if(cu<.10)t=(cu-.02)/.08;else if(cu>.90)t=(.98-cu)/.08;
+ const f=t*t*(3-2*t);return deep+(full-deep)*f;}
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x6b7f92);scene.fog=new THREE.Fog(0x6b7f92,220,520);
@@ -504,6 +520,39 @@ function buildWorld(){
  const apronTex=groundTexture('#4d5c33','#3c4a28'); // outer grass bank/apron, boards+floods sit on it (banked bends)
  const apronRibbon=ribbon(HALF_W+.56,HALF_W+14,new THREE.MeshStandardMaterial({map:apronTex,roughness:0.95}),-.02);
  apronRibbon.receiveShadow=true;world.add(apronRibbon);
+ if(TRACK.infieldGuard){ // .73 segmented infield kerbs/rumble/tyres/blocks, bends only
+  const bendStarts=[STRAIGHT,2*STRAIGHT+CURVE],segS=[],tyreS=[],blockS=[];
+  for(const bs of bendStarts){
+   for(let a=.07*CURVE;a<=.93*CURVE;a+=1.6)segS.push(bs+a);
+   for(let a=.18*CURVE;a<=.82*CURVE;a+=7.2)tyreS.push(bs+a);
+   for(let a=.18*CURVE;a<=.82*CURVE;a+=6.4)blockS.push(bs+a);}
+  const dummy=new THREE.Object3D(),col=new THREE.Color();
+  const makeInst=(geo,rough,count,cast)=>{const m=new THREE.InstancedMesh(geo,
+   new THREE.MeshStandardMaterial({roughness:rough,metalness:.05}),count);
+   m.castShadow=cast;m.receiveShadow=true;world.add(m);return m;};
+  const kerb=makeInst(new THREE.BoxGeometry(1.62,.18,.55),.8,segS.length,true);
+  const rumble=makeInst(new THREE.BoxGeometry(1.62,.04,.8),.9,segS.length,false);
+  segS.forEach((s,i)=>{let tp=trackPoint(s,-HALF_W-.10);
+   dummy.position.set(tp.px,tp.y+.09,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+   dummy.updateMatrix();kerb.setMatrixAt(i,dummy.matrix);
+   kerb.setColorAt(i,col.set(i%2?0x151515:0xf2c200));
+   tp=trackPoint(s,-HALF_W-.85);
+   dummy.position.set(tp.px,tp.y+.02,tp.pz);dummy.updateMatrix();
+   rumble.setMatrixAt(i,dummy.matrix);
+   rumble.setColorAt(i,col.set(i%2?0xf2c200:0x151515));});
+  const tyre=makeInst(new THREE.TorusGeometry(.42,.15,10,20),.85,tyreS.length*3,true);
+  tyreS.forEach((s,i)=>{const tp=trackPoint(s,-HALF_W-1.75);
+   [.14,.42,.70].forEach((y,k)=>{dummy.position.set(tp.px,tp.y+y,tp.pz);
+    dummy.rotation.set(Math.PI/2,0,0);dummy.updateMatrix();
+    const idx=i*3+k;tyre.setMatrixAt(idx,dummy.matrix);
+    tyre.setColorAt(idx,col.set([0x2456a6,0xf2f2f2,0xf2c200][(i+k)%3]));});});
+  const block=makeInst(new THREE.BoxGeometry(3.2,.55,.5),.65,blockS.length,true);
+  blockS.forEach((s,i)=>{const tp=trackPoint(s,-HALF_W-2.45);
+   dummy.position.set(tp.px,tp.y+.275,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+   dummy.updateMatrix();block.setMatrixAt(i,dummy.matrix);
+   block.setColorAt(i,col.set(i%2?0xe8e8e8:0x2456a6));});
+  [kerb,rumble,tyre,block].forEach(m=>{m.instanceMatrix.needsUpdate=true;
+   if(m.instanceColor)m.instanceColor.needsUpdate=true;});}
  // Continuous solid corrugated W-beam Armco barrier (outer edge only, no inner fence)
  {
   const N=360,rows=6,pos=[],uv=[],idx=[];
@@ -1404,10 +1453,11 @@ function gamepadInput(){if(!inputAllowed('pad'))return{steer:0,gas:0,brake:0};
   brake:Math.max(gp.buttons[6]?.value||0,gp.buttons[2]?.pressed?1:0)};}
 function engineRpm(c){return clamp(1000+Math.abs(c.v)/38*5800,1000,6800);} // single throttle: revs follow speed, no gear steps
 function advance(c,dt){const ds=c.v*Math.cos(c.psi)*dt;c.s+=ds;c.total+=ds;c.x+=c.v*Math.sin(c.psi)*dt;
+ const ig=infieldGuardAt(c.s),minX=ig===false?-HALF_W-11:ig;
  // Fence slide/release (Gemini spec, checked): position clamp + deflect nose
  // inward only. NO speed multiplication per frame — that held cars on plate.
  if(c.x>HALF_W-.9){c.x=HALF_W-.9;if(c.psi>0)c.psi*=-.25;}
- if(c.x<-HALF_W-11){c.x=-HALF_W-11;if(c.psi<0)c.psi*=-.25;}
+ if(c.x<minX){c.x=Math.min(minX,c.x+.35);if(c.psi<0)c.psi*=-.25;if(c.latV<0)c.latV*=-.2;}
  if(c.s>=LAP){c.s-=LAP;c.lap++;}if(c.s<0){c.s+=LAP;c.lap--;}}
 
 /* --- Free player physics: world 2D velocity + yaw. s/x/total/v/psi are
@@ -1426,7 +1476,7 @@ function projectPlayer(){let best=player.s,bd=1e18;
  player.x=(player.px-p.px)*p.rx+(player.pz-p.pz)*p.rz;
  player.psi=wrapAngle(p.angle-player.yaw);player.v=Math.hypot(player.vx,player.vz);
  return p;}
-function fencePlayer(p){ // steel plate outside, soft infield bound; no inner wall
+function fencePlayer(p){ // steel plate outside; segmented infield guard on two tracks, soft bound elsewhere
  // Release rule: positional push-out + remove OUTWARD velocity only.
  // Tangential speed preserved (slide along plate), no bounce, no yaw forcing,
  // nothing opposes steering/reversing away.
@@ -1436,7 +1486,15 @@ function fencePlayer(p){ // steel plate outside, soft infield bound; no inner wa
   if(out>0){player.vx-=p.rx*out;player.vz-=p.rz*out;
    if(out>1.2)SFX.clang(out);if(out>3){player.yawRate*=.85;msg('Fence! Slide along it, steer away.');}}
   projectPlayer();}
- if(player.x<-HALF_W-11){const push=(-HALF_W-11)-player.x;
+ const ig=infieldGuardAt(player.s);
+ if(ig!==false&&player.x<ig){const push=Math.min(.45,ig-player.x);
+  player.px+=p.rx*push;player.pz+=p.rz*push;
+  const inward=-(player.vx*p.rx+player.vz*p.rz);
+  if(inward>0){player.vx+=p.rx*inward;player.vz+=p.rz*inward;
+   if(inward>3.5){player.yawRate*=.92;SFX.thud(inward);
+    msg('Infield kerbs — no corner cutting.');}}
+  projectPlayer();}
+ else if(player.x<-HALF_W-11){const push=(-HALF_W-11)-player.x;
   player.px+=p.rx*push;player.pz+=p.rz*push;
   const out=-(player.vx*p.rx+player.vz*p.rz);
   if(out>0){player.vx+=p.rx*out;player.vz+=p.rz*out;}projectPlayer();}}
@@ -1547,7 +1605,10 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.hitT>0)c.hitT-=dt;const hit=c.hitT>0; // .70 hit AI stays disturbed, cannot instantly recover and re-hit
  c.psi-=c.omega*dt;c.omega*=Math.exp(-(hit?(Math.abs(c.psi)>.5?.9:1.2):(Math.abs(c.psi)>.5?1.1:1.9))*dt);
  if(Math.abs(c.psi)>.45)c.v*=Math.exp(-1.8*dt); // sideways scrub
- c.x=clamp(c.x+c.latV*dt,-HALF_W-11,HALF_W-.9);c.latV*=Math.exp(-(hit?1.3:2.4)*dt); // displacement persists
+ const igAI=infieldGuardAt(c.s),minXAI=igAI===false?-HALF_W-11:igAI;
+ c.x=clamp(c.x+c.latV*dt,igAI===false?minXAI:Math.min(minXAI,c.x+.35),HALF_W-.9);
+ if(igAI!==false&&c.x<=minXAI&&c.latV<0)c.latV*=-.2;
+ c.latV*=Math.exp(-(hit?1.3:2.4)*dt); // displacement persists
  if(c.spin>0){c.spin-=dt;if(Math.abs(c.omega)<.41)c.spin=0;
   c.targetV=0;c.gear=1;c.rpm=engineRpm(c);advance(c,dt);return;}
  const top0=aiTargetSpeed(c,dt),top=hit?Math.min(top0,c.v+1):top0;c.targetV=top;
@@ -1575,7 +1636,8 @@ function moveCarWorld(c,dx,dz){ // returns unapplied lateral metres (fence clamp
  if(c===player){c.px+=dx;c.pz+=dz;return 0;}
  const p=trackPoint(c.s,0),dTotal=dx*p.tx+dz*p.tz,dLat=dx*p.rx+dz*p.rz;
  c.total+=dTotal;const wantX=c.x+dLat;
- c.x=clamp(wantX,-HALF_W-11,HALF_W-.9);syncS(c);
+ const igMC=infieldGuardAt(c.total),minXMC=igMC===false?-HALF_W-11:igMC;
+ c.x=clamp(wantX,igMC===false?minXMC:Math.min(minXMC,c.x+.35),HALF_W-.9);syncS(c);
  return wantX-c.x;} // >0 means fence stopped outward move
 function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0); // .41 heading != velocity
  const lon=vx*p.tx+vz*p.tz,lat=vx*p.rx+vz*p.rz;
@@ -2062,7 +2124,7 @@ addEventListener('beforeunload',()=>{if(bc)bc.postMessage({t:'leave',id:me});});
 document.getElementById('startBtn').addEventListener('click',()=>{window.V8SR_MP={room:roomEl.value.trim().toUpperCase()||null,host,name:nameEl.value.trim()||'Driver',peers:[...peers.values()],botsFillTo:20};},true);
 if(q.get('room'))join(code(),false);})();
 
-window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
+window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
  get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
