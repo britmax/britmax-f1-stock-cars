@@ -141,7 +141,7 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.30</div>
+<div id="buildStamp" draggable="false">.31</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -189,7 +189,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.30 — BriSCA F1 cars, steering front wheels';
+const BUILD='V8SR demo build 2026-12-28.31 — steering direction, ladder chassis';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -456,7 +456,15 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  B(2.35,.18,.09,STEEL,0,.38,2.38);B(2.35,.09,.08,STEEL,0,.70,2.36);
  [-1.10,-.55,0,.55,1.10].forEach(x=>bar(x,.32,2.38,x,.74,2.36,.04,STEEL));
  [-.95,.95].forEach(x=>{bar(x,.70,2.36,x*.55,.72,1.60,.04,STEEL);bar(x,.34,2.38,x*.55,.36,1.60,.04,STEEL);bar(x*1.16,.70,2.36,x,.78,2.02,.04,STEEL);});
- bar(-.92,.38,1.45,.92,.38,1.45,.06,STEEL);bar(-.90,.48,-1.45,.90,.48,-1.45,.07,STEEL);B(.40,.40,.40,DARK,0,.48,-1.45);
+ bar(-.92,.38,1.45,.92,.38,1.45,.06,STEEL);bar(-.90,.48,-1.45,.90,.48,-1.45,.07,STEEL);
+ // .31 ladder chassis, side fenders, 5-point cage, aluminium panels (Gemini-built, Brit-Max checked)
+ [-.52,.52].forEach(x=>bar(x,.30,-1.9,x,.30,2.1,.05,STEEL));
+ [-1.8,-.9,0,.9,1.8].forEach(z=>bar(-.52,.30,z,.52,.30,z,.04,STEEL));
+ [-1.18,1.18].forEach(x=>B(.08,.05,1.6,colour,x,.62,-.9));
+ bar(0,1.52,.05,0,1.52,-.95,.045,STEEL);
+ [-.48,.48].forEach(x=>{bar(x,1.52,.05,0,1.52,-.45,.04,STEEL);bar(x,1.52,-.95,0,1.52,-.45,.04,STEEL);});
+ B(.72,.03,.95,ALU,0,.90,1.15,.14);
+ [-.63,.63].forEach(x=>B(.03,.35,.7,ALU,x,.92,-1.55));B(.40,.40,.40,DARK,0,.48,-1.45);
  [-.55,.55].forEach(x=>{bar(x,.38,1.45,x*.8,.58,.85,.04,ALU);bar(x*1.15,.72,1.15,x,.40,1.45,.04,0x1d4e89);bar(x,.48,-1.45,x*.8,.62,-.85,.04,ALU);bar(x*1.15,.74,-1.15,x,.50,-1.45,.04,ALU);});
  [-1.24,1.24].forEach(x=>{B(.07,.16,2.90,STEEL,x,.40,-.50);bar(x,.74,.95,x,.74,-1.95,.04,STEEL);[-1.95,-1.0,0,.95].forEach(z=>bar(x,.36,z,x,.74,z,.035,STEEL));bar(x,.45,-1.95,x*.60,.48,-1.60,.04,STEEL);bar(x,.45,.95,x*.62,.48,.70,.04,STEEL);});
  B(1.30,.82,.12,colour,0,.68,-1.98);[-.66,.66].forEach(x=>B(.10,.82,.50,colour,x,.68,-1.80));
@@ -825,8 +833,8 @@ function formationTarget(c){if(c===cars[0])return formationPace();
  const pace=formationPace();return clamp(pace+(formationDesired(c)-c.total)*.22,pace-2.5,pace+2.5);}
 function updatePlayer(dt){const gp=gamepadInput();
  const analogSteer=steerAnalogActive()?(steerMode==='wheel'?wheelSteer:tiltSteer):0;
- const steerIn=steerAnalogActive()?clamp(analogSteer,-1,1)
-  :clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1);
+ const steerIn=-(steerAnalogActive()?clamp(analogSteer,-1,1)
+  :clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1)); // .31 Richard: left turned right; flip ALL inputs once, front wheels follow steerSm
  const gas=Math.max(keys.up?1:0,gp.gas),brake=Math.max(keys.down?1:0,gp.brake);
  const hand=!!keys.hand;
  {const spdFactor=clamp(1.0 - (Math.abs(player.vx*Math.sin(player.yaw)+player.vz*Math.cos(player.yaw))/45), 0.4, 1.2);
@@ -1140,7 +1148,7 @@ function updateReplay(dt){if(replay.playing){replay.t+=dt*replay.speed;
  const pair=frameAt(replay.t),states=cars.map((c,i)=>interpCar(pair,i));
  cars.forEach((c,i)=>{const s=states[i];
   c.mesh.position.set(s.px,0,s.pz);c.mesh.rotation.y=s.yaw;c.mesh.rotation.z=0;
-  const fdt=Math.max(.01,pair.b.t-pair.a.t),yawSteerReplay=clamp(-wrapAngle(pair.b.cars[i][2]-pair.a.cars[i][2])/fdt*.35,-.55,.55);
+  const fdt=Math.max(.01,pair.b.t-pair.a.t),yawSteerReplay=clamp(wrapAngle(pair.b.cars[i][2]-pair.a.cars[i][2])/fdt*.35,-.55,.55);
   c.mesh.userData.wheelPivots.forEach(wp=>{if(replay.playing)wp.spin.rotation.x+=s.v*dt*replay.speed/wp.r;wp.steer.rotation.y=wp.front?yawSteerReplay:0;});});
  if(pair.a.flag!==replay.lastFlag){replay.lastFlag=pair.a.flag;
   setFlag(pair.a.flag,pair.a.flag==='yellow'?'YELLOW WAVED — REPLAY':
@@ -1288,7 +1296,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
    c.mesh.rotation.y=p.angle-c.psi;
    updateSuspension(c,dt,signedSpeed,targetRoll);
   }
-  const targetSteer=c===player?player.steerSm*.55:clamp(clamp(-c.psi*1.4,-.35,.35)+((p&&p.curve)?-.20:0),-.55,.55);
+  const targetSteer=c===player?player.steerSm*.55:clamp(clamp(c.psi*1.4,-.35,.35)+((p&&p.curve)?.20:0),-.55,.55);
   c.mesh.userData.wheelPivots.forEach(wp=>{wp.spin.rotation.x+=signedSpeed*dt/wp.r;const t=wp.front?targetSteer:0;wp.steer.rotation.y+=(t-wp.steer.rotation.y)*(1-Math.pow(.001,dt));});}
  updateCamera(dt);
  if(flagMesh)flagMesh.rotation.y=Math.sin(raceTime*(flag==='yellow'?11:5))*.55;
