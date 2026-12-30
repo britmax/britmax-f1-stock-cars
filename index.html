@@ -164,7 +164,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.63</div>
+<div id="buildStamp" draggable="false">.64</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -229,7 +229,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.63 — grade packs on rolling start';
+const BUILD='V8SR demo build 2026-12-28.64 — grade packs on rolling start';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -258,19 +258,19 @@ const TRACKS={
  /* .62 several more ovals 300-400m (Gemini-built design, Brit-Max
     directed/checked: Gemini lap table/Kings desc/second-stand faults
     and its hallucinated correction rejected, director constants
-    integrated). UKSOR-listed names Buxton/Skeggyness/Cowdenbeth/
-    Ringwold/Tullyronan + shale Sheffield/Northampton. Lengths:
+    integrated). UKSOR-listed names Buxton/Skegness/Cowdenbeth/
+    Ringwood/Tullyronan + shale Sheffield/Northampton. Lengths:
     Buxton 380, Skegness 311, Tullyroan ~350 banked (BriSCA figures);
     Cowdenbeath modelled 368 / Ringwood 370 (approx. listings; other
     sources 402/385 — capped inside Richard's 300-400 rule).
     halfStraight=(LAP-2*pi*radius)/4 so LAP is exact. CCW all. */
  buxton:{id:'buxton',name:'Buxton Raceway',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8,bank:.04,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (380m), counter-clockwise, no inner wall.'},
- skeggyness:{id:'skeggyness',name:'Skeggyness Raceway',surface:'tarmac',halfStraight:(311-2*Math.PI*26)/4,radius:26,halfW:8.5,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
+ skeggyness:{id:'skeggyness',name:'Skegness Raceway',surface:'tarmac',halfStraight:(311-2*Math.PI*26)/4,radius:26,halfW:8.5,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
   desc:'Tarmac oval (311m), counter-clockwise, no inner wall.'},
  cowdenbeth:{id:'cowdenbeth',name:'Cowdenbeth Racewall',surface:'tarmac',halfStraight:(368-2*Math.PI*29)/4,radius:29,halfW:7.5,bank:.05,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
   desc:'Tarmac oval (368m), counter-clockwise, no inner wall.'},
- ringwold:{id:'ringwold',name:'Ringwold Raceway',surface:'tarmac',halfStraight:(370-2*Math.PI*30)/4,radius:30,halfW:8,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
+ ringwold:{id:'ringwold',name:'Ringwood Raceway',surface:'tarmac',halfStraight:(370-2*Math.PI*30)/4,radius:30,halfW:8,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (370m), counter-clockwise, no inner wall.'},
  tullyronan:{id:'tullyronan',name:'Tullyronan Oval',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.14,grip:6.5,yawGrip:3.45,aiCurve:26,aiStraight:37,
   desc:'Banked tarmac oval (350m), counter-clockwise, no inner wall.'},
@@ -295,7 +295,7 @@ function populateTrackDropdowns(){['cTrack','pTrack'].forEach(id=>{const sel=doc
  sel.appendChild(groups.shale);sel.appendChild(groups.tarmac);});}
 populateTrackDropdowns();
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN,PACK_ROW_GAP=2*CAR_LEN;
-/* .63 grade packs on rolling start (Gemini briefed; its patches
+/* .64 grade packs on rolling start (Gemini briefed; its patches
    mis-indexed rows/broke restart and were rejected, director
    constants integrated): each grade drives as a pack, rows 9.2m
    apart within the pack, first row of the pack behind 7 car
@@ -612,7 +612,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  bar(0,1.52,.05,0,1.52,-.95,.045,STEEL);
  [-.48,.48].forEach(x=>{bar(x,1.52,.05,0,1.52,-.45,.04,STEEL);bar(x,1.52,-.95,0,1.52,-.45,.04,STEEL);});
  B(.72,.03,.95,ALU,0,.90,1.15,.14);
- [-.63,.63].forEach(x=>B(.03,.41,.7,ALU,x,.92,-1.56));B(.41,.41,.41,DARK,0,.48,-1.45);
+ [-.64,.64].forEach(x=>B(.03,.41,.7,ALU,x,.92,-1.56));B(.41,.41,.41,DARK,0,.48,-1.45);
  [-.56,.56].forEach(x=>{bar(x,.41,1.45,x*.8,.58,.85,.04,ALU);bar(x*1.15,.72,1.15,x,.41,1.45,.04,0x1d4e89);bar(x,.48,-1.45,x*.8,.62,-.85,.04,ALU);bar(x*1.15,.74,-1.15,x,.50,-1.45,.04,ALU);});
  [-1.24,1.24].forEach(x=>{B(.07,.16,2.90,STEEL,x,.41,-.50);bar(x,.74,.95,x,.74,-1.95,.04,STEEL);[-1.95,-1.0,0,.95].forEach(z=>bar(x,.41,z,x,.74,z,.035,STEEL));bar(x,.45,-1.95,x*.60,.48,-1.60,.04,STEEL);bar(x,.45,.95,x*.62,.48,.70,.04,STEEL);});
  B(1.30,.82,.12,colour,0,.68,-1.98);[-.66,.66].forEach(x=>B(.10,.82,.50,colour,x,.68,-1.80));
