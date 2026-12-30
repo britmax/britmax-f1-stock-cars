@@ -176,7 +176,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.73</div>
+<div id="buildStamp" draggable="false">.74</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -246,7 +246,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.73 — Lochgelly-style infield kerbs/tyre stacks at Skegness and Cowdenbeth';
+const BUILD='V8SR demo build 2026-12-28.74 — Number 7 fictional public-road track, concrete barriers';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -312,7 +312,20 @@ const TRACKS={
     R25, straight total 71.96m, LAP exact 301m; grade-pack back row
     174.8m behind leader leaves 126.2m clear. CCW, no inner wall. */
  coventry:{id:'coventry',name:'Coventry Stadium',surface:'shale',halfStraight:(301-2*Math.PI*25)/4,radius:25,halfW:8.25,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
-  desc:'Historic loose shale oval (301m), counter-clockwise, no inner wall.'}};
+  desc:'Historic loose shale oval (301m), counter-clockwise, no inner wall.'},
+ /* .74 Number 7 (Gemini briefed x2; invented real A703 Leadburn
+    Bypass, TRACK===id bug, then invented schema/gears/24 cars/
+    undefined TRACK.length rejected, director constants integrated).
+    Fictional public-road tarmac oval, 364m exact, R29, straight
+    total 90.89m; grade-pack back row 174.8m behind leader leaves
+    189.2m clear. Outer segmented concrete Jersey barriers instead
+    of Armco; centre dashed road marking. Sketchfab 'Concrete
+    Barriers' by Arsen Ismailov checked: CC Attribution, free
+    download — licence permits use with credit, but exact GLB not
+    downloaded/copied here; barriers are original procedural code.
+    CCW, no inner wall. */
+ number7:{id:'number7',name:'Number 7',surface:'tarmac',halfStraight:(364-2*Math.PI*29)/4,radius:29,halfW:8.25,bank:0,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:38,
+  desc:'Fictional public-road tarmac oval (364m), concrete barriers, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
@@ -445,6 +458,26 @@ function tarmacTexture(){
  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  return t;
 }
+function concreteTexture(){ // .74 weathered concrete for Number 7 barriers (original procedural)
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+ g.fillStyle='#9aa0a3';g.fillRect(0,0,256,256);
+ for(let i=0;i<9000;i++){
+  g.fillStyle=['#878d90','#a8adb0','#7c8285','#b4b8ba','#6f7477'][i%5];
+  g.fillRect(Math.random()*256,Math.random()*256,2,2);}
+ for(let i=0;i<26;i++){ // weather stains running down
+  g.fillStyle='rgba(70,72,68,'+(0.10+Math.random()*0.22)+')';
+  const x=Math.random()*256;g.fillRect(x,Math.random()*80,2+Math.random()*5,90+Math.random()*150);}
+ g.strokeStyle='rgba(52,54,54,0.55)';g.lineWidth=1; // cracks
+ for(let i=0;i<14;i++){let x=Math.random()*256,y=Math.random()*120;g.beginPath();g.moveTo(x,y);
+  for(let k=0;k<6;k++){x+=(Math.random()-0.5)*26;y+=14+Math.random()*22;g.lineTo(x,y);}g.stroke();}
+ g.fillStyle='rgba(60,58,52,0.35)';g.fillRect(0,224,256,32); // grime at base
+ g.fillStyle='rgba(255,255,255,0.16)';g.fillRect(0,0,256,6);
+ const t=new THREE.CanvasTexture(cv);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);
+ t.colorSpace=THREE.SRGBColorSpace;
+ t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ return t;
+}
 function armcoTexture(brandon=false){
  const cv=document.createElement('canvas');cv.width=256;cv.height=256;const g=cv.getContext('2d');
  if(brandon){g.fillStyle='#111214';g.fillRect(0,0,128,256);g.fillStyle='#f2c200';g.fillRect(128,0,128,256);}
@@ -553,6 +586,38 @@ function buildWorld(){
    block.setColorAt(i,col.set(i%2?0xe8e8e8:0x2456a6));});
   [kerb,rumble,tyre,block].forEach(m=>{m.instanceMatrix.needsUpdate=true;
    if(m.instanceColor)m.instanceColor.needsUpdate=true;});}
+ // .74 Number 7: segmented concrete Jersey barriers (outer edge only,
+ // no inner wall) + centre dashed public-road marking. Original
+ // procedural geometry; Sketchfab CC-BY model checked, not copied.
+ if(TRACK.id==='number7'){
+  const dummy=new THREE.Object3D(),col=new THREE.Color();
+  const count=Math.round(LAP/3.7),spacing=LAP/count,segLen=spacing-0.12;
+  const prof=new THREE.Shape(); // Jersey profile: wide base, sloped faces, narrow stem
+  prof.moveTo(-0.32,0);prof.lineTo(0.32,0);prof.lineTo(0.20,0.42);
+  prof.lineTo(0.14,0.92);prof.lineTo(-0.14,0.92);prof.lineTo(-0.20,0.42);prof.closePath();
+  const bGeo=new THREE.ExtrudeGeometry(prof,{steps:1,depth:segLen,bevelEnabled:false});
+  bGeo.translate(0,0,-segLen/2);bGeo.rotateY(Math.PI/2); // length along local X
+  const bTex=concreteTexture();
+  const barriers=new THREE.InstancedMesh(bGeo,new THREE.MeshStandardMaterial({
+   map:bTex,bumpMap:bTex,bumpScale:0.02,roughness:0.92,metalness:0.02}),count);
+  barriers.castShadow=true;barriers.receiveShadow=true;
+  for(let i=0;i<count;i++){const tp=trackPoint((i+0.5)*spacing,HALF_W+0.94); // inner face HALF_W+0.62, outside fence clamp +0.56
+   dummy.position.set(tp.px,tp.y,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+   dummy.updateMatrix();barriers.setMatrixAt(i,dummy.matrix);
+   const v=0.88+((i*37)%10)*0.025; // per-segment concrete variation, every 7th warm-tinted
+   barriers.setColorAt(i,i%7===6?col.setRGB(v,v*0.92,v*0.72):col.setRGB(v,v,v*1.01));}
+  barriers.instanceMatrix.needsUpdate=true;
+  if(barriers.instanceColor)barriers.instanceColor.needsUpdate=true;
+  world.add(barriers);
+  const dashCount=Math.floor(LAP/6);
+  const dashes=new THREE.InstancedMesh(new THREE.BoxGeometry(2.4,0.03,0.18),
+   new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:0.8}),dashCount);
+  dashes.receiveShadow=true;
+  for(let i=0;i<dashCount;i++){const tp=trackPoint((i+0.5)*(LAP/dashCount),0);
+   dummy.position.set(tp.px,tp.y+0.015,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+   dummy.updateMatrix();dashes.setMatrixAt(i,dummy.matrix);}
+  dashes.instanceMatrix.needsUpdate=true;world.add(dashes);
+ }else{
  // Continuous solid corrugated W-beam Armco barrier (outer edge only, no inner fence)
  {
   const N=360,rows=6,pos=[],uv=[],idx=[];
@@ -639,6 +704,7 @@ function buildWorld(){
   const capMesh=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({
    map:armcoTexture(brandonArmco),metalness:brandonArmco?0.25:0.88,roughness:0.38,side:THREE.DoubleSide}));
   capMesh.castShadow=true;world.add(capMesh);
+ }
  }
  const sp=trackPoint(0,0),line=box(HALF_W*2,.05,1.4,0xd8d8d2,sp.px,sp.y+.03,sp.pz);line.receiveShadow=true;line.rotation.y=sp.angle+Math.PI/2;world.add(line);
  const pp=trackPoint(0,HALF_W+5),podium=new THREE.Group();podium.position.set(pp.px,pp.y,pp.pz);
