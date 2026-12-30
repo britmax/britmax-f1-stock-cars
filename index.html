@@ -176,7 +176,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.75</div>
+<div id="buildStamp" draggable="false">.76</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -246,7 +246,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.75 — Coventry home / Northampton back grandstands';
+const BUILD='V8SR demo build 2026-12-28.76 — Stadium Bowl, stock car oval inside enclosed stadium';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -325,7 +325,21 @@ const TRACKS={
     downloaded/copied here; barriers are original procedural code.
     CCW, no inner wall. */
  number7:{id:'number7',name:'Number 7',surface:'tarmac',halfStraight:(364-2*Math.PI*29)/4,radius:29,halfW:8.25,bank:0,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:38,
-  desc:'Fictional public-road tarmac oval (364m), concrete barriers, counter-clockwise, no inner wall.'}};
+  desc:'Fictional public-road tarmac oval (364m), concrete barriers, counter-clockwise, no inner wall.'},
+ /* .76 Stadium Bowl (Gemini briefed; its lap maths 2*halfStraight,
+    bank:12 degrees-as-radians, yawGrip 1.45, aiCurve 0.82, 24 cars
+    and invented trackId/builder anchors rejected, director constants
+    integrated). Richard supplied Sketchfab 'Sukru Saracoglu Stadium
+    3D' by mustafasahinfb (134.1k tris, 21 Apr 2016): NO CC/free-
+    download/reuse licence shown, so exact model NOT downloaded/
+    copied/converted and no club branding used. Original enclosed
+    football-stadium bowl built in that spirit: four tiered stands,
+    open-centre roof ring, crowd, pitch markings on the infield,
+    stock car oval inside. Tarmac 372m exact, R30, straight total
+    91.75m, flat; grade-pack back row 174.8m behind leader leaves
+    197.2m clear. CCW, no inner wall, Armco/sponsors/floods kept. */
+ stadium:{id:'stadium',name:'Stadium Bowl',surface:'tarmac',halfStraight:(372-2*Math.PI*30)/4,radius:30,halfW:8.25,bank:0,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:38,
+  desc:'Tarmac oval (372m) inside an enclosed football stadium, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
@@ -740,7 +754,7 @@ function buildWorld(){
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
@@ -758,6 +772,44 @@ function buildWorld(){
    world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),
     -(bw/2-3)+Math.random()*(bw-6),1.75+t*1.35,bz-4.4+t*1.5));}
   const gFascia=box(standW,1,.3,0xf2c200,0,12.1,-RADIUS-HALF_W-19.35);world.add(gFascia);}
+ if(TRACK.id==='stadium'){ // .76 original enclosed stadium bowl around the oval
+  // Four tiered stands (front faces clear of boards/floods/TV cam),
+  // open-centre roof ring so overhead camera stays unobstructed.
+  const stadiumStand=(len,cx,cz,rotY,crowdN)=>{
+   const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=rotY;
+   const front=box(len,3.2,.8,0x2e333a,0,1.6,-8.6);front.receiveShadow=true;g.add(front);
+   for(let t=0;t<12;t++){const tier=box(len,1.05,1.62,t%3===0?0x6e2a33:(t%3===1?0x46536b:0x59636f),
+     0,2.6+t*1.08,-7.6+t*1.45);tier.receiveShadow=true;g.add(tier);}
+   const back=box(len,16.5,.8,0x272c33,0,8.25,8.6);back.receiveShadow=true;g.add(back);
+   [-1,1].forEach(e=>{const wall=box(.8,15,18,0x30363f,e*(len/2-.4),7.5,0);
+    wall.receiveShadow=true;g.add(wall);});
+   const roof=box(len+4,.7,25,0x46505c,0,19.8,1);roof.rotation.x=-.10;g.add(roof);
+   const fascia=box(len,1,.3,0xc9a227,0,18.1,-9.3);g.add(fascia);
+   const dummy=new THREE.Object3D(),col=new THREE.Color();
+   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
+    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
+   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*12);
+    dummy.position.set(-(len/2-3)+Math.random()*(len-6),3.55+t*1.08,-7.6+t*1.45);
+    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
+    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
+   crowd.instanceMatrix.needsUpdate=true;
+   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
+   g.add(crowd);world.add(g);};
+  stadiumStand(204,0,RADIUS+HALF_W+26.75,0,520);        // home straight
+  stadiumStand(204,0,-RADIUS-HALF_W-26.75,Math.PI,520); // back straight
+  stadiumStand(148,HALF_STRAIGHT+RADIUS+HALF_W+26.75,0,Math.PI/2,360);  // east end
+  stadiumStand(148,-HALF_STRAIGHT-RADIUS-HALF_W-26.75,0,-Math.PI/2,360); // west end
+  // Football pitch on the infield, inside the oval.
+  const pitch=new THREE.Mesh(new THREE.PlaneGeometry(96,40),
+   new THREE.MeshStandardMaterial({color:0x3f6b2f,roughness:.95}));
+  pitch.rotation.x=-Math.PI/2;pitch.position.y=.015;pitch.receiveShadow=true;world.add(pitch);
+  const lineMat=new THREE.MeshStandardMaterial({color:0xe8e8e2,roughness:.85});
+  const pitchLine=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.03,d),lineMat);
+   m.position.set(x,.035,z);m.receiveShadow=true;world.add(m);};
+  pitchLine(96,.35,0,19.8);pitchLine(96,.35,0,-19.8);
+  pitchLine(.35,40,47.8,0);pitchLine(.35,40,-47.8,0);pitchLine(.35,40,0,0);
+  const circle=new THREE.Mesh(new THREE.TorusGeometry(7,.14,6,40),lineMat);
+  circle.rotation.x=Math.PI/2;circle.position.y=.035;world.add(circle);}
  const sponsorTex=(txt,bg,fg)=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=192;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,192);g.fillStyle=fg;g.font='900 82px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,96);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;};
  const sponsors=[sponsorTex('BRITMAX PRODUCTIONS','#0a0a0a','#d4af37'),sponsorTex('BRITMAX SUPER SPORTS','#101820','#ffffff'),sponsorTex('V8SR','#852024','#ffffff')];
  for(let i=0;i<26;i++){const p=trackPoint(i/26*LAP,HALF_W+4.2);
