@@ -152,7 +152,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.56</div>
+<div id="buildStamp" draggable="false">.57</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -185,7 +185,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 Rolling start in grid order, 7 car lengths between grid slots. Locked diff, single throttle — hold BRAKE at a stop to reverse. Sound FX (M = volume/mute). Single central seat.</p>
 <p id="controllerHelp"><b>Keys:</b> WASD / arrows drive · hold BRAKE to reverse · Space handbrake · M sound · C camera · V replay · T pace assist · R reset car · Shift+R restart</p>
 <div id="creator">
-<label>Grade wing <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver</option></select></label>
+<label>Grade wing <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver (points champion)</option><option value="5">Gold (world champion)</option></select></label>
 <label>Shell / body — any colour, matt <input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label>Accent <input id="cAccent" type="color" value="#f4d35e"></label>
 <label>Number <input id="cNum" type="number" min="1" max="999" value="7"></label>
@@ -207,7 +207,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.56 — heavier cars';
+const BUILD='V8SR demo build 2026-12-28.57 — graded grid, silver/gold champions';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -434,7 +434,7 @@ function numberTexture(num,bg){const cv=document.createElement('canvas');cv.widt
  g.fillStyle='#ffffff';g.font='900 300px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(String(num),550,208);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4];
+const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4,0xd4a017]; // .57 Brit-Max wing colours: white/yellow/blue/red/silver/gold (matt)
 function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
  const cache=makeCar.cache||(makeCar.cache={geo:{},mat:{},tex:{}});
  const M=(c,r=.85,m)=>{const mm=m===undefined?(r<.6?.8:.15):m;
@@ -743,7 +743,7 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   lite.scale.setScalar(scale);
   lite.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale+.12);
   const tint=new THREE.Color(mesh.userData.colour??0xffffff);
-  const gradeColour=new THREE.Color(GRADE_ROOF[mesh.userData.grade]??GRADE_ROOF[0]); // white/yellow/blue/red/silver
+  const gradeColour=new THREE.Color(GRADE_ROOF[mesh.userData.grade]??GRADE_ROOF[0]); // white/yellow/blue/red/silver/gold
   lite.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;
    const mats=Array.isArray(n.material)?n.material:[n.material];
    const tinted=mats.map(m=>{if(!m||!m.color)return m;
@@ -809,8 +809,18 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
  console.log('lite cars applied',cars.length);return true;}
 window.__applyLiteCars=applyLiteCars;
 function setupRace(){if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
- const order=[];for(let i=1;i<FIELD;i++)order.push(i);order.splice(11,0,0);
- order.forEach((di,slot)=>{const grade=di===0?creator.grade:Math.min(4,Math.floor(slot/5));
+ /* .57 graded grid (Gemini-built, Brit-Max checked): White front,
+    Yellow, Blue, Red behind, Silver (points champion) slot18 inside,
+    Gold (world champion) slot19 outside, level with Silver.
+    Counts 4/4/4/6/1/1=20. Player takes last slot of chosen grade
+    block (silver 18, gold 19); exactly one silver + one gold total. */
+ const GRID_GRADES=[0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,3,3,4,5];
+ const gradePlayerSlots=[3,7,11,17,18,19];
+ const playerGrade=Math.max(0,Math.min(5,creator.grade|0));
+ const assignedPlayerSlot=gradePlayerSlots[playerGrade];
+ const order=new Array(FIELD);order[assignedPlayerSlot]=0;
+ let aiDi=1;for(let i=0;i<FIELD;i++){if(i!==assignedPlayerSlot)order[i]=aiDi++;}
+ order.forEach((di,slot)=>{const grade=GRID_GRADES[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
   const mesh=di===0?makeCar(colour,creator.num,grade,{
    accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
