@@ -25,6 +25,11 @@ body[data-controller="touch"] .touch{display:flex}
 #creator label{background:#1118;border:1px solid #8a6d2f;border-radius:8px;padding:7px 9px}
 #creator select,#creator input{margin-left:6px;font-weight:800}
 #creator input[type=number]{width:64px}
+#creator input[type=color]{width:64px;height:44px;padding:2px;vertical-align:middle;cursor:pointer}
+#shellSwatches{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:-2px 0 12px}
+#shellSwatches span{font-size:13px;font-weight:800;color:#f4d35e}
+#shellSwatches button{width:42px;height:42px;border-radius:50%;border:3px solid #fff8;cursor:pointer;padding:0}
+#shellSwatches button.on{border-color:#f4d35e;box-shadow:0 0 0 3px #000,0 0 0 6px #f4d35e}
 #build{font-size:12px;opacity:.75;letter-spacing:1px}
 
 /* Responsive: portrait + landscape (tilt phone either way) */
@@ -147,7 +152,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.49</div>
+<div id="buildStamp" draggable="false">.51</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -180,9 +185,8 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 Rolling start in grid order, 7 car lengths between grid slots. Locked diff, single throttle — hold BRAKE at a stop to reverse. Sound FX (M = volume/mute). Single central seat.</p>
 <p id="controllerHelp"><b>Keys:</b> WASD / arrows drive · hold BRAKE to reverse · Space handbrake · M sound · C camera · V replay · T pace assist · R reset car · Shift+R restart</p>
 <div id="creator">
-<label>Grade roof <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver</option></select></label>
-<label>Body <input id="cBody" type="color" value="#d7263d"></label>
-<label>Wing <input id="cWing" type="color" value="#d7263d"></label>
+<label>Grade wing <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver</option></select></label>
+<label>Shell / body <input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour"></label>
 <label>Accent <input id="cAccent" type="color" value="#f4d35e"></label>
 <label>Number <input id="cNum" type="number" min="1" max="999" value="7"></label>
 <label>Controller <select id="cController"><option value="auto">Auto</option><option value="touch">Touch</option><option value="keyboard">Keyboard</option><option value="ps">PlayStation</option><option value="xbox">Xbox</option></select></label>
@@ -190,6 +194,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 <label>Sensitivity <input id="cSteerSens" type="range" min="0.5" max="2" step="0.1" value="1"></label>
 <label>Livery <select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
 </div>
+<div id="shellSwatches" aria-label="Shell colour presets"><span>Shell:</span></div>
 <div id="mpBox" style="border:1px solid #d4af37;border-radius:10px;padding:10px;margin:10px 0;background:#111c">
 <b style="color:#d4af37">MULTIPLAYER</b>
 <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0">
@@ -202,7 +207,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.49 — loading/camera fix, lite cars intact';
+const BUILD='V8SR demo build 2026-12-28.51 — shell/body colour strong + swatches';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -430,7 +435,7 @@ function numberTexture(num,bg){const cv=document.createElement('canvas');cv.widt
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
 const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4];
-function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??colour,accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
+function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
  const cache=makeCar.cache||(makeCar.cache={geo:{},mat:{},tex:{}});
  const M=(c,r=.85,m)=>{const mm=m===undefined?(r<.6?.8:.15):m;
   return cache.mat[c+'/'+r+'/'+mm]||(cache.mat[c+'/'+r+'/'+mm]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:mm}));};
@@ -459,7 +464,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  rightSideTex.wrapS=THREE.RepeatWrapping; rightSideTex.repeat.x=1; rightSideTex.needsUpdate=true;
  const rightSideMat=new THREE.MeshStandardMaterial({map:rightSideTex,roughness:.5,metalness:.1});
  [[-.60,-Math.PI/2,leftSideMat],[.60,Math.PI/2,rightSideMat]].forEach(([x,rot,mat])=>{const pl=new THREE.Mesh(cache.geo['sidepl30']||(cache.geo['sidepl30']=new THREE.PlaneGeometry(3.0,.58)),mat);pl.position.set(x,.56,-.20);pl.rotation.y=rot;g.add(pl);});
- B(1.02,.08,1.25,GRADE_ROOF[grade],0,1.48,-.45);
+ B(1.02,.08,1.25,colour,0,1.48,-.45); // roof = body colour; grade is on the wing
  [-.48,.48].forEach(x=>{bar(x,.70,.10,x,1.52,-.02,.05,STEEL);bar(x,.70,-1.00,x,1.52,-.95,.05,STEEL);bar(x,.75,.05,x,1.48,-.60,.035,STEEL);bar(x,.75,-.95,x,1.48,-.41,.035,STEEL);});
  bar(-.48,1.50,-.02,.48,1.50,-.02,.05,STEEL);bar(-.48,1.50,-.95,.48,1.50,-.95,.05,STEEL);
  const meshMat=new THREE.MeshStandardMaterial({color:0x2b2f36,wireframe:true,transparent:true,opacity:.85,roughness:.5,metalness:.7});
@@ -532,7 +537,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
    if(b.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
    geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
- g.userData.wheels=wheels;g.userData.colour=colour;return g;}
+ g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;return g;}
 const TOTAL_LAPS=16,FIELD=20,NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215];
 let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
 const keys={};
@@ -707,13 +712,19 @@ const CREATOR_KEY='v8sr_creator_v1';
 let creator={grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){}
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
-function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
- g.value=creator.grade;document.getElementById('cBody').value=creator.body;
- document.getElementById('cWing').value=creator.wing;document.getElementById('cAccent').value=creator.accent;
+const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
+function markShellSwatch(){document.querySelectorAll('#shellSwatches button').forEach(b=>b.classList.toggle('on',b.dataset.colour===creator.body.toLowerCase()));}
+function wireShellSwatches(){const box=document.getElementById('shellSwatches');if(!box||box.dataset.wired)return;box.dataset.wired='1';
+ SHELL_PRESETS.forEach(col=>{const b=document.createElement('button');b.type='button';b.dataset.colour=col;b.style.background=col;b.title='Shell '+col;b.setAttribute('aria-label','Shell colour '+col);
+  b.onclick=()=>{creator.body=col;document.getElementById('cBody').value=col;saveCreator();markShellSwatch();};box.appendChild(b);});
+ document.getElementById('cBody').addEventListener('input',e=>{creator.body=e.target.value;saveCreator();markShellSwatch();});}
+function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;wireShellSwatches();
+ g.value=creator.grade;document.getElementById('cBody').value=creator.body;markShellSwatch();
+document.getElementById('cAccent').value=creator.accent;
  document.getElementById('cNum').value=creator.num;document.getElementById('cLivery').value=creator.livery;
  document.getElementById('build').textContent=BUILD;}
 function readCreatorUI(){creator={grade:+document.getElementById('cGrade').value,
- body:document.getElementById('cBody').value,wing:document.getElementById('cWing').value,
+ body:document.getElementById('cBody').value,wing:'#d7263d',
  accent:document.getElementById('cAccent').value,
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
  livery:document.getElementById('cLivery').value};saveCreator();}
@@ -732,12 +743,21 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   lite.scale.setScalar(scale);
   lite.position.set(-centre.x*scale,-box.min.y*scale,-centre.z*scale+.12);
   const tint=new THREE.Color(mesh.userData.colour??0xffffff);
+  const gradeColour=new THREE.Color(GRADE_ROOF[mesh.userData.grade]??GRADE_ROOF[0]); // white/yellow/blue/red/silver
   lite.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;
    const mats=Array.isArray(n.material)?n.material:[n.material];
    const tinted=mats.map(m=>{if(!m||!m.color)return m;
-    const hsl={};m.color.getHSL(hsl);if(hsl.l<.18||hsl.l>.92)return m;
-    const key=m.uuid+'/'+tint.getHexString();
-    if(!liteTintCache.has(key)){const cm=m.clone();cm.color=m.color.clone().lerp(tint,.55);liteTintCache.set(key,cm);}
+    if(m.name==='Reflective2A2D57'){ // lite wing material (only wing meshes use it)
+     const key='wing/'+gradeColour.getHexString();
+     if(!liteTintCache.has(key)){const cm=m.clone();cm.color=gradeColour.clone();cm.metalness=.15;cm.roughness=.45;liteTintCache.set(key,cm);}
+     return liteTintCache.get(key);}
+    if(m.map||m.name==='Reflective191919')return m; // tyres (textured) + black trim stay
+    const isShell=m.name==='Reflective773073'||m.name==='Standard773073'; // purple shell panels
+    const key=(isShell?'shell/':'body/')+m.uuid+'/'+tint.getHexString();
+    if(!liteTintCache.has(key)){const cm=m.clone();
+     cm.color=isShell?tint.clone():m.color.clone().lerp(tint,.88); // .51 strong: shell exact, chassis/panels 88%
+     cm.metalness=Math.min(cm.metalness??.2,.25);cm.roughness=Math.max(cm.roughness??.45,.38);
+     liteTintCache.set(key,cm);}
     return liteTintCache.get(key);});
    n.material=Array.isArray(n.material)?tinted:tinted[0];}});
   const litePivots=[]; // .49: NO wheel split — lite model intact, baked wheels static
@@ -751,7 +771,7 @@ function setupRace(){if(paused)togglePause();resultsFromReplay=false;hideResults
  const order=[];for(let i=1;i<FIELD;i++)order.push(i);order.splice(11,0,0);
  order.forEach((di,slot)=>{const grade=di===0?creator.grade:Math.min(4,Math.floor(slot/5));
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
-  const mesh=di===0?makeCar(colour,creator.num,grade,{wingColour:parseInt(creator.wing.slice(1),16),
+  const mesh=di===0?makeCar(colour,creator.num,grade,{
    accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
    :makeCar(colour,NUMS[di],grade);scene.add(mesh);
   cars.push({di,slot,mesh,s:-Math.floor(slot/2)*GRID_GAP,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-Math.floor(slot/2)*GRID_GAP,
