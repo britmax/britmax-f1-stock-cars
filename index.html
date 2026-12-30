@@ -141,7 +141,7 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.34</div>
+<div id="buildStamp" draggable="false">.35</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -189,7 +189,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.34 — bump/spin physics, equal-mass momentum';
+const BUILD='V8SR demo build 2026-12-28.35 — bump/spin physics, equal-mass momentum';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -368,7 +368,7 @@ function buildWorld(){const world=new THREE.Group();scene.add(world);
  const pp=trackPoint(0,HALF_W+5),podium=new THREE.Group();podium.position.set(pp.px,0,pp.pz);
  podium.add(box(3.4,3.2,3.4,0x3c4148,0,1.6,0));podium.add(box(4,.3,4,0xc9a227,0,3.35,0));
  podium.add(box(.55,1.5,.4,0x222831,0,4.25,0));
- const head=new THREE.Mesh(new THREE.SphereGeometry(.34,14,12),mat(0xd9a37e));head.position.y=5.3;podium.add(head);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.35,14,12),mat(0xd9a37e));head.position.y=5.3;podium.add(head);
  flagMat=new THREE.MeshBasicMaterial({color:0x1d9e42,side:THREE.DoubleSide});
  flagMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.5),flagMat);flagMesh.position.set(-1.55,5.35,0);podium.add(flagMesh);
  podium.rotation.y=pp.angle+Math.PI;world.add(podium);
@@ -434,7 +434,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  B(1.18,.52,1.30,colour,0,.66,-1.35);B(.95,.16,.95,colour,0,.98,-1.55,-.18);
  B(.95,.28,.90,colour,0,.80,.55,.10);B(.85,.22,1.00,colour,0,.66,1.35,.16);
  B(.70,.16,.70,colour,0,.52,1.95,.12);B(.18,.04,1.90,accent,0,.82,1.15,.14);
- B(.68,.34,.10,DARK,0,.44,2.18);B(.50,.20,.55,DARK,0,.98,.85);B(.56,.06,.62,STEEL,0,1.10,.85);
+ B(.68,.35,.10,DARK,0,.44,2.18);B(.50,.20,.55,DARK,0,.98,.85);B(.56,.06,.62,STEEL,0,1.10,.85);
  [-.56,.56].forEach(x=>B(.07,.58,3.30,colour,x,.56,-.20));
  const sideTexKey=num+'_'+colour+'_'+accent+'_'+livery;
  const sideTex=cache.tex[sideTexKey]||(cache.tex[sideTexKey]=sideTexture(num,'#'+new THREE.Color(colour).getHexString(),'#'+new THREE.Color(accent).getHexString(),livery));
@@ -443,7 +443,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  rightSideTex.wrapS=THREE.RepeatWrapping; rightSideTex.repeat.x=1; rightSideTex.needsUpdate=true;
  const rightSideMat=new THREE.MeshStandardMaterial({map:rightSideTex,roughness:.5,metalness:.1});
  [[-.60,-Math.PI/2,leftSideMat],[.60,Math.PI/2,rightSideMat]].forEach(([x,rot,mat])=>{const pl=new THREE.Mesh(cache.geo['sidepl30']||(cache.geo['sidepl30']=new THREE.PlaneGeometry(3.0,.58)),mat);pl.position.set(x,.56,-.20);pl.rotation.y=rot;g.add(pl);});
- B(1.02,.08,1.25,GRADE_ROOF[grade],0,1.54,-.45);
+ B(1.02,.08,1.25,GRADE_ROOF[grade],0,1.48,-.45);
  [-.48,.48].forEach(x=>{bar(x,.70,.10,x,1.52,-.02,.05,STEEL);bar(x,.70,-1.00,x,1.52,-.95,.05,STEEL);bar(x,.75,.05,x,1.48,-.60,.035,STEEL);bar(x,.75,-.95,x,1.48,-.35,.035,STEEL);});
  bar(-.48,1.50,-.02,.48,1.50,-.02,.05,STEEL);bar(-.48,1.50,-.95,.48,1.50,-.95,.05,STEEL);
  const meshMat=new THREE.MeshStandardMaterial({color:0x2b2f36,wireframe:true,transparent:true,opacity:.85,roughness:.5,metalness:.7});
@@ -455,7 +455,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  const sw=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,7,18),M(DARK,.7));sw.position.set(0,.98,-.05);sw.rotation.x=-.55;g.add(sw);
  B(2.35,.18,.09,STEEL,0,.38,2.38);B(2.35,.09,.08,STEEL,0,.70,2.36);
  [-1.10,-.55,0,.55,1.10].forEach(x=>bar(x,.32,2.38,x,.74,2.36,.04,STEEL));
- [-.95,.95].forEach(x=>{bar(x,.70,2.36,x*.55,.72,1.60,.04,STEEL);bar(x,.34,2.38,x*.55,.36,1.60,.04,STEEL);bar(x*1.16,.70,2.36,x,.78,2.02,.04,STEEL);});
+ [-.95,.95].forEach(x=>{bar(x,.70,2.36,x*.55,.72,1.60,.04,STEEL);bar(x,.35,2.38,x*.55,.36,1.60,.04,STEEL);bar(x*1.16,.70,2.36,x,.78,2.02,.04,STEEL);});
  bar(-.92,.38,1.45,.92,.38,1.45,.06,STEEL);bar(-.90,.48,-1.45,.90,.48,-1.45,.07,STEEL);
  // .31 ladder chassis, side fenders, 5-point cage, aluminium panels (Gemini-built, Brit-Max checked)
  [-.52,.52].forEach(x=>bar(x,.30,-1.9,x,.30,2.1,.05,STEEL));
@@ -468,9 +468,9 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  [-.55,.55].forEach(x=>{bar(x,.38,1.45,x*.8,.58,.85,.04,ALU);bar(x*1.15,.72,1.15,x,.40,1.45,.04,0x1d4e89);bar(x,.48,-1.45,x*.8,.62,-.85,.04,ALU);bar(x*1.15,.74,-1.15,x,.50,-1.45,.04,ALU);});
  [-1.24,1.24].forEach(x=>{B(.07,.16,2.90,STEEL,x,.40,-.50);bar(x,.74,.95,x,.74,-1.95,.04,STEEL);[-1.95,-1.0,0,.95].forEach(z=>bar(x,.36,z,x,.74,z,.035,STEEL));bar(x,.45,-1.95,x*.60,.48,-1.60,.04,STEEL);bar(x,.45,.95,x*.62,.48,.70,.04,STEEL);});
  B(1.30,.82,.12,colour,0,.68,-1.98);[-.66,.66].forEach(x=>B(.10,.82,.50,colour,x,.68,-1.80));
- B(2.35,.18,.09,STEEL,0,.38,-2.34);B(2.35,.09,.08,STEEL,0,.70,-2.33);
- [-1.10,-.55,0,.55,1.10].forEach(x=>bar(x,.32,-2.34,x,.74,-2.33,.04,STEEL));
- [-.95,.95].forEach(x=>{bar(x,.70,-2.33,x*.55,.72,-1.70,.04,STEEL);bar(x,.34,-2.34,x*.55,.36,-1.70,.04,STEEL);});
+ B(2.35,.18,.09,STEEL,0,.38,-2.35);B(2.35,.09,.08,STEEL,0,.70,-2.33);
+ [-1.10,-.55,0,.55,1.10].forEach(x=>bar(x,.32,-2.35,x,.74,-2.33,.04,STEEL));
+ [-.95,.95].forEach(x=>{bar(x,.70,-2.33,x*.55,.72,-1.70,.04,STEEL);bar(x,.35,-2.35,x*.55,.36,-1.70,.04,STEEL);});
  bar(.55,.70,1.0,.80,.30,.45,.035,STEEL);bar(.58,.62,.7,.80,.30,.45,.035,STEEL);
  const exh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.9,10),M(ALU,.3));exh.rotation.x=Math.PI/2;exh.position.set(.80,.28,-.20);g.add(exh);
  const muff=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.75,12),M(ALU,.35));muff.rotation.x=Math.PI/2;muff.position.set(.80,.28,-.80);g.add(muff);
@@ -491,7 +491,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=opts.wingColour??col
  const leftWingMat=new THREE.MeshStandardMaterial({map:wingTex,roughness:.45,metalness:.1});
  const rightWingTex=wingTex.clone();rightWingTex.wrapS=THREE.RepeatWrapping;rightWingTex.repeat.x=1;rightWingTex.needsUpdate=true;
  const rightWingMat=new THREE.MeshStandardMaterial({map:rightWingTex,roughness:.45,metalness:.1});
- const wing=new THREE.Group();wing.position.set(0,1.90,-.65);wing.rotation.x=.48;g.add(wing);
+ const wing=new THREE.Group();wing.position.set(0,1.78,-.70);wing.rotation.x=.55;g.add(wing);
  const wp=new THREE.Mesh(cache.geo['wp30']||(cache.geo['wp30']=new THREE.BoxGeometry(2.55,.06,2.10)),P(wingColour));wing.add(wp);
  const lip=new THREE.Mesh(cache.geo['wlip30']||(cache.geo['wlip30']=new THREE.BoxGeometry(2.55,.10,.18)),P(accent));lip.position.set(0,.04,1.00);wing.add(lip);
  const flap=new THREE.Mesh(cache.geo['wfl30']||(cache.geo['wfl30']=new THREE.BoxGeometry(2.55,.06,.55)),P(accent));flap.position.set(0,.14,-.95);flap.rotation.x=.35;wing.add(flap);
@@ -874,7 +874,7 @@ function updatePlayer(dt){const gp=gamepadInput();
   if(Math.abs(driftAng)>.45&&!hand)yawTarget*=.5; // tyres saturated: nose stops winding on
   if(Math.abs(driftAng)>.65&&!hand)player.yawRate*=Math.exp(-3.2*h); // catchable, not a guaranteed spin
   const yawGrip=(onInfield?2.0:3.6)*(hand?.6:1); // faster yaw response = easier turn-in
-  if(Math.abs(player.yawRate)>1.05){ // .34 impact spin persists, countersteer helps
+  if(Math.abs(player.yawRate)>1.05){ // .35 impact spin persists, countersteer helps
    player.yawRate*=Math.exp(-1.1*h);player.yawRate+=yawTarget*.35*h;}
   else player.yawRate=lerp(player.yawRate,yawTarget,1-Math.pow(Math.exp(-yawGrip),h));
   player.yaw+=player.yawRate*h;
@@ -927,7 +927,7 @@ function aiTargetSpeed(c){let top=(trackPoint(c.s+26,0).curve?23:37)*c.skill;
    top=Math.min(top,o.v+1.5);
    if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*0.18,-5.6,5.6);}}
  return Math.max(0,top);}
-function updateAI(c,dt){ // .34 omega spin: psi=trackAngle-yaw so psi-=omega*dt
+function updateAI(c,dt){ // .35 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  c.psi-=c.omega*dt;c.omega*=Math.exp(-(Math.abs(c.psi)>.5?1.1:1.9)*dt);
  if(Math.abs(c.psi)>.45)c.v*=Math.exp(-1.8*dt); // sideways scrub
  c.x=clamp(c.x+c.latV*dt,-HALF_W-11,HALF_W-.9);c.latV*=Math.exp(-2.4*dt);
@@ -959,7 +959,7 @@ function moveCarWorld(c,dx,dz){ // returns unapplied lateral metres (fence clamp
  c.total+=dTotal;const wantX=c.x+dLat;
  c.x=clamp(wantX,-HALF_W-11,HALF_W-.9);syncS(c);
  return wantX-c.x;} // >0 means fence stopped outward move
-function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0); // .34 heading != velocity
+function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0); // .35 heading != velocity
  const lon=vx*p.tx+vz*p.tz,lat=vx*p.rx+vz*p.rz;
  c.v=clamp(lon,0,42);c.latV=clamp(lat,-12,12);} // psi untouched, slide in latV
 function contact(dt){let playerMoved=false;
@@ -992,7 +992,7 @@ function contact(dt){let playerMoved=false;
   if(iter>0)continue; // impulse once; later iterations only separate
   const rel=(pb.vx-pa.vx)*nx+(pb.vz-pa.vz)*nz;
   if(rel<0){if(a===player||b===player)SFX.thud(-rel);if((a===player||b===player)&&-rel>2.5)markIncident('contact');
-   // .34 equal-mass rigid impulse: J with angular term, tau=r x n (yaw+ nose left)
+   // .35 equal-mass rigid impulse: J with angular term, tau=r x n (yaw+ nose left)
    const pcx=(pa.px+pb.px)/2,pcz=(pa.pz+pb.pz)/2;
    const tauA=(pcx-pa.px)*nz-(pcz-pa.pz)*nx,tauB=(pcx-pb.px)*nz-(pcz-pb.pz)*nx;
    const J=-(1.10)*rel/(2+(tauA*tauA+tauB*tauB)/2.4); // e=.10, I/m=2.4
@@ -1011,7 +1011,7 @@ function contact(dt){let playerMoved=false;
   if(lonN>.7){const front=b,rear=a;
    const pushing=rear===player?keys.up:(rear.targetV||0)>front.v+.5;
    if(pushing&&rel<1&&rear.v>=front.v-.5){
-    const amt=Math.min(3.0*dt,Math.max(0,rear.v-front.v)*.5+.02); // .34 push moves them
+    const amt=Math.min(3.0*dt,Math.max(0,rear.v-front.v)*.5+.02); // .35 push moves them
     bumpSpeed(front,amt);bumpSpeed(rear,-amt*.5);
     const offset=front.x-rear.x;
     if(Math.abs(offset)>.25){const sgn=Math.sign(offset);
