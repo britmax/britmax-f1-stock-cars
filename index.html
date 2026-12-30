@@ -147,7 +147,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.45</div>
+<div id="buildStamp" draggable="false">.46</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -202,7 +202,7 @@ Rolling start in grid order, 7 car lengths between grid slots. Locked diff, sing
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.45 — lite car wheels aligned, fallback wheels hidden';
+const BUILD='V8SR demo build 2026-12-28.46 — floodlighting, brighter track and cars';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -226,19 +226,19 @@ function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0;
  else{const a=-Math.PI/2-(d-2*STRAIGHT-CURVE)/RADIUS;cx=-HALF_STRAIGHT+Math.cos(a)*RADIUS;cz=Math.sin(a)*RADIUS;tx=Math.sin(a);tz=-Math.cos(a);curve=1;}
  const rx=-tz,rz=tx;return{px:cx+rx*x,pz:cz+rz*x,tx,tz,rx,rz,curve,angle:Math.atan2(tx,tz)};}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8da1b2);scene.fog=new THREE.Fog(0x8da1b2,220,520);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x6b7f92);scene.fog=new THREE.Fog(0x6b7f92,220,520);
 const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.1,900);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
+renderer.toneMappingExposure=1.35;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdbe3ed,0x3d3224,0.9));
-const sun=new THREE.DirectionalLight(0xffe3c0,1.8);
+scene.add(new THREE.HemisphereLight(0xe8f0f8,0x6b5638,1.25));
+const sun=new THREE.DirectionalLight(0xffe3c0,0.85);
 sun.position.set(120,85,45);
 sun.castShadow=true;
 sun.shadow.mapSize.width=2048;
@@ -396,8 +396,9 @@ function buildWorld(){const world=new THREE.Group();scene.add(world);
  for(let i=0;i<8;i++){const p=trackPoint(i/8*LAP,HALF_W+9);
   const pole=box(.41,16,.41,0x44484e,p.px,8,p.pz);pole.castShadow=true;world.add(pole);
   const floodHead=new THREE.Mesh(new THREE.BoxGeometry(3.4,1,.4),
-   new THREE.MeshStandardMaterial({color:0xfff6c9,emissive:0xffeb99,emissiveIntensity:0.8,roughness:0.2}));
-  floodHead.position.set(p.px,16.2,p.pz);floodHead.rotation.y=p.angle+Math.PI/2;world.add(floodHead);}}
+   new THREE.MeshStandardMaterial({color:0xfff6c9,emissive:0xffeb99,emissiveIntensity:4.0,roughness:0.2}));
+  floodHead.position.set(p.px,16.2,p.pz);floodHead.rotation.y=p.angle+Math.PI/2;world.add(floodHead);
+  const flood=new THREE.SpotLight(0xfff2d8,2400,110,1.05,0.65,2);flood.position.set(p.px,16.2,p.pz);const ft=trackPoint(i/8*LAP,0);flood.target.position.set(ft.px,0,ft.pz);world.add(flood);world.add(flood.target);}}
 function sideTexture(num, bodyCss, accentCss, livery) {
  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 288; const g = cv.getContext('2d');
  g.fillStyle = bodyCss; g.fillRect(0, 0, 1024, 288);
