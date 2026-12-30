@@ -229,7 +229,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.64 — grade packs on rolling start';
+const BUILD='V8SR demo build 2026-12-28.65 — Brandon International Speedway';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -277,7 +277,13 @@ const TRACKS={
  sheffield:{id:'sheffield',name:'Sheffield',surface:'shale',halfStraight:(361-2*Math.PI*27)/4,radius:27,halfW:8,bank:0,grip:5.2,yawGrip:3.05,aiCurve:22,aiStraight:36,
   desc:'Loose shale oval (361m), counter-clockwise, no inner wall.'},
  northampton:{id:'northampton',name:'Northampton',surface:'shale',halfStraight:(396-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
-  desc:'Loose shale oval (396m), counter-clockwise, no inner wall.'}};
+  desc:'Loose shale oval (396m), counter-clockwise, no inner wall.'},
+ /* .65 Brandon International Speedway (Gemini briefed; invented
+    helpers/geometry/scales rejected, director design integrated):
+    dirt/loose-shale 384m oval, covered grandstand one side,
+    smaller uncovered tiered stand opposite, black/yellow Armco. */
+ brandon:{id:'brandon',name:'Brandon International Speedway',surface:'shale',halfStraight:(384-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.25,yawGrip:3.08,aiCurve:23,aiStraight:37,
+  desc:'Dirt / loose shale oval (384m), black and yellow Armco, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
@@ -394,11 +400,12 @@ function tarmacTexture(){
  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  return t;
 }
-function armcoTexture(){
+function armcoTexture(brandon=false){
  const cv=document.createElement('canvas');cv.width=256;cv.height=256;const g=cv.getContext('2d');
- g.fillStyle='#858d96';g.fillRect(0,0,256,256);
+ if(brandon){g.fillStyle='#111214';g.fillRect(0,0,128,256);g.fillStyle='#f2c200';g.fillRect(128,0,128,256);}
+ else{g.fillStyle='#858d96';g.fillRect(0,0,256,256);}
  for(let i=0;i<300;i++){
-  g.fillStyle=i%2===0?'rgba(110,116,122,0.18)':'rgba(150,158,166,0.18)';
+  g.fillStyle=brandon?(i%2===0?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.10)'):(i%2===0?'rgba(110,116,122,0.18)':'rgba(150,158,166,0.18)');
   g.fillRect(Math.random()*256,0,1.5+Math.random()*3,256);
  }
  g.fillStyle='#3a3e44';g.fillRect(0,0,4,256);g.fillRect(252,0,4,256);
@@ -486,12 +493,13 @@ function buildWorld(){
   armcoGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   armcoGeo.setIndex(idx);
   armcoGeo.computeVertexNormals();
+  const brandonArmco=TRACK.id==='brandon';
   const armcoMesh=new THREE.Mesh(armcoGeo,new THREE.MeshStandardMaterial({
-   map:armcoTexture(),metalness:0.85,roughness:0.45,side:THREE.DoubleSide}));
+   map:armcoTexture(brandonArmco),metalness:brandonArmco?0.25:0.85,roughness:brandonArmco?0.55:0.45,side:THREE.DoubleSide}));
   armcoMesh.castShadow=true;armcoMesh.receiveShadow=true;world.add(armcoMesh);
   const postCount=Math.floor(LAP/4);
   const postInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.18,1.15,0.18),
-   new THREE.MeshStandardMaterial({color:0x3a3f45,metalness:0.8,roughness:0.5}),postCount);
+   new THREE.MeshStandardMaterial({color:brandonArmco?0xffffff:0x3a3f45,metalness:brandonArmco?0.25:0.8,roughness:0.5}),postCount);
   postInst.castShadow=true;postInst.receiveShadow=true;
   const dummy=new THREE.Object3D();
   for(let i=0;i<postCount;i++){
@@ -500,8 +508,10 @@ function buildWorld(){
    dummy.rotation.y=tp.angle+Math.PI/2;
    dummy.updateMatrix();
    postInst.setMatrixAt(i,dummy.matrix);
+   if(brandonArmco)postInst.setColorAt(i,new THREE.Color(i%2?0xf2c200:0x111214));
   }
   postInst.instanceMatrix.needsUpdate=true;
+  if(brandonArmco&&postInst.instanceColor)postInst.instanceColor.needsUpdate=true;
   world.add(postInst);
  }
  const sp=trackPoint(0,0),line=box(HALF_W*2,.05,1.4,0xd8d8d2,sp.px,sp.y+.03,sp.pz);line.receiveShadow=true;line.rotation.y=sp.angle+Math.PI/2;world.add(line);
@@ -520,6 +530,16 @@ function buildWorld(){
   const stand2=box(Math.min(84,standW),12,9,0x353b42,0,6,RADIUS+HALF_W+24);stand2.castShadow=true;stand2.receiveShadow=true;world.add(stand2);
   const roof2=box(Math.min(84,standW)+4,1,12,0x525a66,0,12.4,RADIUS+HALF_W+24);roof2.castShadow=true;world.add(roof2);
   for(let i=0;i<160;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*8,RADIUS+HALF_W+19.2));}
+ if(TRACK.id==='brandon'){ // smaller uncovered stand opposite the covered grandstand
+  const bw=Math.min(64,standW*.75),bz=RADIUS+HALF_W+25;
+  const back=box(bw,7.5,7,0x2e333a,0,3.75,bz);back.castShadow=true;back.receiveShadow=true;world.add(back);
+  for(let t=0;t<4;t++){const step=box(bw,.7,1.7,t%2?0x454c55:0x59616b,0,1+t*1.35,bz-4.4+t*1.5);
+   step.castShadow=true;step.receiveShadow=true;world.add(step);}
+  const fascia=box(bw,.9,.3,0xf2c200,0,7.1,bz-3.65);world.add(fascia);
+  for(let i=0;i<180;i++){const t=Math.floor(Math.random()*4);
+   world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),
+    -(bw/2-3)+Math.random()*(bw-6),1.75+t*1.35,bz-4.4+t*1.5));}
+  const gFascia=box(standW,1,.3,0xf2c200,0,12.1,-RADIUS-HALF_W-19.35);world.add(gFascia);}
  const sponsorTex=(txt,bg,fg)=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=192;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,192);g.fillStyle=fg;g.font='900 82px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,96);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;};
  const sponsors=[sponsorTex('BRITMAX PRODUCTIONS','#0a0a0a','#d4af37'),sponsorTex('BRITMAX SUPER SPORTS','#101820','#ffffff'),sponsorTex('V8SR','#852024','#ffffff')];
  for(let i=0;i<26;i++){const p=trackPoint(i/26*LAP,HALF_W+4.2);
