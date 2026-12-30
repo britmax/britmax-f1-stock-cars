@@ -164,7 +164,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="lapPosPill" class="panel green" draggable="false">LAP 1/16 · P12/20 · FORMATION</div>
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.60</div>
+<div id="buildStamp" draggable="false">.61</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -229,7 +229,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.60 — unlocked, track dropdown, clean UI';
+const BUILD='V8SR demo build 2026-12-28.61 — contact realism, no billiard ball';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -1195,7 +1195,7 @@ function contact(dt){let playerMoved=false;
    if(overlap<pen){pen=overlap;nx=ax;nz=az;}}
   if(!hit)continue;
   if(dx*nx+dz*nz<0){nx=-nx;nz=-nz;} // normal a -> b
-  pen+=.02; // rest touching, not overlapping
+  pen+=.005; // .61 rest touching, minimal pop
   // equal separation; fence-clamped share transfers to the other car
   const shortA=moveCarWorld(a,-nx*pen/2,-nz*pen/2);
   const shortB=moveCarWorld(b,nx*pen/2,nz*pen/2);
@@ -1208,13 +1208,25 @@ function contact(dt){let playerMoved=false;
    // .41 equal-mass rigid impulse: J with angular term, tau=r x n (yaw+ nose left)
    const pcx=(pa.px+pb.px)/2,pcz=(pa.pz+pb.pz)/2;
    const tauA=(pcx-pa.px)*nz-(pcz-pa.pz)*nx,tauB=(pcx-pb.px)*nz-(pcz-pb.pz)*nx;
-   const J=-(1.08)*rel/(2+(tauA*tauA+tauB*tauB)/3.0); // e=.08, I/m=3.0 heavier
-   const dOmA=-tauA*J/3.0,dOmB=tauB*J/3.0;
-   const vax=pa.vx-J*nx,vaz=pa.vz-J*nz,vbx=pb.vx+J*nx,vbz=pb.vz+J*nz;
+   /* .61 contact realism (Gemini briefed; generic constants rejected,
+      director constants checked): steel bumpers/nerf rails are near-dead
+      (e~0), impulse soft-capped so a hit shoves over repeated contact
+      substeps instead of one billiard velocity swap, tangential friction
+      stops frictionless sliding, spin delta capped. Equal/opposite both
+      cars, I/m=3.0, separation above still prevents ghosting. */
+   const closing=-rel,rest=closing<2?0:.02;
+   const denom=2+(tauA*tauA+tauB*tauB)/3.0;
+   const Jraw=(1+rest)*closing/denom;
+   const J=Math.min(Jraw,46*dt+.04); // rate cap ~46m/s²: hit spreads over ~40-90ms of contact substeps
+   const tx=-nz,tz=nx,relT=(pb.vx-pa.vx)*tx+(pb.vz-pa.vz)*tz;
+   const Jt=clamp(-relT/denom*.35,-.45*J,.45*J); // Coulomb-style friction
+   const dOmA=clamp(-tauA*J/3.0*.8,-.12,.12),dOmB=clamp(tauB*J/3.0*.8,-.12,.12);
+   const vax=pa.vx-J*nx-Jt*tx,vaz=pa.vz-J*nz-Jt*tz;
+   const vbx=pb.vx+J*nx+Jt*tx,vbz=pb.vz+J*nz+Jt*tz;
    for(const[c,vx,vz,dOm]of[[a,vax,vaz,dOmA],[b,vbx,vbz,dOmB]]){
     if(c===player){c.vx=vx;c.vz=vz;c.v=Math.hypot(vx,vz);
-     c.yawRate=clamp(c.yawRate+dOm,-3.2,3.2);}
-    else{setAIVelocity(c,vx,vz);c.omega=clamp(c.omega+dOm,-3.2,3.2);
+     c.yawRate=clamp(c.yawRate+dOm,-2.4,2.4);}
+    else{setAIVelocity(c,vx,vz);c.omega=clamp(c.omega+dOm,-2.4,2.4);
      if(Math.abs(c.omega)>1.1)c.spin=clamp(Math.abs(c.omega)*.45,.4,1.4);}}
    const lonA=Math.abs(nx*Math.sin(pa.yaw)+nz*Math.cos(pa.yaw));
    if(lonA>.7){if(a===player||b===player)msg('Contact! Bumper on — push them wide.');}
@@ -1224,13 +1236,13 @@ function contact(dt){let playerMoved=false;
   if(lonN>.7){const front=b,rear=a;
    const pushing=rear===player?keys.up:(rear.targetV||0)>front.v+.5;
    if(pushing&&rel<1&&rear.v>=front.v-.5){
-    const amt=Math.min(3.0*dt,Math.max(0,rear.v-front.v)*.5+.02); // .41 push moves them
-    bumpSpeed(front,amt);bumpSpeed(rear,-amt*.5);
+    const amt=Math.min(1.8*dt,Math.max(0,rear.v-front.v)*.35+.01); // .61 gentler sustained push
+    bumpSpeed(front,amt);bumpSpeed(rear,-amt*.75);
     const offset=front.x-rear.x;
     if(Math.abs(offset)>.25){const sgn=Math.sign(offset);
-     if(front===player)front.yawRate=clamp(front.yawRate+sgn*amt*.10,-3.2,3.2);
-     else{front.omega=clamp(front.omega+sgn*amt*.10,-3.2,3.2);
-      front.latV=clamp(front.latV+sgn*amt*1.5,-12,12);}}}}}}
+     if(front===player)front.yawRate=clamp(front.yawRate+sgn*amt*.06,-2.4,2.4);
+     else{front.omega=clamp(front.omega+sgn*amt*.06,-2.4,2.4);
+      front.latV=clamp(front.latV+sgn*amt*.9,-12,12);}}}}}}
  if(playerMoved)fencePlayer(projectPlayer());}
 function triggerYellow(label){if(phase!=='racing'||flag==='yellow')return;
  setFlag('yellow',label);yellowTimer=6;markIncident('yellow');msg('Yellow waved — slow to 5 mph, no overtaking, prepare to stop.');}
