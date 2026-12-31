@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.95</div>
+<div id="buildStamp" draggable="false">.96</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.95 — Aldershot white line and tyre boundary';
+const BUILD='V8SR demo build 2026-12-28.96 — Sod All Top banked dirt, rugby pitch';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -366,8 +366,23 @@ const TRACKS={
   desc:'Loose shale oval (modelled 320m), counter-clockwise, no inner wall.'},
  birmingham:{id:'birmingham',name:'Birmingham Wheels',surface:'tarmac',halfStraight:(330-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.03,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:36,
   desc:'Tarmac oval (330m) with wide open bends, counter-clockwise, no inner wall.'},
- bradford:{id:'bradford',name:'Bradford Odsal',surface:'shale',halfStraight:(390-2*Math.PI*31)/4,radius:31,halfW:9,bank:.08,grip:5.3,yawGrip:3.1,aiCurve:23,aiStraight:38,
-  desc:'Wide banked loose shale bowl (modelled 390m), counter-clockwise, no inner wall.'},
+ /* .96 Sod All Top replaces Bradford Odsal (Gemini briefed; its
+    invented len/lites schema, track.id anchor, box(mat-as-colour)
+    signature, single-post H and truncated patch rejected, director
+    constants integrated). Richard: football-pitch Sketchfab
+    reference, convert inner pitch to rugby, dirt track with
+    banking, call it Sod All Top (play on Odsal Top, real track
+    gone), replace Bradford. Exact Sketchfab asset NOT copied
+    (licence/tris not shown on fetched page). LITE rule (Richard,
+    31 Dec): lite versions of each track and stadium — visible
+    bowl only, heavy unseen exterior stripped, instanced crowd.
+    Internal id 'bradford' kept for saved-state compatibility.
+    Dirt/loose shale 390m exact, R31, halfW9, bank .12; straights
+    97.61m each; grade-pack back row leaves 215.2m clear. Rugby
+    pitch 104x40m: corners (52,20) sit 20.3m from bend centres
+    x=+-48.805, inside 22m inner bend radius. CCW, no inner wall. */
+ bradford:{id:'bradford',name:'Sod All Top',surface:'shale',halfStraight:(390-2*Math.PI*31)/4,radius:31,halfW:9,bank:.12,grip:5.3,yawGrip:3.1,aiCurve:23,aiStraight:38,
+  desc:'Banked dirt / loose shale oval (390m) around a rugby pitch, small town stadium, counter-clockwise, no inner wall.'},
  ipswich:{id:'ipswich',name:'Ipswich Foxhall',surface:'tarmac',halfStraight:(382-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.45,yawGrip:3.42,aiCurve:26,aiStraight:38,
   desc:'Fast tarmac oval (382m), counter-clockwise, no inner wall.'},
  scunthorpe:{id:'scunthorpe',name:'Scunthorpe',surface:'shale',halfStraight:(300-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
@@ -976,7 +991,7 @@ function buildWorld(){
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
@@ -1471,6 +1486,71 @@ function buildWorld(){
   const scoreSign=new THREE.Mesh(new THREE.PlaneGeometry(16,2),
    new THREE.MeshStandardMaterial({map:signTex,roughness:.6}));
   scoreSign.position.set(0,14.2,.35);scoreG.add(scoreSign);world.add(scoreG);}
+
+
+ if(TRACK.id==='bradford'){ // .96 Sod All Top lite small town stadium, rugby pitch
+  // LITE: visible bowl only, no exterior shell. Stand fronts
+  // |z|=56.3 clear of boards (44.2) and flood towers (49).
+  const signTex=(()=>{const cv=document.createElement('canvas');cv.width=1536;cv.height=192;
+   const g=cv.getContext('2d');g.fillStyle='#5b2d16';g.fillRect(0,0,1536,192);
+   g.strokeStyle='#f2c200';g.lineWidth=8;g.strokeRect(12,12,1512,168);
+   g.fillStyle='#ffffff';g.font='900 118px Arial';g.textAlign='center';g.textBaseline='middle';
+   g.fillText('SOD ALL TOP',768,100);
+   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+  const sodStand=(side,len,tiers,crowdN,roofed)=>{
+   const g=new THREE.Group();
+   g.position.set(0,0,side*(RADIUS+HALF_W+24));g.rotation.y=side>0?0:Math.PI;
+   const front=box(len,2.6,.8,0x3a332a,0,1.3,-7.2);front.receiveShadow=true;g.add(front);
+   for(let t=0;t<tiers;t++){const tier=box(len,1.0,1.55,t%3===0?0x7a4a21:(t%3===1?0x59636f:0x454c55),
+     0,2.8+t*1.02,-6+t*1.4);tier.receiveShadow=true;g.add(tier);}
+   const back=box(len,2.6+tiers*1.02,.6,0x2e2a24,0,(2.6+tiers*1.02)/2,7.6);
+   back.receiveShadow=true;g.add(back);
+   [-1,1].forEach(e=>{const w=box(.8,2.6+tiers*1.02,15,0x35302a,e*(len/2-.4),(2.6+tiers*1.02)/2,0);
+    w.castShadow=true;g.add(w);});
+   if(roofed){for(let i=0;i<6;i++){const post=box(.4,11,.4,0x22262c,-len/2+5+i*(len-10)/5,5.5,-6.6);
+     post.castShadow=true;g.add(post);}
+    const roof=box(len+3,.55,16,0x4a4238,0,11.2,.2);roof.rotation.x=.07;
+    roof.castShadow=true;g.add(roof);
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(64,2.0),
+     new THREE.MeshStandardMaterial({map:signTex,roughness:.6}));
+    sign.position.set(0,1.7,-7.65);sign.rotation.y=Math.PI;g.add(sign);}
+   const dummy=new THREE.Object3D(),col=new THREE.Color();
+   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
+    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
+   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
+    dummy.position.set(-(len/2-3)+Math.random()*(len-6),3.75+t*1.02,-6+t*1.4);
+    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
+    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
+   crowd.instanceMatrix.needsUpdate=true;
+   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
+   g.add(crowd);world.add(g);};
+  sodStand(1,120,9,560,true);   // home straight, roofed + sign
+  sodStand(-1,96,7,380,false);  // back straight, open
+  // Rugby pitch 104x40m: mowing stripes, in-goal areas, markings,
+  // H posts on try lines. Corners clear of inner bend (see note).
+  for(let i=0;i<13;i++){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(8,40),
+    new THREE.MeshStandardMaterial({color:i%2?0x3f6b2c:0x477434,roughness:.95}));
+   stripe.rotation.x=-Math.PI/2;stripe.position.set(-48+i*8,.015,0);
+   stripe.receiveShadow=true;world.add(stripe);}
+  const lineMat=new THREE.MeshStandardMaterial({color:0xe8e8e2,roughness:.85});
+  const pitchLine=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.03,d),lineMat);
+   m.position.set(x,.04,z);m.receiveShadow=true;world.add(m);};
+  pitchLine(104,.35,0,19.8);pitchLine(104,.35,0,-19.8);   // touchlines
+  pitchLine(.35,40,51.8,0);pitchLine(.35,40,-51.8,0);     // dead-ball lines
+  pitchLine(.4,40,40,0);pitchLine(.4,40,-40,0);           // try lines
+  pitchLine(.4,40,0,0);                                   // halfway
+  pitchLine(.32,40,30,0);pitchLine(.32,40,-30,0);         // 10m lines
+  pitchLine(.32,40,18,0);pitchLine(.32,40,-18,0);         // 22m lines
+  pitchLine(.28,40,35,0);pitchLine(.28,40,-35,0);         // 5m lines
+  for(let x=-40;x<=40;x+=4){pitchLine(.9,.28,x,12.5);pitchLine(.9,.28,x,-12.5);} // 15m dashes
+  for(let x=-36;x<=36;x+=4)if(x%10!==0){pitchLine(.9,.28,x,2.5);pitchLine(.9,.28,x,-2.5);} // 5m scrum dashes
+  [-1,1].forEach(e=>{ // H-shaped rugby posts on the try lines
+   const postMat=new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.4,metalness:.25});
+   [-2.8,2.8].forEach(z=>{const up=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,7,10),postMat);
+    up.position.set(e*40,3.5,z);up.castShadow=true;world.add(up);
+    const pad=box(.55,1.6,.55,0x7a1f24,e*40,.8,z);pad.castShadow=true;world.add(pad);});
+   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5.6,10),postMat);
+   bar.rotation.x=Math.PI/2;bar.position.set(e*40,3,0);bar.castShadow=true;world.add(bar);});}
 
  /* .77 tow truck (Brit-Max): Sketchfab 'Classic American Tow Truck
     1970s' by artbonvic checked 30 Dec 2026 — 52,140 tris, paid Fab
