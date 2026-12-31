@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.93</div>
+<div id="buildStamp" draggable="false">.94</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.93 — Aldershot tarmac infield, white inner line, corner tyres';
+const BUILD='V8SR demo build 2026-12-28.94 — Aldershot wooden bleachers, no grandstand';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -375,7 +375,7 @@ const TRACKS={
  arenaessex:{id:'arenaessex',name:'Arena Essex',surface:'tarmac',halfStraight:(400-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (modelled 400m), counter-clockwise, no inner wall.'},
  aldershot:{id:'aldershot',name:'Aldershot',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:37,
-  desc:'Tarmac oval (350m), blue catch fencing, tarmac infield with white inner line and corner tyres, counter-clockwise, no inner wall.'},
+  desc:'Tarmac oval (350m), blue catch fencing, tarmac infield with white inner line and corner tyres, wooden bleachers and no grandstand, counter-clockwise, no inner wall.'},
  wimbledon:{id:'wimbledon',name:'Wimbledon',surface:'tarmac',halfStraight:(360-2*Math.PI*28)/4,radius:28,halfW:7.5,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
   desc:'Narrow historic tarmac oval (modelled 360m), counter-clockwise, no inner wall.'},
  yarmouth:{id:'yarmouth',name:'Yarmouth',surface:'tarmac',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:7.75,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
@@ -984,10 +984,64 @@ function buildWorld(){
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
+ if(TRACK.id==='aldershot'){ // .94 wooden bleachers, no grandstand
+ /* Gemini briefed x2; first patch wrong axes/front colliding with
+    boards+floods/trackName/THREE.mat/360 loose meshes rejected,
+    second unadded box() meshes, front-row-only crowd and solid
+    side panels rejected, director constants integrated. Richard:
+    Aldershot has no grandstand, wooden bleachers instead. Open
+    timber bleachers both straights, group |z|=60, front |z|=52.8
+    clear of blue fence 37.15, boards 40.2, flood towers 45.
+    .92 blue fence + .93 tarmac infield/line/tyres preserved. */
+ const woodBleachers=(side)=>{
+  const len=84,rows=8,g=new THREE.Group();
+  g.position.set(0,0,side*(RADIUS+HALF_W+24));
+  g.rotation.y=side>0?0:Math.PI;
+  const timber=0x8a6238,timber2=0x75512e,frame=0x5c4026;
+  const kick=box(len,1.1,.35,frame,0,.55,-7.2);
+  kick.castShadow=kick.receiveShadow=true;g.add(kick);
+  for(let t=0;t<rows;t++){const benchY=1.15+t*.95,z=-6+t*1.5;
+   [-21.75,21.75].forEach(cx=>{
+    const bench=box(40.5,.14,.55,t%2?timber2:timber,cx,benchY,z);
+    bench.castShadow=bench.receiveShadow=true;g.add(bench);
+    const backPlank=box(40.5,.12,.34,t%2?timber:timber2,cx,benchY+.38,z+.44);
+    backPlank.castShadow=true;g.add(backPlank);
+    const foot=box(40.5,.12,.8,frame,cx,benchY-.48,z-.72);
+    foot.castShadow=foot.receiveShadow=true;g.add(foot);});
+   const aisle=box(3,.16,1.35,timber2,0,benchY-.48,z-.35);
+   aisle.castShadow=aisle.receiveShadow=true;g.add(aisle);}
+  for(let x=-40;x<=40;x+=10){if(!x)continue;
+   const frontPost=box(.3,2.2,.3,frame,x,1.1,-6.7);
+   frontPost.castShadow=true;g.add(frontPost);
+   const backPost=box(.32,8.6,.32,frame,x,4.3,5.2);
+   backPost.castShadow=true;g.add(backPost);
+   const brace=box(.22,.22,13.5,frame,x,4.3,-.75);
+   brace.rotation.x=-.49;brace.castShadow=true;g.add(brace);}
+  const frontRail=box(len,.1,.1,frame,0,2.35,-7.05);g.add(frontRail);
+  for(let x=-41;x<=41;x+=6.85)g.add(box(.09,1.25,.09,frame,x,1.75,-7.05));
+  const backRail=box(len,.1,.1,frame,0,8.85,5.35);g.add(backRail);
+  const backMid=box(len,.08,.08,frame,0,8.15,5.35);g.add(backMid);
+  for(let x=-41;x<=41;x+=6.85)g.add(box(.09,1.5,.09,frame,x,8.1,5.35));
+  [-1,1].forEach(e=>{const sideRail=box(.1,.1,13.5,frame,e*(len/2-.2),5.6,-.75);
+   sideRail.rotation.x=-.49;g.add(sideRail);});
+  const crowdN=300,dummy=new THREE.Object3D(),col=new THREE.Color();
+  const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
+   new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
+  for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*rows);
+   let x=-(len/2-2)+Math.random()*(len-4);
+   if(Math.abs(x)<2.2)x+=x<0?-2.4:2.4;
+   dummy.rotation.set(0,0,0);
+   dummy.position.set(x,1.63+t*.95,-6+t*1.5+.05);
+   dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
+   crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
+  crowd.instanceMatrix.needsUpdate=true;
+  if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
+  g.add(crowd);world.add(g);};
+ woodBleachers(1);woodBleachers(-1);}
  if(TRACK.id==='hednesford'){ // second covered grandstand, opposite straight (grass-bank bowl venue)
   const stand2=box(Math.min(84,standW),12,9,0x353b42,0,6,RADIUS+HALF_W+24);stand2.castShadow=true;stand2.receiveShadow=true;world.add(stand2);
   const roof2=box(Math.min(84,standW)+4,1,12,0x525a66,0,12.4,RADIUS+HALF_W+24);roof2.castShadow=true;world.add(roof2);
