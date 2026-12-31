@@ -294,7 +294,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.115</div>
+<div id="buildStamp" draggable="false">.116</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -389,7 +389,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.115 — dirt flinging on shale corners';
+const BUILD='V8SR demo build 2026-12-28.116 — Sod All Top standing terrace + hospitality suite';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -527,7 +527,7 @@ const TRACKS={
     pitch 104x40m: corners (52,20) sit 20.3m from bend centres
     x=+-48.805, inside 22m inner bend radius. CCW, no inner wall. */
  bradford:{id:'bradford',name:'Sod All Top',surface:'shale',halfStraight:(390-2*Math.PI*31)/4,radius:31,halfW:9,bank:.12,grip:5.3,yawGrip:3.1,aiCurve:23,aiStraight:38,
-  desc:'Banked dirt / loose shale oval (390m) around a rugby pitch, small town stadium, counter-clockwise, no inner wall.'},
+  desc:'Banked dirt / loose shale oval (390m) around a rugby pitch, roofed grandstand with concrete stepped standing terrace after it, hospitality suite overlooking turns 3 and 4, counter-clockwise, no inner wall.'},
  ipswich:{id:'ipswich',name:'Ipswich Foxhall',surface:'tarmac',halfStraight:(382-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.45,yawGrip:3.42,aiCurve:26,aiStraight:38,
   desc:'Fast tarmac oval (382m), Foxhall stadium bowl and scoreboard, counter-clockwise, no inner wall.'},
  scunthorpe:{id:'scunthorpe',name:'Scunthorpe',surface:'shale',halfStraight:(300-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
@@ -1792,9 +1792,9 @@ function buildWorld(){
    g.fillStyle='#ffffff';g.font='900 118px Arial';g.textAlign='center';g.textBaseline='middle';
    g.fillText('SOD ALL TOP',768,100);
    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;})();
-  const sodStand=(side,len,tiers,crowdN,roofed)=>{
+  const sodStand=(side,len,tiers,crowdN,roofed,cx)=>{
    const g=new THREE.Group();
-   g.position.set(0,0,side*(RADIUS+HALF_W+24));g.rotation.y=side>0?0:Math.PI;
+   g.position.set(cx||0,0,side*(RADIUS+HALF_W+24));g.rotation.y=side>0?0:Math.PI;
    const front=box(len,2.6,.8,0x3a332a,0,1.3,-7.2);front.receiveShadow=true;g.add(front);
    for(let t=0;t<tiers;t++){const tier=box(len,1.0,1.55,t%3===0?0x7a4a21:(t%3===1?0x59636f:0x454c55),
      0,2.8+t*1.02,-6+t*1.4);tier.receiveShadow=true;g.add(tier);}
@@ -1812,8 +1812,77 @@ function buildWorld(){
    const spots=[];for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
     spots.push({x:-(len/2-3)+Math.random()*(len-6),y:3.35+t*1.02,z:-6+t*1.4,ry:Math.PI});}
    posedCrowd(g,spots);world.add(g);};
-  sodStand(1,120,9,560,true);   // home straight, roofed + sign
+  /* .116 Odsal character (Richard; Gemini briefed, its suite
+     inside the track, wrong axes, scene/posedCrowd-return and
+     backwards terrace steps rejected, director constants
+     integrated): standing room only after the grandstand —
+     roofed grandstand shifted west (x -58..26), concrete
+     stepped standing terrace immediately after it in race
+     direction (x 30..66, same front z=56.8, no seats);
+     hospitality suite outside turns 3&4 (west bend). */
+  sodStand(1,84,9,420,true,-16); // home grandstand, roofed + sign
   sodStand(-1,96,7,380,false);  // back straight, open
+  {const g=new THREE.Group();g.position.set(48,0,RADIUS+HALF_W+24);
+   const conc=[0x8a8d90,0x7c7f83,0x94979a];
+   const front=box(36,2.6,.8,0x6f7276,0,1.3,-7.2);
+   front.castShadow=front.receiveShadow=true;g.add(front);
+   for(let t=0;t<8;t++){const step=box(36,.55,1.55,conc[t%3],0,2.55+t*.82,-6+t*1.4);
+    step.castShadow=step.receiveShadow=true;g.add(step);
+    const aisle=box(3,.58,1.58,0x5f6266,0,2.56+t*.82,-6+t*1.4);g.add(aisle);}
+   const back=box(36,9.2,.6,0x66696d,0,4.6,7.6);
+   back.castShadow=back.receiveShadow=true;g.add(back);
+   [-1,1].forEach(e=>{const cheek=box(.7,9.2,15,0x717478,e*17.65,4.6,0);
+    cheek.castShadow=true;g.add(cheek);});
+   const railM=0xb9c1ca;
+   g.add(box(36,.12,.12,railM,0,3.85,-7.0));
+   for(let x=-17;x<=17;x+=4.25)g.add(box(.09,1.05,.09,railM,x,3.35,-7.0));
+   g.add(box(36,.12,.12,railM,0,9.75,7.15));
+   for(let x=-17;x<=17;x+=4.25)g.add(box(.09,1.1,.09,railM,x,9.2,7.15));
+   const cv=document.createElement('canvas');cv.width=1024;cv.height=128;
+   const c2=cv.getContext('2d');c2.fillStyle='#3a332a';c2.fillRect(0,0,1024,128);
+   c2.fillStyle='#f2c200';c2.font='900 72px Arial';c2.textAlign='center';
+   c2.textBaseline='middle';c2.fillText('STANDING',512,66);
+   const st=new THREE.CanvasTexture(cv);st.colorSpace=THREE.SRGBColorSpace;
+   const sgn=new THREE.Mesh(new THREE.PlaneGeometry(18,1.5),
+    new THREE.MeshStandardMaterial({map:st,roughness:.6}));
+   sgn.position.set(0,1.7,-7.65);sgn.rotation.y=Math.PI;g.add(sgn);
+   const spots=[];for(let i=0;i<260;i++){const t=Math.floor(Math.random()*8);
+    let x=-16+Math.random()*32;if(Math.abs(x)<2)x+=x<0?-2.2:2.2;
+    spots.push({x,y:2.83+t*.82,z:-6+t*1.4,ry:Math.PI,stand:true});}
+   posedCrowd(g,spots);world.add(g);}
+  {const g=new THREE.Group();g.position.set(-112,0,0); // turns 3&4 suite
+   const main=box(14,12.5,56,0x4a4238,0,6.25,0);
+   main.castShadow=main.receiveShadow=true;g.add(main);
+   g.add(box(15,1,58,0x66696d,0,.5,0));
+   const roof=box(16,.7,59,0x2e2a24,0,12.85,0);roof.castShadow=true;g.add(roof);
+   g.add(box(.35,1,56,0xf2c200,7.1,11.9,0));
+   const glassM=new THREE.MeshStandardMaterial({color:0x6f9db8,
+    emissive:0x9fc8de,emissiveIntensity:.45,roughness:.18,metalness:.35});
+   [9.3,5.9].forEach(y=>{const win=new THREE.Mesh(
+     new THREE.PlaneGeometry(50,2.6),glassM);
+    win.position.set(7.06,y,0);win.rotation.y=Math.PI/2;g.add(win);
+    for(let z=-24;z<=24;z+=4)g.add(box(.18,2.7,.18,0x22262c,7.16,y,z));
+    g.add(box(.18,.18,50,0x22262c,7.16,y+1.32,0));
+    g.add(box(.18,.18,50,0x22262c,7.16,y-1.32,0));});
+   [-18,18].forEach(z=>g.add(box(.15,3,2.2,0x22262c,7.05,1.5,z)));
+   const slab=box(2.6,.35,52,0x777b84,8.2,7.35,0);
+   slab.castShadow=slab.receiveShadow=true;g.add(slab);
+   g.add(box(.12,.12,52,0xb9c1ca,9.45,8.55,0));
+   g.add(box(.1,.1,52,0xb9c1ca,9.45,8.0,0));
+   for(let z=-25;z<=25;z+=4.17)g.add(box(.09,1.15,.09,0xb9c1ca,9.45,7.95,z));
+   [-1,1].forEach(e=>g.add(box(2.6,.12,.12,0xb9c1ca,8.2,8.55,e*25.9)));
+   const cv=document.createElement('canvas');cv.width=1536;cv.height=160;
+   const c2=cv.getContext('2d');c2.fillStyle='#5b2d16';c2.fillRect(0,0,1536,160);
+   c2.strokeStyle='#f2c200';c2.lineWidth=7;c2.strokeRect(10,10,1516,140);
+   c2.fillStyle='#ffffff';c2.font='900 92px Arial';c2.textAlign='center';
+   c2.textBaseline='middle';c2.fillText('HOSPITALITY',768,84);
+   const ht=new THREE.CanvasTexture(cv);ht.colorSpace=THREE.SRGBColorSpace;
+   const sgn=new THREE.Mesh(new THREE.PlaneGeometry(36,1.7),
+    new THREE.MeshStandardMaterial({map:ht,roughness:.6}));
+   sgn.position.set(8.06,12.85,0);sgn.rotation.y=Math.PI/2;g.add(sgn);
+   const spots=[];for(let i=0;i<42;i++)
+    spots.push({x:8.15,y:7.53,z:-24+Math.random()*48,ry:Math.PI/2,stand:true});
+   posedCrowd(g,spots);world.add(g);}
   // Rugby pitch 104x40m: mowing stripes, in-goal areas, markings,
   // H posts on try lines. Corners clear of inner bend (see note).
   for(let i=0;i<13;i++){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(8,40),
