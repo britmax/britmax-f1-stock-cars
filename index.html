@@ -217,6 +217,7 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 #pauseOverlay #pauseMsg{margin:4px 0 12px;text-align:center;color:#d8cdb8;font-size:14px}
 #pauseOverlay button{min-width:0;min-height:48px;padding:10px 8px;font-size:14px;line-height:1.2;white-space:normal}
 #pauseOverlay #resumeBtn{width:100%;min-height:56px;background:linear-gradient(#f4d35e,#c9a227);color:#111;border-color:#f4d35e;font-size:19px;letter-spacing:1px}
+#pauseOverlay #homeBtn{width:100%;min-height:52px;margin-top:8px;background:#2b2118;color:#f4d35e;border:1px solid #8a6d2f;font-size:16px;font-weight:900;letter-spacing:1px}
 #pauseOverlay .pauseGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 #pauseOverlay .settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
 #pauseOverlay #pTrack{width:100%;min-height:48px;margin:2px 0 8px;padding:9px;font-size:16px}
@@ -293,7 +294,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.111</div>
+<div id="buildStamp" draggable="false">.112</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -302,6 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <h2>Pause Menu</h2>
 <div id="pauseMsg" class="sub">Paused</div>
 <button id="resumeBtn">RESUME</button>
+<button id="homeBtn">RETURN TO HOME MENU</button>
 <div class="pauseGrid">
 <button id="camBtn">CAM: Chase Close</button>
 <button id="replayBtn">REPLAY</button>
@@ -387,7 +389,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.111 — Coventry Bees start/finish back straight, tanker/tow turn 2 exit';
+const BUILD='V8SR demo build 2026-12-28.112 — pause menu return to home menu';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -2863,6 +2865,24 @@ function finishRace(order){finished=true;phase='finished';finalRaceTime=raceTime
  updateLapPosPill(TOTAL_LAPS,finalClassification.find(r=>r.isPlayer).pos);showResults();}
 function resultsToMenu(){resultsFromReplay=false;hideResults();phase='menu';document.getElementById('menu').style.display='flex';
  camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();syncContinueBtn();}
+/* .112 return home (Gemini-built design, Brit-Max directed/checked):
+   RESUME stays first/primary; home works from pause and from the
+   replay-tools reuse of this overlay. Order matters: clear
+   resultsFromReplay and set phase='menu' BEFORE exitReplay(), or
+   exitReplay re-shows results / re-flags the live race. Quitting a
+   championship race records nothing and does not advance champ.step,
+   so Continue restarts the same race; saveChamp() only when champ
+   exists, else it would delete a saved championship while in a
+   single race. Multiplayer room is left connected (tick already
+   stops outside formation/racing); host can start again from home. */
+function returnHome(){resultsFromReplay=false;hideResults();phase='menu';
+ if(typeof replay!=='undefined'&&replay.active)exitReplay();
+ paused=false;document.getElementById('pauseOverlay').style.display='none';
+ document.getElementById('resumeBtn').textContent='RESUME';hideResetBar();
+ keys.up=false;keys.down=false;keys.left=false;keys.right=false;keys.hand=false;
+ if(player){player.v=0;player.vx=0;player.vz=0;player.yawRate=0;player.rpm=1000;}
+ saveCreator();if(champ)saveChamp();
+ resultsToMenu();msg('Paused');}
 function wireResults(){const nb=document.getElementById('resNextBtn');if(nb)nb.onclick=()=>{resultsFromReplay=false;hideResults();resolveChamp();};
  document.getElementById('resRestartBtn').onclick=()=>{resultsFromReplay=false;hideResults();restartRace();};
  document.getElementById('resReplayBtn').onclick=()=>{resultsFromReplay=true;hideResults();toggleReplay();if(!replay.active){resultsFromReplay=false;showResults();}};
@@ -3494,6 +3514,7 @@ function wireCamReplay(){document.getElementById('camBtn').onclick=cycleCam;cons
  document.getElementById('resumeBtn').onclick=()=>{if(replay.active){document.getElementById('pauseOverlay').style.display='none';document.getElementById('resumeBtn').textContent='RESUME';}else togglePause();};
  document.getElementById('rpMore').onclick=()=>{replay.playing=false;syncReplayUI();document.getElementById('resumeBtn').textContent='BACK TO REPLAY';msg('Replay tools — target, speed, save and load.');const rt=document.getElementById('rpTools');if(rt)rt.open=true;document.getElementById('pauseOverlay').style.display='flex';};
  document.getElementById('pauseBtn').onclick=togglePause;
+ document.getElementById('homeBtn').onclick=returnHome;
  document.getElementById('rpPlay').onclick=()=>{replay.playing=!replay.playing;syncReplayUI();};
  document.getElementById('rpBack').onclick=()=>{if(!replay.active){msg('Start replay first for target and seek tools.');return;}replay.t=Math.max(0,replay.t-10);updateReplay(0);};
  document.getElementById('rpFwd').onclick=()=>{if(!replay.active){msg('Start replay first for target and seek tools.');return;}replay.t=Math.min(replay.dur,replay.t+10);updateReplay(0);};
@@ -3717,6 +3738,6 @@ window.__V8SR_MP_NET={get peers(){return roster;},get host(){return host;},get r
 if(q.get('room'))joinRoom();})();
 window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get START_S(){return START_S},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
- get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
+ get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,returnHome,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
 </script></body></html>
