@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.83</div>
+<div id="buildStamp" draggable="false">.84</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.83 — name and decals removed, cars as before';
+const BUILD='V8SR demo build 2026-12-28.84 — eleven more British tracks';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -340,7 +340,50 @@ const TRACKS={
     91.75m, flat; grade-pack back row 174.8m behind leader leaves
     197.2m clear. CCW, no inner wall, Armco/sponsors/floods kept. */
  stadium:{id:'stadium',name:'Stadium Bowl',surface:'tarmac',halfStraight:(372-2*Math.PI*30)/4,radius:30,halfW:8.25,bank:0,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:38,
-  desc:'Tarmac oval (372m) inside an enclosed football stadium, counter-clockwise, no inner wall.'}};
+  desc:'Tarmac oval (372m) inside an enclosed football stadium, counter-clockwise, no inner wall.'},
+ /* .84 eleven more British tracks (Gemini briefed x2; first patch
+    straight-total maths wrong and Bradford/Arena radii oversized,
+    correction hallucinated grip .84/yawGrip 1.15 scales, shale
+    Wimbledon/Yarmouth and halfStraight=straight-total — both
+    rejected, director constants integrated). HeatFinder/FFS/UKDirt
+    used only as venue/factual reference: no mod .trk files,
+    geometry, textures or skins downloaded/copied/converted (no
+    licence; public download is not porting permission), original
+    procedural builds. Lengths/surfaces checked: Birmingham Wheels
+    330m tarmac wide bends; Bradford Odsal shale approx 380-400m
+    modelled 390 wide banked bowl; Ipswich Foxhall 382m tarmac;
+    Aldershot 350m tarmac; Stoke Loomer Road 312m shale; Taunton
+    Smeatharpe 300m concrete/tarmac. Modelled inside Richard's
+    300-400m rule where real differs: Belle Vue Kirkmanshulme shale
+    real 285m modelled 320; Scunthorpe Eddie Wright shale real 285m
+    modelled 300; Arena Essex tarmac 438yd=400m listing modelled
+    400 (252m listing conflicts, noted); Wimbledon Plough Lane
+    tarmac approx quarter-mile narrow modelled 360; Yarmouth
+    tarmac 299m modelled 300. LAP exact via halfStraight formula;
+    shortest 300m leaves 125.2m clear ahead of grade-pack back row.
+    CCW all, no inner wall, dropdowns auto-populate. */
+ bellevue:{id:'bellevue',name:'Belle Vue',surface:'shale',halfStraight:(320-2*Math.PI*26)/4,radius:26,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
+  desc:'Loose shale oval (modelled 320m), counter-clockwise, no inner wall.'},
+ birmingham:{id:'birmingham',name:'Birmingham Wheels',surface:'tarmac',halfStraight:(330-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.03,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:36,
+  desc:'Tarmac oval (330m) with wide open bends, counter-clockwise, no inner wall.'},
+ bradford:{id:'bradford',name:'Bradford Odsal',surface:'shale',halfStraight:(390-2*Math.PI*31)/4,radius:31,halfW:9,bank:.08,grip:5.3,yawGrip:3.1,aiCurve:23,aiStraight:38,
+  desc:'Wide banked loose shale bowl (modelled 390m), counter-clockwise, no inner wall.'},
+ ipswich:{id:'ipswich',name:'Ipswich Foxhall',surface:'tarmac',halfStraight:(382-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.45,yawGrip:3.42,aiCurve:26,aiStraight:38,
+  desc:'Fast tarmac oval (382m), counter-clockwise, no inner wall.'},
+ scunthorpe:{id:'scunthorpe',name:'Scunthorpe',surface:'shale',halfStraight:(300-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
+  desc:'Loose shale oval (modelled 300m), counter-clockwise, no inner wall.'},
+ arenaessex:{id:'arenaessex',name:'Arena Essex',surface:'tarmac',halfStraight:(400-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
+  desc:'Tarmac oval (modelled 400m), counter-clockwise, no inner wall.'},
+ aldershot:{id:'aldershot',name:'Aldershot',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:37,
+  desc:'Tarmac oval (350m), counter-clockwise, no inner wall.'},
+ wimbledon:{id:'wimbledon',name:'Wimbledon',surface:'tarmac',halfStraight:(360-2*Math.PI*28)/4,radius:28,halfW:7.5,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
+  desc:'Narrow historic tarmac oval (modelled 360m), counter-clockwise, no inner wall.'},
+ yarmouth:{id:'yarmouth',name:'Yarmouth',surface:'tarmac',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:7.75,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
+  desc:'Tight tarmac oval (modelled 300m), counter-clockwise, no inner wall.'},
+ stoke:{id:'stoke',name:'Stoke',surface:'shale',halfStraight:(312-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
+  desc:'Loose shale oval (312m), counter-clockwise, no inner wall.'},
+ taunton:{id:'taunton',name:'Taunton',surface:'tarmac',halfStraight:(300-2*Math.PI*25)/4,radius:25,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:23,aiStraight:35,
+  desc:'Concrete / tarmac oval (300m), counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
