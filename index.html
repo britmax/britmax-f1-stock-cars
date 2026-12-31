@@ -293,7 +293,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.107</div>
+<div id="buildStamp" draggable="false">.108</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -387,7 +387,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.107 — Kings Lynn Aldershot-style infield, original car';
+const BUILD='V8SR demo build 2026-12-28.108 — start/finish mid home straight, Northampton red/white fence + uncovered grandstand';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -445,7 +445,7 @@ const TRACKS={
   dShape:{h:47.4587145333,rEast:33,rWest:21},lap:361,
   desc:'Loose shale D-shaped oval (361m), wide east bend, tight west bend, counter-clockwise, no inner wall.'},
  northampton:{id:'northampton',name:'Northampton',surface:'shale',halfStraight:(396-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
-  desc:'Loose shale oval (396m), covered grandstand on back straight, counter-clockwise, no inner wall.'},
+  desc:'Loose shale oval (396m), red and white solid fence with catch fencing above, uncovered grandstand on back straight, counter-clockwise, no inner wall.'},
  /* .65 Brandon, renamed .106 Coventry Bees Super Speedway
     (Richard: remove Coventry, rename Brandon; Gemini briefed,
     its dog-ring addition rejected — that was Coventry's feature).
@@ -682,10 +682,21 @@ const TRACKS={
   desc:'Historic Pre85 tarmac oval (modelled 330m) at Raikes Park, counter-clockwise, no inner wall.'},
  smallfield:{id:'smallfield',name:'Smallfield Raceway',surface:'shale',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:0,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
   desc:'Dirt / loose shale field oval (350m), steel plate barriers, grey/silver catch fencing, grass banks, counter-clockwise, no inner wall.'}};
-let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
+let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null,START_S=0;
+/* .108 start/finish mid home straight (Richard; Gemini briefed,
+   its sign-crossing/total=START_S-offset design rejected — wrap
+   and flag maths break). Invariant: total is metres relative to
+   the start/finish line (negative behind it on the grid), lap=
+   floor(total/LAP), physical s=(START_S+total) mod LAP. All
+   total ordering/flags/results/grade-pack offsets unchanged;
+   lap increments exactly when total crosses a multiple of LAP,
+   i.e. crossing START_S. Normal oval home straight s 0..STRAIGHT
+   so START_S=HALF_STRAIGHT (x=0,+z); Sheffield slanted home
+   straight length T, START_S=T/2. */
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
  STRAIGHT=2*HALF_STRAIGHT;CURVE=Math.PI*RADIUS;LAP=TRACK.lap||(2*STRAIGHT+2*CURVE);
+ START_S=TRACK.dShape?Math.sqrt((2*TRACK.dShape.h)**2-(TRACK.dShape.rEast-TRACK.dShape.rWest)**2)/2:HALF_STRAIGHT;
  const t=document.getElementById('menuTitle'),d=document.getElementById('menuDesc');
  if(t)t.textContent='V8 Stox Racing — '+TRACK.name;
  if(d)d.textContent=TRACK.desc;}
@@ -851,12 +862,13 @@ function concreteTexture(){ // .74 weathered concrete for Number 7 barriers (ori
  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  return t;
 }
-function armcoTexture(brandon=false){
+function armcoTexture(brandon=false,northampton=false){
  const cv=document.createElement('canvas');cv.width=256;cv.height=256;const g=cv.getContext('2d');
- if(brandon){g.fillStyle='#111214';g.fillRect(0,0,128,256);g.fillStyle='#f2c200';g.fillRect(128,0,128,256);}
+ if(northampton){g.fillStyle='#c1272d';g.fillRect(0,0,128,256);g.fillStyle='#f2f2ea';g.fillRect(128,0,128,256);}
+ else if(brandon){g.fillStyle='#111214';g.fillRect(0,0,128,256);g.fillStyle='#f2c200';g.fillRect(128,0,128,256);}
  else{g.fillStyle='#858d96';g.fillRect(0,0,256,256);}
  for(let i=0;i<300;i++){
-  g.fillStyle=brandon?(i%2===0?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.10)'):(i%2===0?'rgba(110,116,122,0.18)':'rgba(150,158,166,0.18)');
+  g.fillStyle=(brandon||northampton)?(i%2===0?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.10)'):(i%2===0?'rgba(110,116,122,0.18)':'rgba(150,158,166,0.18)');
   g.fillRect(Math.random()*256,0,1.5+Math.random()*3,256);
  }
  g.fillStyle='#3a3e44';g.fillRect(0,0,4,256);g.fillRect(252,0,4,256);
@@ -1109,13 +1121,13 @@ function buildWorld(){
   armcoGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   armcoGeo.setIndex(idx);
   armcoGeo.computeVertexNormals();
-  const brandonArmco=TRACK.id==='brandon';
+  const brandonArmco=TRACK.id==='brandon',northamptonArmco=TRACK.id==='northampton',paintedArmco=brandonArmco||northamptonArmco; // .108 Northampton solid part red/white
   const armcoMesh=new THREE.Mesh(armcoGeo,new THREE.MeshStandardMaterial({
-   map:armcoTexture(brandonArmco),metalness:brandonArmco?0.25:0.85,roughness:brandonArmco?0.55:0.45,side:THREE.DoubleSide}));
+   map:armcoTexture(brandonArmco,northamptonArmco),metalness:paintedArmco?0.25:0.85,roughness:paintedArmco?0.55:0.45,side:THREE.DoubleSide}));
   armcoMesh.castShadow=true;armcoMesh.receiveShadow=true;world.add(armcoMesh);
   const postCount=Math.floor(LAP/4);
   const postInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.18,1.15,0.18),
-   new THREE.MeshStandardMaterial({color:brandonArmco?0xffffff:0x3a3f45,metalness:brandonArmco?0.25:0.8,roughness:0.5}),postCount);
+   new THREE.MeshStandardMaterial({color:paintedArmco?0xffffff:0x3a3f45,metalness:paintedArmco?0.25:0.8,roughness:0.5}),postCount);
   postInst.castShadow=true;postInst.receiveShadow=true;
   const dummy=new THREE.Object3D();
   for(let i=0;i<postCount;i++){
@@ -1124,17 +1136,17 @@ function buildWorld(){
    dummy.rotation.y=tp.angle+Math.PI/2;
    dummy.updateMatrix();
    postInst.setMatrixAt(i,dummy.matrix);
-   if(brandonArmco)postInst.setColorAt(i,new THREE.Color(i%2?0xf2c200:0x111214));
+   if(paintedArmco)postInst.setColorAt(i,new THREE.Color(northamptonArmco?(i%2?0xf2f2ea:0xc1272d):(i%2?0xf2c200:0x111214)));
   }
   postInst.instanceMatrix.needsUpdate=true;
-  if(brandonArmco&&postInst.instanceColor)postInst.instanceColor.needsUpdate=true;
+  if(paintedArmco&&postInst.instanceColor)postInst.instanceColor.needsUpdate=true;
   world.add(postInst);
   // .72 original modular hardware: spacer blocks, post flanges (I-beam read),
   // and bolt heads on the beam valleys — all instanced, outer edge only.
   const spacerInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.36,0.30,0.24),
-   new THREE.MeshStandardMaterial({color:brandonArmco?0x8a6d2f:0x6b5a43,roughness:0.9}),postCount);
+   new THREE.MeshStandardMaterial({color:paintedArmco?0x8a6d2f:0x6b5a43,roughness:0.9}),postCount);
   const flangeInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.32,1.15,0.07),
-   new THREE.MeshStandardMaterial({color:brandonArmco?0xffffff:0x454b52,metalness:brandonArmco?0.25:0.8,roughness:0.5}),postCount);
+   new THREE.MeshStandardMaterial({color:paintedArmco?0xffffff:0x454b52,metalness:paintedArmco?0.25:0.8,roughness:0.5}),postCount);
   const boltInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.10,0.10,0.06),
    new THREE.MeshStandardMaterial({color:0xb9c1ca,metalness:0.92,roughness:0.32}),postCount*2);
   spacerInst.castShadow=flangeInst.castShadow=true;
@@ -1144,7 +1156,7 @@ function buildWorld(){
    dummy.updateMatrix();spacerInst.setMatrixAt(i,dummy.matrix);
    const fp=trackPoint((i/postCount)*LAP,HALF_W+0.92);
    dummy.position.set(fp.px,fp.y+0.57,fp.pz);dummy.updateMatrix();flangeInst.setMatrixAt(i,dummy.matrix);
-   if(brandonArmco)flangeInst.setColorAt(i,new THREE.Color(i%2?0xf2c200:0x111214));
+   if(paintedArmco)flangeInst.setColorAt(i,new THREE.Color(northamptonArmco?(i%2?0xf2f2ea:0xc1272d):(i%2?0xf2c200:0x111214)));
    [0.44,0.88].forEach((by,k)=>{
     const bp=trackPoint((i/postCount)*LAP,HALF_W+0.58);
     dummy.position.set(bp.px,bp.y+by,bp.pz);dummy.updateMatrix();
@@ -1152,7 +1164,7 @@ function buildWorld(){
   }
   spacerInst.instanceMatrix.needsUpdate=true;flangeInst.instanceMatrix.needsUpdate=true;
   boltInst.instanceMatrix.needsUpdate=true;
-  if(brandonArmco&&flangeInst.instanceColor)flangeInst.instanceColor.needsUpdate=true;
+  if(paintedArmco&&flangeInst.instanceColor)flangeInst.instanceColor.needsUpdate=true;
   world.add(spacerInst);world.add(flangeInst);world.add(boltInst);
   // Top cap rail following the barrier crest (banking-aware via trackPoint y).
   const capPos=[],capUv=[],capIdx=[];
@@ -1168,13 +1180,15 @@ function buildWorld(){
   capGeo.setAttribute('uv',new THREE.Float32BufferAttribute(capUv,2));
   capGeo.setIndex(capIdx);capGeo.computeVertexNormals();
   const capMesh=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({
-   map:armcoTexture(brandonArmco),metalness:brandonArmco?0.25:0.88,roughness:0.38,side:THREE.DoubleSide}));
+   map:armcoTexture(brandonArmco,northamptonArmco),metalness:paintedArmco?0.25:0.88,roughness:0.38,side:THREE.DoubleSide}));
   capMesh.castShadow=true;world.add(capMesh);
   if(TRACK.id==='aldershot')catchFence(0x2456a6,'rgba(110,165,235,0.95)'); // .92 blue fencing above Armco, outer only
+  if(TRACK.id==='northampton')catchFence(0x8a1f24,'rgba(215,220,226,0.95)'); // .108 Aldershot-type catch fence above red/white solid part
  }
  }
- const sp=trackPoint(0,0),line=box(HALF_W*2,.05,1.4,0xd8d8d2,sp.px,sp.y+.03,sp.pz);line.receiveShadow=true;line.rotation.y=sp.angle+Math.PI/2;world.add(line);
- const pp=trackPoint(0,HALF_W+5),podium=new THREE.Group();podium.position.set(pp.px,pp.y,pp.pz);
+ const sp=trackPoint(START_S,0),line= // .108 mid home straight
+  box(HALF_W*2,.05,1.4,0xd8d8d2,sp.px,sp.y+.03,sp.pz);line.receiveShadow=true;line.rotation.y=sp.angle+Math.PI/2;world.add(line);
+ const pp=trackPoint(START_S,HALF_W+5),podium=new THREE.Group();podium.position.set(pp.px,pp.y,pp.pz);
  podium.add(box(3.4,3.2,3.4,0x3c4148,0,1.6,0));podium.add(box(4,.3,4,0xc9a227,0,3.41,0));
  podium.add(box(.56,1.5,.4,0x222831,0,4.25,0));
  const head=new THREE.Mesh(new THREE.SphereGeometry(.41,14,12),mat(0xd9a37e));head.position.y=5.3;podium.add(head);
@@ -1270,11 +1284,19 @@ function buildWorld(){
   [-1,1].forEach(e=>{const wall=box(.7,10.5,13,0x353b42,e*(gw/2-.35),5.25,0);
    wall.castShadow=wall.receiveShadow=true;g.add(wall);});
   const back=box(gw,11,.7,0x2e333a,0,5.5,side*6.15);back.castShadow=back.receiveShadow=true;g.add(back);
-  for(let i=0;i<7;i++){const post=box(.42,12.6,.42,0x22262c,-gw/2+4+i*(gw-8)/6,6.3,side*-5.6);
-   post.castShadow=true;g.add(post);}
-  const roof=box(gw+3,.65,15,0x525a66,0,12.9,side*.4);roof.rotation.x=side*.07;
-  roof.castShadow=roof.receiveShadow=true;g.add(roof);
-  const fascia=box(gw,.95,.3,0xc9a227,0,12.15,side*-6.9);g.add(fascia);
+  /* .108 Northampton nice UNCOVERED grandstand (Richard): no roof,
+     no roof posts. Red/white front fascia band, seat
+     aisles, front + rear safety rails instead. */ 
+  const fascia=box(gw,1.1,.3,0xc1272d,0,1.05,side*-6.65);g.add(fascia);
+  const fasciaStripe=box(gw,.32,.32,0xf2f2ea,0,1.72,side*-6.65);g.add(fasciaStripe);
+  [-gw/4,0,gw/4].forEach(ax=>{for(let t=0;t<8;t++){
+   const aisle=box(2.2,.9,1.6,0x3a4048,ax,1.65+t*1.05,side*(-4.9+t*1.42));g.add(aisle);}});
+  const frontRail=box(gw,.12,.12,0xb9c1ca,0,2.9,side*-6.2);g.add(frontRail);
+  for(let x=-gw/2+2;x<gw/2;x+=4.75)g.add(box(.1,1.15,.1,0x8a939c,x,2.35,side*-6.2));
+  [-gw/3,gw/3].forEach(px=>{const sp2=box(.35,16,.35,0x353b42,px,8,side*5.9);
+   sp2.castShadow=true;g.add(sp2);}); // venue sign posts, still uncovered
+  const rearRail=box(gw,.12,.12,0xb9c1ca,0,10.15,side*5.65);g.add(rearRail);
+  for(let x=-gw/2+2;x<gw/2;x+=4.75)g.add(box(.1,1.1,.1,0x8a939c,x,9.6,side*5.65));
   {const spots=[];for(let i=0;i<300;i++){const t=Math.floor(Math.random()*8);
    spots.push({x:-(gw/2-3)+Math.random()*(gw-6),y:2.26+t*1.05,
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
@@ -1864,7 +1886,7 @@ function buildWorld(){
   if(id==='mildenhall'){dogRing();bank(1,3.4,0x8a8d90);
    catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    sign('MILDENHALL','#12355e','#ffffff',0,15,-RADIUS-HALF_W-24,0,60);}
-  if(id==='northampton')sign('NORTHAMPTON','#12355e','#ffffff',0,14.5,-RADIUS-HALF_W-24,0,64);
+  if(id==='northampton')sign('NORTHAMPTON','#12355e','#ffffff',0,13.5,-RADIUS-HALF_W-28.9,0,64); // on grandstand rear sign posts
   if(id==='stoke'){tyreStacks(0xf2f2f2,0x151515,36);bank(-1,3.4,0x4d6338);
    sign('STOKE','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,44);}
   if(id==='tullyronan'){bank(1,5,0x55703e);bank(-1,5,0x55703e);
@@ -2763,7 +2785,7 @@ function setupRace(cfg){
    accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
    :makeCar(colour,driverNum(di),grade,{});scene.add(mesh); // .101 original car for all
   const formOffset=offsets[slot];
-  cars.push({di,slot,grade,mesh,s:-formOffset,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-formOffset,
+  cars.push({di,slot,grade,mesh,s:((START_S-formOffset)%LAP+LAP)%LAP,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:Math.floor(-formOffset/LAP),total:-formOffset,
    skill:driverSkill(di),gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,formOffset,formLane:slot%2?2.6:-2.6,
    px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0,omega:0,latV:0});});
  player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';
@@ -2860,7 +2882,7 @@ function advance(c,dt){const ds=c.v*Math.cos(c.psi)*dt;c.s+=ds;c.total+=ds;c.x+=
  // inward only. NO speed multiplication per frame — that held cars on plate.
  if(c.x>HALF_W-.9){c.x=HALF_W-.9;if(c.psi>0)c.psi*=-.25;}
  if(c.x<minX){c.x=Math.min(minX,c.x+.35);if(c.psi<0)c.psi*=-.25;if(c.latV<0)c.latV*=-.2;}
- if(c.s>=LAP){c.s-=LAP;c.lap++;}if(c.s<0){c.s+=LAP;c.lap--;}}
+ if(c.s>=LAP)c.s-=LAP;if(c.s<0)c.s+=LAP;c.lap=Math.floor(c.total/LAP);}
 
 /* --- Free player physics: world 2D velocity + yaw. s/x/total/v/psi are
    derived legacy fields for AI/contact/HUD, never the driving model. --- */
@@ -3019,13 +3041,13 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.v<0)c.v=0;
  if(phase==='formation')c.lane=c.formSlot%2?2.6:-2.6;
  else if(phase==='racing'&&flag==='green'){let frontCar=false;
-  for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.lap===c.lap&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
+  for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
   if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.8,5.8);}} // .102 Aldershot wander floor
  c.psi=hit?lerp(c.psi,0,dt*.9) // .70 heading straightens to track, not back into player
   :lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),Math.abs(c.omega)<.41?1-Math.pow(.01,dt):dt*.6); // countersteer recovery
  c.gear=1;c.rpm=engineRpm(c);advance(c,dt);}
 const HL=2.41,HW=1.28; // half length / half width incl nerf rails (+margin)
-function syncS(c){c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);}
+function syncS(c){c.s=((START_S+c.total)%LAP+LAP)%LAP;c.lap=Math.floor(c.total/LAP);}
 function bumpSpeed(c,amt){if(c===player){c.vx+=Math.sin(c.yaw)*amt;c.vz+=Math.cos(c.yaw)*amt;
   c.v=Math.hypot(c.vx,c.vz);}else c.v=Math.max(0,c.v+amt);}
 /* World-space OBB contact, all pairs (Gemini architecture, Brit-Max checked/
@@ -3038,7 +3060,7 @@ function moveCarWorld(c,dx,dz){ // returns unapplied lateral metres (fence clamp
  if(c===player){c.px+=dx;c.pz+=dz;return 0;}
  const p=trackPoint(c.s,0),dTotal=dx*p.tx+dz*p.tz,dLat=dx*p.rx+dz*p.rz;
  c.total+=dTotal;const wantX=c.x+dLat;
- const igMC=infieldGuardAt(c.total),minXMC=igMC===false?-HALF_W-11:igMC;
+ const igMC=infieldGuardAt(c.s),minXMC=igMC===false?-HALF_W-11:igMC;
  c.x=clamp(wantX,igMC===false?minXMC:Math.min(minXMC,c.x+.35),HALF_W-.9);syncS(c);
  return wantX-c.x;} // >0 means fence stopped outward move
 function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0); // .41 heading != velocity
@@ -3134,7 +3156,7 @@ function triggerYellow(label){if(phase!=='racing'||flag==='yellow')return;
 function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
  const order=[...cars].sort((a,b)=>b.total-a.total),base=order[0].total;
  order.forEach((c,i)=>{c.formOffset=leaderLap>=5?i*7.8:Math.floor(i/2)*9;c.total=base-c.formOffset;
-  c.s=((c.total%LAP)+LAP)%LAP;c.lap=Math.floor(c.total/LAP);
+  syncS(c);
   c.x=leaderLap>=5?0:(i%2?2.6:-2.6);c.lane=c.x;c.formLane=c.x;c.psi=0;c.spin=0;c.omega=0;c.latV=0;c.hitT=0;c.v=5.5;c.formSlot=leaderLap>=5?i*2:i;});
  syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;
  formStartGap=formEndGap=formGap=leaderLap>=5?7.8:9;formMin=8;lastFormSec=-1;
@@ -3351,13 +3373,13 @@ function interpCar(pair,idx){const a=pair.a.cars[idx],b=pair.b.cars[idx],al=pair
 function focusState(){if(!replay.active||!replay.target)
   return{px:player.px,pz:player.pz,y:trackPoint(player.s,player.x).y,yaw:player.yaw,v:player.v,car:player};
  const c=interpCar(frameAt(replay.t),cars.indexOf(replay.target));
- return{px:c.px,pz:c.pz,y:trackPoint(c.total,0).y,yaw:c.yaw,v:c.v,car:replay.target};}
+ return{px:c.px,pz:c.pz,y:trackPoint(START_S+c.total,0).y,yaw:c.yaw,v:c.v,car:replay.target};}
 function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function updateReplay(dt){if(replay.playing){replay.t+=dt*replay.speed;
   if(replay.t>=replay.dur){replay.t=replay.dur;replay.playing=false;syncReplayUI();if(videoRecording)stopVideoRecording(true);}}
  const pair=frameAt(replay.t),states=cars.map((c,i)=>interpCar(pair,i));
  cars.forEach((c,i)=>{const s=states[i];
-  const rp=trackPoint(s.total,0);c.mesh.position.set(s.px,rp.y,s.pz);c.mesh.rotation.y=s.yaw;c.mesh.rotation.z=rp.bankRoll;
+  const rp=trackPoint(START_S+s.total,0);c.mesh.position.set(s.px,rp.y,s.pz);c.mesh.rotation.y=s.yaw;c.mesh.rotation.z=rp.bankRoll;
   const fdt=Math.max(.01,pair.b.t-pair.a.t),yawSteerReplay=clamp(wrapAngle(pair.b.cars[i][2]-pair.a.cars[i][2])/fdt*.41,-.68,.68);
   c.mesh.userData.wheelPivots.forEach(wp=>{if(replay.playing)wp.spin.rotation.x+=s.v*dt*replay.speed/wp.r;wp.steer.rotation.y=wp.front?yawSteerReplay:0;});});
  if(pair.a.flag!==replay.lastFlag){replay.lastFlag=pair.a.flag;
@@ -3479,7 +3501,7 @@ function resetCarToTrack(){hideResetBar();
  projectPlayer();
  const targetV=phase==='formation'?6:clamp(player.v,6,12);
  player.x=0;player.psi=0;player.v=targetV;player.gear=1;
- player.total=player.lap*LAP+player.s; // no progress gained or lost
+ player.total=player.lap*LAP+(((player.s-START_S)%LAP)+LAP)%LAP; // .108 relative to mid-home line, no progress gained/lost
  syncFromTrack(player);player.yawRate=0;player.steerSm=0;
  player.camYaw=player.yaw;camSnap=true;positionLiveMeshes();
  msg('Reset to track — go!  (R = reset car · Shift+R = restart race)');}
@@ -3594,12 +3616,12 @@ function clearRemote(pid){cars.forEach(c=>{if(c.remote===pid){c.remote=null;c.re
 function applySlots(){if(!cars.length)return;cars.forEach(c=>{c.remote=null;c.remoteName=null;c.netTarget=null;});
  const me=roster.find(r=>r.peerId===myId);if(!me)return;
  const target=cars[me.slot];if(target&&player){player.slot=me.slot;player.formSlot=me.slot;player.formOffset=target.formOffset;
-  player.total=-player.formOffset;player.s=((player.total%LAP)+LAP)%LAP;player.lap=Math.floor(player.total/LAP);
+  player.total=-player.formOffset;player.s=((START_S+player.total)%LAP+LAP)%LAP;player.lap=Math.floor(player.total/LAP);
   player.x=player.lane=player.formLane=me.slot%2?2.6:-2.6;player.psi=0;player.v=5.5;syncFromTrack(player);}
  roster.forEach(r=>{if(r.peerId===myId)return;let car=cars[r.slot];
   if(!car||car===player)car=cars[me.slot];if(!car||car===player)return;
   car.slot=r.slot;car.formSlot=r.slot;car.formOffset=packRowOffset(Math.floor(r.slot/2));
-  car.total=-car.formOffset;car.s=((car.total%LAP)+LAP)%LAP;car.lap=Math.floor(car.total/LAP);
+  car.total=-car.formOffset;car.s=((START_S+car.total)%LAP+LAP)%LAP;car.lap=Math.floor(car.total/LAP);
   car.x=car.lane=car.formLane=r.slot%2?2.6:-2.6;car.psi=0;car.v=5.5;
   car.remote=r.peerId;car.remoteName=r.name;car.netTarget=null;});}
 function startLocal(track){champ=null;if(track&&builtTrackId!==track){setTrack(track);buildWorld();const ct=$('cTrack');if(ct)ct.value=track;}
@@ -3656,7 +3678,7 @@ window.__V8SR_MP_NET={get peers(){return roster;},get host(){return host;},get r
   const m={t:'state',peerId:myId,total:player.total,x:player.x,psi,v:player.v};
   if(host)broadcast(m);else if(conn&&conn.open)conn.send(m);}};
 if(q.get('room'))joinRoom();})();
-window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
+window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get START_S(){return START_S},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
  get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
