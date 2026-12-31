@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.100</div>
+<div id="buildStamp" draggable="false">.101</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -224,7 +224,6 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <details id="keysHelp"><summary>Keys / help</summary><p id="controllerHelp"><b>Keys:</b> WASD / arrows drive · hold BRAKE to reverse · Space handbrake · M sound · C camera · V replay · T pace assist · R reset car · Shift+R restart</p></details>
 <div id="creator">
 <div class="menuHead">CAR</div>
-<label>Car <select id="cCarType"><option value="shale">Shale car</option><option value="tarmac">Tarmac car</option></select></label>
 <label>Grade wing <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver (points champion)</option><option value="5">Gold (world champion)</option></select></label>
 <label>Shell / body — any colour, matt <input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label>Accent <input id="cAccent" type="color" value="#f4d35e"></label>
@@ -248,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.100 — UK Short Ovals interpretations, seven venues added, duplicates reviewed';
+const BUILD='V8SR demo build 2026-12-28.101 — cars reverted to original single car, shale/tarmac kit removed';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -2051,7 +2050,7 @@ function wheelEnvTexture(){if(_wheelEnvTex)return _wheelEnvTex;
  const pm=new THREE.PMREMGenerator(renderer);
  _wheelEnvTex=pm.fromEquirectangular(tex).texture;tex.dispose();pm.dispose();return _wheelEnvTex;}
 const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4,0xd4a017]; // .57 Brit-Max wing colours: white/yellow/blue/red/silver/gold (matt)
-function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none',carType=opts.carType==='tarmac'?'tarmac':'shale';const g=new THREE.Group();
+function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
  const cache=makeCar.cache||(makeCar.cache={geo:{},mat:{},tex:{}});
  const M=(c,r=.85,m)=>{const mm=m===undefined?(r<.6?.8:.15):m;
   return cache.mat[c+'/'+r+'/'+mm]||(cache.mat[c+'/'+r+'/'+mm]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:mm}));};
@@ -2116,8 +2115,8 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
   const steerPivot=new THREE.Group();steerPivot.position.set(x,r,z);g.add(steerPivot);
   const spinGroup=new THREE.Group();steerPivot.add(spinGroup);
   const k=r+','+w+',30';
-  const wm=cache.mat['wheelSet_'+carType]||(cache.mat['wheelSet_'+carType]={ // .67 steel wheels; .97 tarmac slicks smooth tread
-   tread:carType==='tarmac'?new THREE.MeshStandardMaterial({color:0x17181a,roughness:.88,metalness:0}):new THREE.MeshStandardMaterial({map:tyreTreadTexture(),bumpMap:tyreTreadTexture(),bumpScale:.04,roughness:.96,metalness:0}),
+  const wm=cache.mat.wheelSet||(cache.mat.wheelSet={ // .67 steel wheels, original car
+   tread:new THREE.MeshStandardMaterial({map:tyreTreadTexture(),bumpMap:tyreTreadTexture(),bumpScale:.04,roughness:.96,metalness:0}),
    side:new THREE.MeshStandardMaterial({map:tyreSidewallTexture(),roughness:.94,metalness:0}),
    face:new THREE.MeshStandardMaterial({map:wheelFaceTexture(),roughness:.34,metalness:.88,envMap:wheelEnvTexture(),envMapIntensity:1.35,side:THREE.DoubleSide}),
    lip:new THREE.MeshStandardMaterial({color:0xc7ccd4,roughness:.26,metalness:.94,envMap:wheelEnvTexture(),envMapIntensity:1.5}),
@@ -2136,7 +2135,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  const leftWingMat=new THREE.MeshStandardMaterial({map:wingTex,roughness:.92,metalness:0});
  const rightWingTex=wingTex.clone();rightWingTex.wrapS=THREE.RepeatWrapping;rightWingTex.repeat.x=1;rightWingTex.needsUpdate=true;
  const rightWingMat=new THREE.MeshStandardMaterial({map:rightWingTex,roughness:.92,metalness:0});
- const wing=new THREE.Group();wing.position.set(0,carType==='tarmac'?1.94:2.12,-.90);wing.rotation.x=carType==='tarmac'?.30:.48;g.add(wing); // .97 tarmac downforce wing lower/flatter
+ const wing=new THREE.Group();wing.position.set(0,2.12,-.90);wing.rotation.x=.48;g.add(wing);
  const wp=new THREE.Mesh(cache.geo['wp30']||(cache.geo['wp30']=new THREE.BoxGeometry(2.56,.06,2.10)),P(wingColour));wing.add(wp);
  const lip=new THREE.Mesh(cache.geo['wlip30']||(cache.geo['wlip30']=new THREE.BoxGeometry(2.56,.10,.18)),P(accent));lip.position.set(0,.04,1.00);wing.add(lip);
  const flap=new THREE.Mesh(cache.geo['wfl30']||(cache.geo['wfl30']=new THREE.BoxGeometry(2.56,.06,.56)),P(accent));flap.position.set(0,.14,-.95);flap.rotation.x=.41;wing.add(flap);
@@ -2147,32 +2146,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  [-1.28,1.28].forEach(x=>{const rail=new THREE.Mesh(cache.geo['wpr30']||(cache.geo['wpr30']=new THREE.BoxGeometry(.10,.06,2.20)),P(accent));rail.position.set(x,.44,0);wing.add(rail);});
  bar(.48,1.50,-.05,.70,1.51,.10,.04,STEEL);bar(-.48,1.50,-.05,-.70,1.51,.10,.04,STEEL);
  bar(.48,1.50,-.95,-.70,2.29,-1.41,.04,STEEL);bar(-.48,1.50,-.95,.70,2.29,-1.41,.04,STEEL);
- /* .97 tarmac car (Brit-Max cars): lite variant in the style of
-    Total Craft low-poly reference — file NOT copied (no CC/free/
-    download). Lower/flatter downforce wing above, slicks, front
-    splitter, side skirts, rear diffuser and Gurney flap. Kit is
-    re-shown over the lite GLB in applyLiteCars. */
- if(carType==='tarmac'){const kit=new THREE.Group();kit.name='tarmacKit';
-  const K=(w,h,d,c,x,y,z,rx=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),P(c));m.position.set(x,y,z);m.rotation.x=rx;kit.add(m);return m;};
-  K(2.30,.07,.62,DARK,0,.16,2.28,.06); // front splitter
-  [-1.08,1.08].forEach(x=>K(.10,.24,2.90,DARK,x,.24,-.35)); // side skirts
-  K(2.05,.10,.70,DARK,0,.30,-2.28,-.28); // rear diffuser
-  K(2.44,.07,.34,wingColour,0,2.42,-1.92,.30); // Gurney flap, grade colour
-  [-1.22,1.22].forEach(x=>K(.06,.42,.72,wingColour,x,2.30,-1.80,.30)); // flap endplates
-  {const buckets=new Map(); // merge kit by material: 2 draw calls per car
-   for(const child of [...kit.children]){child.updateMatrix();
-    const geo=child.geometry.clone().applyMatrix4(child.matrix);
-    let bk=buckets.get(child.material);if(!bk){bk={pos:[],norm:[],uv:[],idx:[],off:0};buckets.set(child.material,bk);}
-    bk.pos.push(...geo.attributes.position.array);bk.norm.push(...geo.attributes.normal.array);
-    if(geo.attributes.uv)bk.uv.push(...geo.attributes.uv.array);
-    const idx=geo.index?geo.index.array:[...Array(geo.attributes.position.count).keys()];
-    for(const i of idx)bk.idx.push(i+bk.off);bk.off+=geo.attributes.position.count;kit.remove(child);}
-   for(const [material,bk] of buckets){const geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(bk.pos,3));
-    geo.setAttribute('normal',new THREE.Float32BufferAttribute(bk.norm,3));
-    if(bk.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(bk.uv,2));
-    geo.setIndex(bk.idx);const msh=new THREE.Mesh(geo,material);msh.castShadow=true;kit.add(msh);}}
-  g.add(kit);g.userData.tarmacKit=kit;}
+ /* .101 original car only: .97 tarmac kit removed — it meshed over lite body/wing. */
  {const keep=new Set(wheels),buckets=new Map();
   for(const child of [...g.children]){if(!(child instanceof THREE.Mesh)||keep.has(child)||Array.isArray(child.material)||!child.geometry.attributes||child.material.map)continue;
    child.updateMatrix();const geo=child.geometry.clone().applyMatrix4(child.matrix);
@@ -2187,7 +2161,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
    if(b.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
    geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
- g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;g.userData.carType=carType;return g;}
+ g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;return g;}
 let TOTAL_LAPS=16,FIELD=20;const NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215,228,239,247,255,263,271,284,296,303,315,329,337,345,353,361,374,382,390,398,406,418,426,434,442,455,463,477,515];
 let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
 const keys={};
@@ -2359,8 +2333,8 @@ function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_
  document.getElementById('cSteerSens').oninput=e=>setSteerSens(parseFloat(e.target.value));
  syncSteerUI();draw();})();
 const CREATOR_KEY='v8sr_creator_v1';
-let creator={track:'kings',carType:'shale',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
-try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace; // .83 name/decals scrapped
+let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
+try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace;delete creator.carType; // .83/.101 scrapped features purged
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
 function markShellSwatch(){document.querySelectorAll('#shellSwatches button').forEach(b=>b.classList.toggle('on',b.dataset.colour===creator.body.toLowerCase()));}
@@ -2379,14 +2353,9 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
     buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);if(pt)pt.value=creator.track;};}}
  if(ptGo&&!ptGo.dataset.wired){ptGo.dataset.wired='1';ptGo.onclick=()=>{if(champ){document.getElementById('menu').style.display='none';restartRace();msg('Championship track is set by the calendar — current race restarted.');return;}if(pt){creator.track=pt.value;saveCreator();setTrack(creator.track);buildWorld();if(ct)ct.value=creator.track;}document.getElementById('menu').style.display='none';setupRace();msg('Track: '+TRACK.name+' — rolling start.');};}
  g.value=creator.grade;document.getElementById('cBody').value=creator.body;markShellSwatch();
- const cct=document.getElementById('cCarType');
- if(cct){cct.value=creator.carType==='tarmac'?'tarmac':'shale';
-  if(!cct.dataset.wired){cct.dataset.wired='1';
-   cct.onchange=()=>{creator.carType=cct.value;saveCreator();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);};}}
-document.getElementById('cAccent').value=creator.accent;
  document.getElementById('cNum').value=creator.num;document.getElementById('cLivery').value=creator.livery;
  document.getElementById('build').textContent=BUILD;}
-function readCreatorUI(){creator={track:document.getElementById('cTrack').value,carType:document.getElementById('cCarType').value==='tarmac'?'tarmac':'shale',grade:+document.getElementById('cGrade').value,
+function readCreatorUI(){creator={track:document.getElementById('cTrack').value,grade:+document.getElementById('cGrade').value,
  body:document.getElementById('cBody').value,wing:'#d7263d',
  accent:document.getElementById('cAccent').value,
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
@@ -2403,7 +2372,7 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
  const scale=4.35/Math.max(size.z,.001); // front +Z, wing -Z; wheelbase ~2.9m
  cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied)return;
   const lite=src.clone(true);lite.name='liteCar';
-  const yScale=scale*(mesh.userData.carType==='tarmac'?.92:1); // .97 tarmac car sits lower
+  const yScale=scale; // .101 original lite car height
   lite.scale.set(scale,yScale,scale);
   lite.position.set(-centre.x*scale,-box.min.y*yScale,-centre.z*scale+.12);
   const tint=new THREE.Color(mesh.userData.colour??0xffffff);
@@ -2435,7 +2404,6 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   const frontPivots=(mesh.userData.wheelPivots||[]).filter(w=>w.front);
   mesh.children.forEach(ch=>{ch.visible=false;});
   mesh.add(lite);
-  if(mesh.userData.tarmacKit)mesh.userData.tarmacKit.visible=true; // .97 splitter/skirts/diffuser/flap over lite body
   frontPivots.forEach(w=>{const sx=Math.sign(w.steer.position.x)||1;
    /* .53 overlay covers baked tyre; .67 steel face windows/lugs/tread make spin unmistakable.
       .56 (Brit-Max): Richard said wheels work great but oversized, so
@@ -2634,8 +2602,8 @@ function setupRace(cfg){
  entrants.forEach((di,slot)=>{const grade=grades[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
   const mesh=di===0?makeCar(colour,creator.num,grade,{
-   accent:parseInt(creator.accent.slice(1),16),livery:creator.livery,carType:creator.carType})
-   :makeCar(colour,driverNum(di),grade,{carType:TRACK.surface==='tarmac'?'tarmac':'shale'});scene.add(mesh); // .97 AI matches surface, player selector explicit
+   accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
+   :makeCar(colour,driverNum(di),grade,{});scene.add(mesh); // .101 original car for all
   const formOffset=offsets[slot];
   cars.push({di,slot,grade,mesh,s:-formOffset,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-formOffset,
    skill:driverSkill(di),gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,formOffset,formLane:slot%2?2.6:-2.6,
