@@ -299,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.127</div>
+<div id="buildStamp" draggable="false">.128</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -396,7 +396,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.127 — Angmering concrete egg';
+const BUILD='V8SR demo build 2026-12-28.128 — Standlake concrete, grey mesh, black wall';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -691,7 +691,7 @@ const TRACKS={
     Pre85; Smallfield 350 dirt/shale steel plate, grass banks.
     CCW, no inner wall, tanker/tow/floods preserved. */
  standlake:{id:'standlake',name:'Standlake Arena',surface:'tarmac',halfStraight:(380-2*Math.PI*32)/4,radius:32,halfW:9,bank:0,grip:6.3,yawGrip:3.35,aiCurve:25,aiStraight:37,
-  desc:'Wide concrete / tarmac oval (380m), grass banks, no grandstand, counter-clockwise, no inner wall.'},
+  desc:'Standard paperclip concrete oval (380m), Aldershot-style grey mesh fence above a black solid wall, grass banks, no grandstand, counter-clockwise, no inner wall.'},
  newtongrange:{id:'newtongrange',name:'Newtongrange',surface:'tarmac',halfStraight:(340-2*Math.PI*27)/4,radius:27,halfW:8,bank:0,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
   desc:'Historic tarmac oval (modelled 340m) around the Victoria Park pitch, counter-clockwise, no inner wall.'},
  swaffham:{id:'swaffham',name:'Swaffham Raceway',surface:'tarmac',halfStraight:(338-2*Math.PI*27)/4,radius:27,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:37,
@@ -1141,8 +1141,8 @@ function buildWorld(){
  const infieldTex=groundTexture('#574a32','#423623'); // flat infield, no wall
  const infieldRibbon=ribbon(-HALF_W-14,-HALF_W,new THREE.MeshStandardMaterial({map:infieldTex,roughness:0.9}),-.02);
  infieldRibbon.receiveShadow=true;world.add(infieldRibbon);
- const surfTex=TRACK.id==='angmering'?trackConcreteTexture():TRACK.surface==='tarmac'?tarmacTexture():shaleTexture();
- const surfMat=new THREE.MeshStandardMaterial({map:surfTex,bumpMap:surfTex,bumpScale:TRACK.id==='angmering'?0.018:TRACK.surface==='tarmac'?0.012:0.04,roughness:TRACK.surface==='tarmac'?0.72:0.85});
+ const surfTex=(TRACK.id==='angmering'||TRACK.id==='standlake')?trackConcreteTexture():TRACK.surface==='tarmac'?tarmacTexture():shaleTexture(); // .128 Standlake concrete as Angmering
+ const surfMat=new THREE.MeshStandardMaterial({map:surfTex,bumpMap:surfTex,bumpScale:(TRACK.id==='angmering'||TRACK.id==='standlake')?0.018:TRACK.surface==='tarmac'?0.012:0.04,roughness:TRACK.surface==='tarmac'?0.72:0.85});
  const surfRibbon=ribbon(-HALF_W,HALF_W,surfMat,0);
  surfRibbon.receiveShadow=true;world.add(surfRibbon);
  const edgeLineRibbon=ribbon(HALF_W,HALF_W+.56,new THREE.MeshStandardMaterial({color:0xdcdedd,roughness:0.85}),.02);
@@ -1335,13 +1335,13 @@ function buildWorld(){
   armcoGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   armcoGeo.setIndex(idx);
   armcoGeo.computeVertexNormals();
-  const brandonArmco=TRACK.id==='brandon',northamptonArmco=TRACK.id==='northampton',paintedArmco=brandonArmco||northamptonArmco; // .108 Northampton solid part red/white
+  const brandonArmco=TRACK.id==='brandon',northamptonArmco=TRACK.id==='northampton',standlakeWall=TRACK.id==='standlake',paintedArmco=brandonArmco||northamptonArmco; // .108 Northampton red/white; .128 Standlake black solid wall
   const armcoMesh=new THREE.Mesh(armcoGeo,new THREE.MeshStandardMaterial({
-   map:armcoTexture(brandonArmco,northamptonArmco),metalness:paintedArmco?0.25:0.85,roughness:paintedArmco?0.55:0.45,side:THREE.DoubleSide}));
+   map:armcoTexture(brandonArmco,northamptonArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:0.85,roughness:paintedArmco?0.55:standlakeWall?0.72:0.45,side:THREE.DoubleSide})); // .128 black solid wall face
   armcoMesh.castShadow=true;armcoMesh.receiveShadow=true;world.add(armcoMesh);
   const postCount=Math.floor(LAP/4);
   const postInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.18,1.15,0.18),
-   new THREE.MeshStandardMaterial({color:paintedArmco?0xffffff:0x3a3f45,metalness:paintedArmco?0.25:0.8,roughness:0.5}),postCount);
+   new THREE.MeshStandardMaterial({color:paintedArmco?0xffffff:standlakeWall?0x111214:0x3a3f45,metalness:paintedArmco?0.25:0.8,roughness:0.5}),postCount);
   postInst.castShadow=true;postInst.receiveShadow=true;
   const dummy=new THREE.Object3D();
   for(let i=0;i<postCount;i++){
@@ -1358,11 +1358,11 @@ function buildWorld(){
   // .72 original modular hardware: spacer blocks, post flanges (I-beam read),
   // and bolt heads on the beam valleys — all instanced, outer edge only.
   const spacerInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.36,0.30,0.24),
-   new THREE.MeshStandardMaterial({color:paintedArmco?0x8a6d2f:0x6b5a43,roughness:0.9}),postCount);
+   new THREE.MeshStandardMaterial({color:paintedArmco?0x8a6d2f:standlakeWall?0x111214:0x6b5a43,roughness:0.9}),postCount);
   const flangeInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.32,1.15,0.07),
-   new THREE.MeshStandardMaterial({color:paintedArmco?0xffffff:0x454b52,metalness:paintedArmco?0.25:0.8,roughness:0.5}),postCount);
+   new THREE.MeshStandardMaterial({color:paintedArmco?0xffffff:standlakeWall?0x111214:0x454b52,metalness:paintedArmco?0.25:0.8,roughness:0.5}),postCount);
   const boltInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.10,0.10,0.06),
-   new THREE.MeshStandardMaterial({color:0xb9c1ca,metalness:0.92,roughness:0.32}),postCount*2);
+   new THREE.MeshStandardMaterial({color:standlakeWall?0x2a2c2e:0xb9c1ca,metalness:0.92,roughness:0.32}),postCount*2);
   spacerInst.castShadow=flangeInst.castShadow=true;
   for(let i=0;i<postCount;i++){
    const tp=trackPoint((i/postCount)*LAP,HALF_W+0.70);
@@ -1394,7 +1394,7 @@ function buildWorld(){
   capGeo.setAttribute('uv',new THREE.Float32BufferAttribute(capUv,2));
   capGeo.setIndex(capIdx);capGeo.computeVertexNormals();
   const capMesh=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({
-   map:armcoTexture(brandonArmco,northamptonArmco),metalness:paintedArmco?0.25:0.88,roughness:0.38,side:THREE.DoubleSide}));
+   map:armcoTexture(brandonArmco,northamptonArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:0.88,roughness:standlakeWall?0.72:0.38,side:THREE.DoubleSide}));
   capMesh.castShadow=true;world.add(capMesh);
   if(TRACK.innerArmco){ // .127 Angmering Armco wall INSIDE track, face at -HALF_W-0.56 (mirrors outer fence)
    const iN=Math.max(360,Math.round(LAP/2.2)),iRows=6,iPos=[],iUv=[],iIdx=[];
@@ -2294,8 +2294,8 @@ function buildWorld(){
    const cap=box(105,.5,1,0x3c2f22,0,9.75,-RADIUS-HALF_W-14.5);cap.castShadow=true;world.add(cap);}
   if(id==='ipswich')innerRing();
   if(id==='stadium')sign('WIMBLEDON STADIUM','#1d3a24','#ffffff',0,15.5,-RADIUS-HALF_W-17.45,0,72); // .113 on back-stand fascia line, clear of roof/boards
-  if(id==='standlake'){bank(1,3.6,0x4d6338);bank(-1,3.6,0x4d6338);
-   wallRing(0x9aa0a4,1.15,.72);catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+  if(id==='standlake'){bank(1,3.6,0x4d6338);bank(-1,3.6,0x4d6338); // .128 concrete paperclip, black solid wall, grey mesh
+   wallRing(0x111214,1.15,.72);catchFence(0x9aa4ac,'rgba(215,225,235,0.95)'); // Aldershot-type fence, grey mesh/posts
    sign('STANDLAKE ARENA','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,56);}
   if(id==='newtongrange'){pitch(80,32);
    sign('VICTORIA PARK','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
