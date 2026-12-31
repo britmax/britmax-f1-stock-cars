@@ -294,7 +294,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.117</div>
+<div id="buildStamp" draggable="false">.120</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -359,11 +359,12 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <details class="menuSection" open>
 <summary>Car</summary>
 <div id="creator">
+<label class="field fieldWide"><span>Car</span><select id="cCarStyle"><option value="original">Original car</option><option value="lite">Lite collage car — low poly</option></select></label>
 <label class="field fieldWide"><span>Grade wing</span><select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver (points champion)</option><option value="5">Gold (world champion)</option></select></label>
 <label class="field"><span>Shell / body — any colour, matt</span><input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label class="field"><span>Accent</span><input id="cAccent" type="color" value="#f4d35e"></label>
 <label class="field"><span>Number</span><input id="cNum" type="number" min="1" max="999" value="7"></label>
-<label class="field"><span>Livery</span><select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
+<label class="field"><span>Livery</span><select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option><option value="collage">Collage (lite)</option><option value="retro">Retro swoosh (lite)</option><option value="marker">Marker tags (lite)</option><option value="shards">Shards (lite)</option></select></label>
 </div>
 <div id="shellSwatches" aria-label="Shell colour presets"><span>Shell presets</span></div>
 </details>
@@ -389,7 +390,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.119 — WCZ Banger Tracks interpretations';
+const BUILD='V8SR demo build 2026-12-28.120 — lite collage car + Baarlo 1000m asphalt';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -727,15 +728,21 @@ const TRACKS={
     review, better build kept once each: existing detailed
     Aldershot (.92-.95/.102) and Kings Lynn (.107) kept, no WCZ
     duplicates added. Ten missing venues added, 54 unique:
-    Baarlo modelled 350 shale; Brecksville modelled 380 tarmac;
+    Baarlo corrected .120 (below); Brecksville modelled 380 tarmac;
     Empire Expo modelled 400 tarmac; Flinthead modelled 330
     shale; Irvington modelled 360 tarmac; Lemon Valley modelled
     390 shale; Marion modelled 340 tarmac; Oberton modelled 370
     shale; Shulker8 Fairgrounds modelled 350 tarmac oval with
     figure-8 as visual infield paint only; Wythe modelled 380
     banked shale. CCW, no inner wall, tanker on shale. */
- baarlo:{id:'baarlo',name:'Baarlo',surface:'shale',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:36,
-  desc:'Shale oval (modelled 350m), grass banks and catch fencing, counter-clockwise, no inner wall.'},
+ /* .120 Baarlo correction (Richard explicit exception to the
+    300-400m rule): 1000m asphalt, Armco fencing, small stand on
+    the home straight. Radius 55 + straights 327.2m = LAP exactly
+    1000m; start mid home straight, grade-pack back row 174.8m
+    behind leaves 825.2m clear. AI straight 39/curve 30: braking
+    40->30.5 at 18.6m/s2 needs ~18m, inside the 26m lookahead. */
+ baarlo:{id:'baarlo',name:'Baarlo',surface:'tarmac',halfStraight:(1000-2*Math.PI*55)/4,radius:55,halfW:9,bank:.04,grip:6.4,yawGrip:3.4,aiCurve:30,aiStraight:39,
+  desc:'1000m asphalt oval, Armco fencing, small stand on the home straight, counter-clockwise, no inner wall.'},
  brecksville:{id:'brecksville',name:'Brecksville',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.04,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:37,
   desc:'Tarmac oval (modelled 380m), viewing banks, counter-clockwise, no inner wall.'},
  empireexpo:{id:'empireexpo',name:'Empire Expo',surface:'tarmac',halfStraight:(400-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
@@ -1008,7 +1015,7 @@ function groundTexture(c1,c2){
  t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  return t;
 }
-function ribbon(x0,x1,material,y){const N=220,pos=[],uv=[],idx=[];
+function ribbon(x0,x1,material,y){const N=Math.max(220,Math.round(LAP/1.8)),pos=[],uv=[],idx=[]; /* .120 segment density holds on 1000m Baarlo */
  for(let i=0;i<=N;i++){const s=i/N*LAP,a=trackPoint(s,x0),b=trackPoint(s,x1);pos.push(a.px,a.y+y,a.pz,b.px,b.y+y,b.pz);uv.push(s/9,0,s/9,1);}
  for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
@@ -1024,8 +1031,15 @@ function buildWorld(){
     m.dispose();});});
   scene.remove(worldGroup);}
  const world=new THREE.Group();worldGroup=world;builtTrackId=TRACK.id;scene.add(world);
- const groundTex=groundTexture('#485934','#384726');groundTex.repeat.set(48,34);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(420,300),new THREE.MeshStandardMaterial({map:groundTex,roughness:0.95}));
+ const groundW=Math.max(420,2*(HALF_STRAIGHT+RADIUS+HALF_W+42)),
+  groundD=Math.max(300,2*(RADIUS+HALF_W+42)); /* .120 ground covers 1000m Baarlo */
+ const groundTex=groundTexture('#485934','#384726');
+ groundTex.repeat.set(48*groundW/420,34*groundD/300);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(groundW,groundD),new THREE.MeshStandardMaterial({map:groundTex,roughness:0.95}));
+ {const sd=LAP>500?250:130; /* shadow frustum follows venue size */
+  sun.shadow.camera.left=-sd;sun.shadow.camera.right=sd;
+  sun.shadow.camera.top=sd;sun.shadow.camera.bottom=-sd;
+  sun.shadow.camera.far=LAP>500?620:350;sun.shadow.camera.updateProjectionMatrix();}
  ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;world.add(ground);
  const infieldTex=groundTexture('#574a32','#423623'); // flat infield, no wall
  const infieldRibbon=ribbon(-HALF_W-14,-HALF_W,new THREE.MeshStandardMaterial({map:infieldTex,roughness:0.9}),-.02);
@@ -1142,7 +1156,7 @@ function buildWorld(){
   fenceTex.wrapS=fenceTex.wrapT=THREE.RepeatWrapping;
   fenceTex.colorSpace=THREE.SRGBColorSpace;
   fenceTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const N=360,pos=[],uv=[],idx=[];
+  const N=Math.max(360,Math.round(LAP/2.2)),pos=[],uv=[],idx=[];
   for(let i=0;i<=N;i++){const s=i/N*LAP,tp=trackPoint(s,HALF_W+1.15);
    pos.push(tp.px,tp.y+.95,tp.pz,tp.px,tp.y+3.35,tp.pz);
    uv.push(s/.9,0,s/.9,2.67);}
@@ -1200,7 +1214,7 @@ function buildWorld(){
  }else{
  // Continuous solid corrugated W-beam Armco barrier (outer edge only, no inner fence)
  {
-  const N=360,rows=6,pos=[],uv=[],idx=[];
+  const N=Math.max(360,Math.round(LAP/2.2)),rows=6,pos=[],uv=[],idx=[];
   const profile=[
    {y:0.00,off:0.02},{y:0.18,off:0.08},{y:0.44,off:0.00},
    {y:0.65,off:0.12},{y:0.88,off:0.02},{y:1.05,off:0.06}
@@ -2153,9 +2167,26 @@ function buildWorld(){
    sign('THE YARD','#111214','#f2c200',0,13,-RADIUS-HALF_W-20,0,48);}
   /* .119 WCZ Banger Tracks dressing, lite originals. Aldershot
      and Kings Lynn keep their existing better builds, once each. */
-  if(id==='baarlo'){bank(1,3.6,0x51683c);bank(-1,3.6,0x51683c);
-   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
-   sign('BAARLO','#7a1f24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,48);}
+  if(id==='baarlo'){bank(-1,3.6,0x51683c);
+   /* .120 small stand, home straight (+z) only; Armco is the
+      default solid barrier, no catch fence above it. Stand front
+      z=RADIUS+HALF_W+16 clear of boards (+4.2) and floods (+9). */
+   const bw=54,bz=RADIUS+HALF_W+22,g=new THREE.Group();g.position.z=bz;
+   const base=box(bw,1.2,12,0x3a4048,0,.6,0);base.castShadow=base.receiveShadow=true;g.add(base);
+   for(let t=0;t<5;t++){const step=box(bw,.85,1.7,t%2?0x4a525e:0x59636f,0,1.6+t*1.05,-4.6+t*1.65);
+    step.castShadow=step.receiveShadow=true;g.add(step);
+    const seat=box(bw-.6,.28,.95,t%2?0x2e4a7a:0x7a2e35,0,2.12+t*1.05,-4.75+t*1.65);g.add(seat);}
+   [-1,1].forEach(e=>{const wall=box(.7,8,12,0x353b42,e*(bw/2-.35),4,0);
+    wall.castShadow=wall.receiveShadow=true;g.add(wall);});
+   const back=box(bw,8.5,.7,0x2e333a,0,4.25,5.65);back.castShadow=back.receiveShadow=true;g.add(back);
+   const roof=box(bw+3,.7,13.5,0x46505c,0,9.2,.4);roof.rotation.x=-.08;roof.castShadow=true;g.add(roof);
+   [-bw/2+3,bw/2-3].forEach(px=>{const post=box(.35,9,.35,0x353b42,px,4.5,-5.4);
+    post.castShadow=true;g.add(post);});
+   const spots=[];for(let i=0;i<170;i++){const t=Math.floor(Math.random()*5);
+    spots.push({x:-(bw/2-3)+Math.random()*(bw-6),y:2.26+t*1.05,
+     z:-4.75+t*1.65,ry:Math.PI});}posedCrowd(g,spots);
+   world.add(g);
+   sign('BAARLO','#7a1f24','#ffffff',0,8.2,bz-6.1,Math.PI,48);}
   if(id==='brecksville'){bank(1,3.4,0x4d6338);bank(-1,3.4,0x4d6338);
    catchFence(0x2e333a,'rgba(180,190,200,0.95)');
    sign('BRECKSVILLE','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,56);}
@@ -2307,7 +2338,8 @@ function buildWorld(){
  }
  const sponsorTex=(txt,bg,fg)=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=192;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,192);g.fillStyle=fg;g.font='900 82px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,96);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;};
  const sponsors=[sponsorTex('BRITMAX PRODUCTIONS','#0a0a0a','#d4af37'),sponsorTex('BRITMAX SUPER SPORTS','#101820','#ffffff'),sponsorTex('V8SR','#852024','#ffffff')];
- for(let i=0;i<26;i++){const p=trackPoint(i/26*LAP,HALF_W+4.2);
+ const boardCount=Math.max(26,Math.round(LAP/19)); /* .120 boards hold spacing on Baarlo */
+ for(let i=0;i<boardCount;i++){const p=trackPoint(i/boardCount*LAP,HALF_W+4.2);
   const b=new THREE.Mesh(new THREE.BoxGeometry(11,2.1,.25),new THREE.MeshStandardMaterial({map:sponsors[i%3],roughness:.6}));
   b.position.set(p.px,p.y+1.05,p.pz);b.rotation.y=p.angle+Math.PI/2;b.castShadow=true;world.add(b);}
  // Stadium floodlights, lite original same type as thundermind's Sketchfab
@@ -2596,7 +2628,202 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
    if(b.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
    geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
- g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;return g;}
+ g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;g.userData.carStyle='original';return g;}
+
+/* .120 lite collage car (Brit-Max): original low-poly procedural car,
+   selectable separately from the original/GLB car. Inspired only in
+   spirit by 90s collage/marker/retro-stripe stock-car skins — no mod,
+   skin, artwork, logo or lettering copied. Patterns are drawn from the
+   player's body/accent colours, so livery and number stay changeable;
+   AI get deterministic colour/pattern variants. Grade colour stays on
+   the wing. Side/wing planes use the same facing as makeCar, so the
+   number reads correctly on both sides and is never mirrored. */
+const LITE_LIVERIES=['collage','retro','marker','shards'];
+function liteRng(seed){let a=(seed>>>0)||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function liteCss(hex){return '#'+new THREE.Color(hex).getHexString();}
+function liteShift(hex,h,l){const c=new THREE.Color(hex);c.offsetHSL(h,0,l);return '#'+c.getHexString();}
+function liteLum(hex){const c=new THREE.Color(hex);return .2126*c.r+.7152*c.g+.0722*c.b;}
+function drawLitePattern(g,w,h,body,accent,livery,rng){
+ const ink='#14161a',paper='#f2ead8';
+ g.fillStyle=liteCss(body);g.fillRect(0,0,w,h);
+ const pal=[liteCss(accent),liteShift(accent,.33,.02),liteShift(accent,-.33,.05),liteShift(body,.5,.08),paper,ink];
+ if(livery==='retro'){ /* generic 90s swoosh bands, colours from accent */
+  for(let i=0;i<6;i++){g.fillStyle=pal[i%4];g.beginPath();
+   const y=h*(.18+i*.13);g.moveTo(0,y+h*.16);
+   g.bezierCurveTo(w*.30,y-h*.22,w*.62,y+h*.30,w,y-h*.10);
+   g.lineTo(w,y+h*.02);g.bezierCurveTo(w*.62,y+h*.42,w*.30,y-h*.10,0,y+h*.28);g.closePath();g.fill();}
+  g.fillStyle=ink;g.fillRect(0,h*.90,w,h*.10);
+ }else if(livery==='marker'){ /* abstract marker scribbles, drips, stars */
+  g.lineCap='round';
+  for(let i=0;i<26;i++){g.strokeStyle=pal[i%pal.length];g.lineWidth=h*(.018+rng()*.035);
+   const x=rng()*w,y=rng()*h;g.beginPath();g.moveTo(x,y);
+   g.bezierCurveTo(x+w*(rng()-.5)*.4,y+h*(rng()-.5)*.7,x+w*(rng()-.5)*.4,y+h*(rng()-.5)*.7,x+w*(rng()-.5)*.55,y+h*(rng()-.5)*.6);g.stroke();
+   if(rng()<.4){g.beginPath();g.moveTo(x,y);g.lineTo(x+(rng()-.5)*8,y+h*(.12+rng()*.25));g.stroke();}}
+  for(let i=0;i<14;i++){const x=rng()*w,y=rng()*h,s=h*(.03+rng()*.05);g.fillStyle=pal[i%pal.length];
+   g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?s*.45:s;
+    const px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;k?g.lineTo(px,py):g.moveTo(px,py);}g.closePath();g.fill();}
+ }else if(livery==='shards'){
+  for(let i=0;i<34;i++){g.fillStyle=pal[i%pal.length];g.globalAlpha=.75+rng()*.25;
+   const x=rng()*w,y=rng()*h,s=w*(.05+rng()*.16);g.beginPath();g.moveTo(x,y);
+   g.lineTo(x+s,y+h*(rng()-.5)*.5);g.lineTo(x+s*(rng()-.2),y+h*(.15+rng()*.4));g.closePath();g.fill();}
+  g.globalAlpha=1;g.fillStyle=ink;g.fillRect(0,h*.88,w,h*.12);
+ }else{ /* collage: torn blocks, halftone, tape, abstract skyline/crowd */
+  for(let i=0;i<30;i++){g.save();const x=rng()*w,y=rng()*h;
+   g.translate(x,y);g.rotate((rng()-.5)*.5);g.fillStyle=pal[i%pal.length];
+   g.globalAlpha=.82+rng()*.18;g.fillRect(-w*.09,-h*.16,w*(.08+rng()*.20),h*(.14+rng()*.34));g.restore();}
+  g.globalAlpha=1;
+  g.fillStyle=ink;for(let x=0;x<w;x+=18)for(let y=8;y<h*.55;y+=18){
+   g.globalAlpha=.16+.30*(y/(h*.55));g.beginPath();g.arc(x+((y/18)%2)*9,y,2.6,0,Math.PI*2);g.fill();}
+  g.globalAlpha=.9;g.fillStyle=ink;let x=0;
+  while(x<w){const bw=w*(.025+rng()*.05),bh=h*(.10+rng()*.24);
+   g.fillRect(x,h-bh,bw,bh);x+=bw+2;}
+  g.globalAlpha=.55;g.fillStyle=paper;
+  for(let i=0;i<8;i++){g.save();g.translate(rng()*w,rng()*h);g.rotate((rng()-.5)*1.1);
+   g.fillRect(-w*.055,-h*.035,w*.11,h*.07);g.restore();}
+  g.globalAlpha=1;
+ }
+ /* accent slash + dark sill on every lite pattern */
+ g.fillStyle=liteCss(accent);g.beginPath();g.moveTo(0,h);g.lineTo(w*.22,h*.72);
+ g.lineTo(w*.30,h*.72);g.lineTo(w*.10,h);g.closePath();g.fill();
+ g.fillStyle=ink;g.fillRect(0,h*.94,w,h*.06);
+}
+function liteSideTexture(num,body,accent,livery,seed){
+ const cv=document.createElement('canvas');cv.width=768;cv.height=216;const g=cv.getContext('2d');
+ drawLitePattern(g,768,216,body,accent,livery,liteRng(seed));
+ const dark=liteLum(body)<.45;
+ g.fillStyle=dark?'rgba(10,10,12,.72)':'rgba(242,234,216,.78)';
+ g.fillRect(768*.34,216*.10,768*.32,216*.78);
+ g.textAlign='center';g.textBaseline='middle';
+ g.font='900 150px Arial';g.lineWidth=16;g.strokeStyle=dark?'#f2ead8':'#14161a';
+ g.strokeText(String(num),384,112);g.fillStyle=liteCss(accent);g.fillText(String(num),384,112);
+ g.font='900 25px Arial';g.fillStyle=dark?'#f2ead8':'#14161a';g.fillText('V8SR',384,196);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+function liteWingTexture(num,gradeColour,accent,livery,seed){
+ const cv=document.createElement('canvas');cv.width=768;cv.height=280;const g=cv.getContext('2d');
+ g.fillStyle=liteCss(gradeColour);g.fillRect(0,0,768,280); /* grade wing preserved */
+ const rng=liteRng(seed+977);
+ g.fillStyle=liteCss(accent);g.beginPath();g.moveTo(0,280);g.lineTo(768,196);
+ g.lineTo(768,280);g.closePath();g.fill();
+ g.fillStyle='rgba(20,22,26,.85)';
+ for(let i=0;i<40;i++){g.beginPath();g.arc(rng()*768,rng()*70,3+rng()*5,0,Math.PI*2);g.fill();}
+ g.strokeStyle=liteLum(gradeColour)<.45?'#f2ead8':'#14161a';g.lineWidth=12;g.strokeRect(10,10,748,260);
+ const dark=liteLum(gradeColour)<.5;
+ g.textAlign='center';g.textBaseline='middle';g.font='900 205px Arial';
+ g.lineWidth=18;g.strokeStyle=dark?'#f2ead8':'#14161a';g.strokeText(String(num),384,132);
+ g.fillStyle=dark?'#ffffff':'#14161a';g.fillText(String(num),384,132);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+function makeLiteCar(colour,num,grade,opts={}){
+ const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,
+  livery=LITE_LIVERIES.includes(opts.livery)?opts.livery:'collage',seed=opts.seed??num;
+ const g=new THREE.Group();
+ const cache=makeLiteCar.cache||(makeLiteCar.cache={geo:{},mat:{},tex:{}});
+ const M=c=>cache.mat[c]||(cache.mat[c]=new THREE.MeshStandardMaterial({color:c,roughness:.92,metalness:0}));
+ const STEEL=0x565b61,ALU=0xb9bfc7,DARK=0x111318;
+ const B=(w,h,d,c,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const k=w+','+h+','+d;
+  const m=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.BoxGeometry(w,h,d)),M(c));
+  m.position.set(x,y,z);m.rotation.set(rx,ry,rz);g.add(m);return m;};
+ const bar=(x1,y1,z1,x2,y2,z2,rad,c)=>{const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),
+  d=b.clone().sub(a),len=d.length(),k='c'+rad+','+len.toFixed(3);
+  const m=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(rad,rad,len,6)),M(c));
+  m.position.copy(a).add(b).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m);return m;};
+ /* low-poly BriSCA shape: front engine, central cab, ladder chassis,
+    bumpers/nerf rails, integrated rear — same footprint as original */
+ B(.92,.28,3.80,colour,0,.42,-.05);B(.82,.20,1.15,colour,0,.34,1.58,-.12);
+ B(1.18,.54,1.30,colour,0,.68,-1.41);B(.96,.16,.96,colour,0,1.00,-1.56,-.18);
+ B(.96,.28,.92,colour,0,.82,.56,.10);B(.86,.22,1.00,colour,0,.68,1.41,.16);
+ B(.70,.16,.70,colour,0,.54,1.95,.12);B(.68,.42,.10,DARK,0,.46,2.18);
+ B(.50,.22,.56,DARK,0,1.00,.85);B(.72,.04,.95,ALU,0,.92,1.15,.14);
+ [-.56,.56].forEach(x=>B(.07,.58,3.30,colour,x,.56,-.20));
+ const sideKey='ls/'+num+'/'+colour+'/'+accent+'/'+livery+'/'+seed;
+ const sideTex=cache.tex[sideKey]||(cache.tex[sideKey]=liteSideTexture(num,colour,accent,livery,seed));
+ const sideMat=new THREE.MeshStandardMaterial({map:sideTex,roughness:.92,metalness:0});
+ [[-.605,-Math.PI/2],[.605,Math.PI/2]].forEach(([x,rot])=>{
+  const pl=new THREE.Mesh(cache.geo['lside']||(cache.geo['lside']=new THREE.PlaneGeometry(3.0,.58)),sideMat);
+  pl.position.set(x,.56,-.20);pl.rotation.y=rot;g.add(pl);}); /* number correct both sides */
+ const topTex=sideTex.clone();topTex.wrapS=topTex.wrapT=THREE.RepeatWrapping;
+ topTex.repeat.set(1.6,1.6);topTex.needsUpdate=true;
+ const top=new THREE.Mesh(cache.geo['ltop']||(cache.geo['ltop']=new THREE.PlaneGeometry(.94,1.9)),
+  new THREE.MeshStandardMaterial({map:topTex,roughness:.92,metalness:0}));
+ top.rotation.x=-Math.PI/2+.10;top.position.set(0,.985,.72);g.add(top);
+ const rearTex=sideTex.clone();rearTex.wrapS=THREE.RepeatWrapping;
+ rearTex.repeat.set(.42,1);rearTex.offset.set(.29,0);rearTex.needsUpdate=true;
+ const rear=new THREE.Mesh(cache.geo['lrear']||(cache.geo['lrear']=new THREE.PlaneGeometry(1.28,.80)),
+  new THREE.MeshStandardMaterial({map:rearTex,roughness:.92,metalness:0}));
+ rear.rotation.y=Math.PI;rear.position.set(0,.68,-2.045);g.add(rear);
+ B(1.02,.08,1.25,colour,0,1.48,-.45); /* roof body colour, grade on wing */
+ [-.48,.48].forEach(x=>{bar(x,.70,.10,x,1.52,-.02,.05,STEEL);bar(x,.70,-1.00,x,1.52,-.95,.05,STEEL);
+  bar(x,.75,.05,x,1.48,-.60,.035,STEEL);bar(x,.75,-.95,x,1.48,-.41,.035,STEEL);});
+ bar(-.48,1.50,-.02,.48,1.50,-.02,.05,STEEL);bar(-.48,1.50,-.95,.48,1.50,-.95,.05,STEEL);
+ bar(0,1.52,.05,0,1.52,-.95,.045,STEEL);
+ const meshMat=cache.mat.lmesh||(cache.mat.lmesh=new THREE.MeshStandardMaterial(
+  {color:0x2b2f36,wireframe:true,transparent:true,opacity:.85,roughness:.5,metalness:.7}));
+ const screen=new THREE.Mesh(cache.geo['lscreen']||(cache.geo['lscreen']=new THREE.PlaneGeometry(.88,.78,6,4)),meshMat);
+ screen.position.set(0,1.14,.06);screen.rotation.x=-.18;g.add(screen);
+ B(.58,.72,.14,DARK,0,.94,-.82);B(.48,.56,.41,0x24304a,0,.92,-.56);
+ const helmet=new THREE.Mesh(cache.geo['lhelm']||(cache.geo['lhelm']=new THREE.SphereGeometry(.23,10,8)),M(accent));
+ helmet.position.set(0,1.18,-.56);g.add(helmet);
+ B(2.41,.18,.09,STEEL,0,.41,2.41);B(2.41,.09,.08,STEEL,0,.70,2.41);
+ B(2.41,.18,.09,STEEL,0,.41,-2.41);B(2.41,.09,.08,STEEL,0,.70,-2.33);
+ [-1.10,-.56,0,.56,1.10].forEach(x=>{bar(x,.32,2.41,x,.74,2.41,.04,STEEL);bar(x,.32,-2.41,x,.74,-2.41,.04,STEEL);});
+ [-.95,.95].forEach(x=>{bar(x,.70,2.41,x*.56,.72,1.60,.04,STEEL);bar(x,.70,-2.33,x*.56,.72,-1.70,.04,STEEL);});
+ [-.52,.52].forEach(x=>bar(x,.30,-1.9,x,.30,2.1,.05,STEEL));
+ [-1.24,1.24].forEach(x=>{B(.07,.16,2.90,STEEL,x,.41,-.50);bar(x,.74,.95,x,.74,-1.95,.04,STEEL);
+  [-1.95,-1.0,0,.95].forEach(z=>bar(x,.41,z,x,.74,z,.035,STEEL));});
+ B(1.30,.82,.12,colour,0,.68,-1.98);[-.66,.66].forEach(x=>B(.10,.82,.50,colour,x,.68,-1.80));
+ const exh=new THREE.Mesh(cache.geo['lexh']||(cache.geo['lexh']=new THREE.CylinderGeometry(.07,.07,1.9,8)),M(ALU));
+ exh.rotation.x=Math.PI/2;exh.position.set(.80,.28,-.20);g.add(exh);
+ const wheels=[],wheelPivots=[];
+ [[-.92,1.45,.44,.40,1],[.92,1.45,.44,.40,1],[-.90,-1.45,.52,.62,0],[.90,-1.45,.52,.62,0]]
+ .forEach(([x,z,r,w,front])=>{
+  const steerPivot=new THREE.Group();steerPivot.position.set(x,r,z);g.add(steerPivot);
+  const spinGroup=new THREE.Group();steerPivot.add(spinGroup);
+  const k='lw'+r+','+w;
+  const tyreMat=cache.mat.ltyre||(cache.mat.ltyre=new THREE.MeshStandardMaterial(
+   {map:tyreTreadTexture(),roughness:.96,metalness:0}));
+  const tyre=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(r,r,w,18)),tyreMat);
+  tyre.rotation.z=Math.PI/2;spinGroup.add(tyre);
+  const faceMat=cache.mat.lface||(cache.mat.lface=new THREE.MeshStandardMaterial(
+   {map:wheelFaceTexture(),roughness:.5,metalness:.6,side:THREE.DoubleSide}));
+  const face=new THREE.Mesh(cache.geo['lf'+k]||(cache.geo['lf'+k]=new THREE.CircleGeometry(r*.63,18)),faceMat);
+  face.rotation.y=Math.sign(x)*Math.PI/2;face.position.x=Math.sign(x)*(w/2-.02);spinGroup.add(face);
+  wheelPivots.push({steer:steerPivot,spin:spinGroup,r,front});wheels.push(spinGroup);});
+ g.userData.wheelPivots=wheelPivots;
+ const wingKey='lwng/'+num+'/'+wingColour+'/'+accent+'/'+livery+'/'+seed;
+ const wingTex=cache.tex[wingKey]||(cache.tex[wingKey]=liteWingTexture(num,wingColour,accent,livery,seed));
+ const wingMat=new THREE.MeshStandardMaterial({map:wingTex,roughness:.92,metalness:0});
+ const wing=new THREE.Group();wing.position.set(0,2.12,-.90);wing.rotation.x=.48;g.add(wing);
+ const wp=new THREE.Mesh(cache.geo['lwp']||(cache.geo['lwp']=new THREE.BoxGeometry(2.56,.06,2.10)),M(wingColour));wing.add(wp);
+ const lip=new THREE.Mesh(cache.geo['lwlip']||(cache.geo['lwlip']=new THREE.BoxGeometry(2.56,.10,.18)),M(accent));
+ lip.position.set(0,.04,1.00);wing.add(lip);
+ [[-1.315,-Math.PI/2],[1.315,Math.PI/2]].forEach(([x,rot])=>{
+  const plate=new THREE.Mesh(cache.geo['lwpl']||(cache.geo['lwpl']=new THREE.BoxGeometry(.06,1.00,2.30)),M(wingColour));
+  plate.position.set(x*.97,.02,0);wing.add(plate);
+  const pl=new THREE.Mesh(cache.geo['lwplane']||(cache.geo['lwplane']=new THREE.PlaneGeometry(2.30,1.00)),wingMat);
+  pl.position.set(x,.02,0);pl.rotation.y=rot;wing.add(pl);}); /* wing number correct both sides */
+ bar(.48,1.50,-.95,-.70,2.29,-1.41,.04,STEEL);bar(-.48,1.50,-.95,.70,2.29,-1.41,.04,STEEL);
+ /* merge static untextured parts by material: lite draw-call budget */
+ {const keep=new Set(wheels),buckets=new Map();
+  for(const child of [...g.children]){if(!(child instanceof THREE.Mesh)||keep.has(child)||
+   Array.isArray(child.material)||!child.geometry.attributes||child.material.map)continue;
+   child.updateMatrix();const geo=child.geometry.clone().applyMatrix4(child.matrix);
+   let b=buckets.get(child.material);
+   if(!b){b={pos:[],norm:[],uv:[],idx:[],off:0};buckets.set(child.material,b);}
+   b.pos.push(...geo.attributes.position.array);b.norm.push(...geo.attributes.normal.array);
+   if(geo.attributes.uv)b.uv.push(...geo.attributes.uv.array);
+   const idx=geo.index?geo.index.array:[...Array(geo.attributes.position.count).keys()];
+   for(const i of idx)b.idx.push(i+b.off);b.off+=geo.attributes.position.count;g.remove(child);}
+  for(const [material,b] of buckets){const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));
+   geo.setAttribute('normal',new THREE.Float32BufferAttribute(b.norm,3));
+   if(b.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
+   geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);
+   msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
+ g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
+ g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;
+ g.userData.wingColour=wingColour;g.userData.carStyle='lite';g.userData.livery=livery;return g;}
 let TOTAL_LAPS=16,FIELD=20;const NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215,228,239,247,255,263,271,284,296,303,315,329,337,345,353,361,374,382,390,398,406,418,426,434,442,455,463,477,515];
 let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
 const keys={};
@@ -2768,7 +2995,7 @@ function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_
  document.getElementById('cSteerSens').oninput=e=>setSteerSens(parseFloat(e.target.value));
  syncSteerUI();draw();})();
 const CREATOR_KEY='v8sr_creator_v1';
-let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
+let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none',carStyle:'original'};
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace;delete creator.carType; // .83/.101 scrapped features purged
 if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
 if(creator.track==='wimbledon')creator.track='stadium'; // .113 old Wimbledon removed, Stadium Bowl renamed Wimbledon
@@ -2790,13 +3017,26 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
     buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);if(pt)pt.value=creator.track;};}}
  if(ptGo&&!ptGo.dataset.wired){ptGo.dataset.wired='1';ptGo.onclick=()=>{if(champ){document.getElementById('menu').style.display='none';restartRace();msg('Championship track is set by the calendar — current race restarted.');return;}if(pt){creator.track=pt.value;saveCreator();setTrack(creator.track);buildWorld();if(ct)ct.value=creator.track;}document.getElementById('menu').style.display='none';setupRace();msg('Track: '+TRACK.name+' — rolling start.');};}
  g.value=creator.grade;document.getElementById('cBody').value=creator.body;markShellSwatch();
+ const cs=document.getElementById('cCarStyle');if(cs)cs.value=creator.carStyle==='lite'?'lite':'original';
+ const ca=document.getElementById('cAccent');if(ca&&creator.accent)ca.value=creator.accent;
  document.getElementById('cNum').value=creator.num;document.getElementById('cLivery').value=creator.livery;
+ const cl=document.getElementById('cLivery');
+ if(cs&&cl&&!cs.dataset.wired){cs.dataset.wired='1';
+  cs.onchange=()=>{creator.carStyle=cs.value;
+   if(cs.value==='lite'&&!LITE_LIVERIES.includes(cl.value))cl.value='collage';
+   if(cs.value==='original'&&LITE_LIVERIES.includes(cl.value))cl.value='stripes';
+   creator.livery=cl.value;saveCreator();};
+  cl.onchange=()=>{if(LITE_LIVERIES.includes(cl.value))cs.value='lite';
+   creator.carStyle=cs.value;creator.livery=cl.value;saveCreator();};}
  document.getElementById('build').textContent=BUILD;}
 function readCreatorUI(){creator={track:document.getElementById('cTrack').value,grade:+document.getElementById('cGrade').value,
  body:document.getElementById('cBody').value,wing:'#d7263d',
  accent:document.getElementById('cAccent').value,
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
- livery:document.getElementById('cLivery').value};saveCreator();setTrack(creator.track);}
+ livery:document.getElementById('cLivery').value,
+ carStyle:document.getElementById('cCarStyle').value==='lite'?'lite':'original'};
+ if(LITE_LIVERIES.includes(creator.livery))creator.carStyle='lite';
+ saveCreator();setTrack(creator.track);}
 
 /* .45 lite car swap (Brit-Max): clone richtrueman CC BY lite model per car,
    scale/centre on its own axles, hide procedural body AND fallback wheels
@@ -2807,7 +3047,7 @@ const liteTintCache=new Map();
 function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return false;
  const box=new THREE.Box3().setFromObject(src),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
  const scale=4.35/Math.max(size.z,.001); // front +Z, wing -Z; wheelbase ~2.9m
- cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied)return;
+ cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied||mesh.userData.carStyle==='lite')return; /* .120 lite car separate: GLB swap must not mesh over it */
   const lite=src.clone(true);lite.name='liteCar';
   const yScale=scale; // .101 original lite car height
   lite.scale.set(scale,yScale,scale);
@@ -3042,9 +3282,17 @@ function setupRace(cfg){
   offsets[slot]=rowOffset;});
  entrants.forEach((di,slot)=>{const grade=grades[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
-  const mesh=di===0?makeCar(colour,creator.num,grade,{
+  let mesh;
+  if(creator.carStyle==='lite'){ /* .120 lite field: player choices + AI variants */
+   const aiAccent=new THREE.Color().setHSL(((di*47+180)%360)/360,.75,.55).getHex();
+   mesh=di===0?makeLiteCar(colour,creator.num,grade,{
+     accent:parseInt(creator.accent.slice(1),16),livery:creator.livery,seed:creator.num*131+7})
+    :makeLiteCar(colour,driverNum(di),grade,{
+     accent:aiAccent,livery:LITE_LIVERIES[di%LITE_LIVERIES.length],seed:di*977+driverNum(di)});}
+  else mesh=di===0?makeCar(colour,creator.num,grade,{
    accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
-   :makeCar(colour,driverNum(di),grade,{});scene.add(mesh); // .101 original car for all
+   :makeCar(colour,driverNum(di),grade,{}); /* .101 original car */
+  scene.add(mesh);
   const formOffset=offsets[slot];
   cars.push({di,slot,grade,mesh,s:((START_S-formOffset)%LAP+LAP)%LAP,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:Math.floor(-formOffset/LAP),total:-formOffset,
    skill:driverSkill(di),gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,formOffset,formLane:slot%2?2.6:-2.6,
@@ -4095,7 +4343,7 @@ window.__V8SR_MP_NET={get peers(){return roster;},get host(){return host;},get r
   const m={t:'state',peerId:myId,total:player.total,x:player.x,psi,v:player.v};
   if(host)broadcast(m);else if(conn&&conn.open)conn.send(m);}};
 if(q.get('room'))joinRoom();})();
-window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get START_S(){return START_S},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
+window.__V8SR={BUILD,TRACKS,makeLiteCar,LITE_LIVERIES,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get START_S(){return START_S},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
  get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,returnHome,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
