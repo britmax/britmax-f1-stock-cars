@@ -162,6 +162,122 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 #champInfo{font-size:13px;text-align:left;margin:0 0 10px;padding:8px;border:1px solid #8a6d2f;border-radius:8px;background:#0007;display:none;white-space:pre-line}
 #resultsBtns{grid-template-columns:1fr 1fr 1fr 1fr}
 @media(max-height:540px){#cMode{min-height:44px;font-size:16px}}
+
+/* .105 cleaner menus (Gemini design briefed twice; invented IDs/global
+   selectors rejected, director constants integrated). Scoped to menus only:
+   driving HUD/basics window and touch controls are untouched. */
+#menu .box,#pauseOverlay,#resultsOverlay .box{overflow-x:hidden}
+#menu .box{width:min(680px,100%);max-height:100%;padding:18px;text-align:left;scroll-padding-bottom:96px}
+#menu .menuHeader{text-align:center;margin-bottom:12px}
+#menu h1{font-size:clamp(36px,9vw,50px);line-height:1}
+#menu h2{margin:7px 0 3px;font-size:19px;line-height:1.2}
+#menuDesc{margin:0;color:#d8cdb8;font-size:14px;line-height:1.4}
+#menu .unlockBadge{font-size:10px;white-space:nowrap}
+#menu .menuSection,#pauseOverlay .menuSection{margin:10px 0;padding:12px;border:1px solid #8a6d2f99;border-radius:10px;background:linear-gradient(145deg,#ffffff0d,#00000066)}
+#menu .sectionTitle,#menu summary,#pauseOverlay summary{color:#f4d35e;font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+#menu .sectionTitle{margin:0 0 10px}
+#menu summary,#pauseOverlay summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;touch-action:manipulation;list-style:none}
+#menu summary::-webkit-details-marker,#pauseOverlay summary::-webkit-details-marker{display:none}
+#menu summary::after,#pauseOverlay summary::after{content:'›';margin-left:auto;color:#f4d35e;font-size:24px;line-height:1;transition:transform .15s ease}
+#menu details[open]>summary::after,#pauseOverlay details[open]>summary::after{transform:rotate(90deg)}
+#menu details.menuSection,#pauseOverlay details.menuSection{padding-top:2px;padding-bottom:2px}
+#menu details.menuSection[open],#pauseOverlay details.menuSection[open]{padding-bottom:12px}
+#menu .setupGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#menu #modeRow,#menu #trackRow{margin:0;min-width:0}
+#menu #modeRow label,#menu #trackRow label,#menu .field>span{display:block;margin:0 0 5px;color:#d8cdb8;font-size:12px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase}
+#menu #cMode,#menu #cTrack{width:100%;min-height:52px;padding:9px 10px;font-size:16px}
+#menu #modeDesc{margin:6px 0 0;color:#cfc4ae;font-size:13px;line-height:1.4}
+#menu .fieldGrid,#menu #creator{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:2px 0 0;font-size:14px}
+#menu .field{display:block;min-width:0;margin:0;padding:0;border:0;background:none}
+#menu .field select,#menu .field input{width:100%;max-width:100%;min-width:0;min-height:48px;margin:0;padding:8px;font-size:16px;font-weight:800;background:#111;color:#eee;border:1px solid #8a6d2f;border-radius:7px}
+#menu .field input[type=color]{height:48px;padding:3px}
+#menu .field input[type=range]{padding:0;accent-color:#c9a227}
+#menu .fieldWide{grid-column:span 2}
+#menu #shellSwatches{justify-content:flex-start;gap:8px;margin:12px 0 0}
+#menu #shellSwatches span{flex:1 1 100%;color:#d8cdb8;font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
+#menu #shellSwatches button{width:44px;height:44px;min-width:44px;min-height:44px}
+#menu #keysHelp{margin:10px 0;color:#d8cdb8;font-size:14px}
+#menu #keysHelp p{margin:2px 0 0;line-height:1.5}
+#menu #mpBox{margin:10px 0;padding:2px 12px;border:1px solid #8a6d2f99;border-radius:10px;background:linear-gradient(145deg,#ffffff0d,#00000066)}
+#menu #mpDetails[open]{padding-bottom:10px}
+#menu .mpFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+#menu .mpFields input{width:100%;min-width:0;min-height:48px;padding:9px;font-size:16px;background:#111;color:#eee;border:1px solid #8a6d2f;border-radius:7px}
+#menu .mpButtons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+#menu .mpButtons button{min-width:0;min-height:48px;padding:9px 6px;font-size:13px;white-space:normal}
+#menu #mpStatus{margin-top:9px;color:#cfc4ae;font-size:13px;line-height:1.45}
+#menu #build{margin:12px 0 8px;text-align:center}
+#menu .actionBar{position:sticky;bottom:0;z-index:2;margin:10px -4px -4px;padding:10px 4px calc(4px + env(safe-area-inset-bottom));background:linear-gradient(#171717e8,#171717);border-top:1px solid #8a6d2f}
+#menu #startBtn{width:100%;min-height:58px;margin:0;padding:14px 18px;background:linear-gradient(#f4d35e,#c9a227);color:#111;border-color:#f4d35e;font-size:22px;letter-spacing:1px}
+#menu #continueBtn{width:100%;min-height:52px;margin:8px 0 0;padding:12px 16px;background:#2b2118;color:#f4d35e;border-color:#c9a227;font-size:16px}
+#menu button:focus-visible,#menu select:focus-visible,#menu input:focus-visible,#menu summary:focus-visible,#pauseOverlay button:focus-visible,#pauseOverlay select:focus-visible,#pauseOverlay summary:focus-visible,#resultsOverlay button:focus-visible{outline:3px solid #f4d35e;outline-offset:2px}
+
+#pauseOverlay{width:min(560px,94vw);max-height:92dvh;padding:16px;text-align:left}
+#pauseOverlay .box{width:100%;min-width:0}
+#pauseOverlay h2{margin:0;text-align:center;color:#f4d35e;font-size:28px;letter-spacing:1px}
+#pauseOverlay #pauseMsg{margin:4px 0 12px;text-align:center;color:#d8cdb8;font-size:14px}
+#pauseOverlay button{min-width:0;min-height:48px;padding:10px 8px;font-size:14px;line-height:1.2;white-space:normal}
+#pauseOverlay #resumeBtn{width:100%;min-height:56px;background:linear-gradient(#f4d35e,#c9a227);color:#111;border-color:#f4d35e;font-size:19px;letter-spacing:1px}
+#pauseOverlay .pauseGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#pauseOverlay .settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
+#pauseOverlay #pTrack{width:100%;min-height:48px;margin:2px 0 8px;padding:9px;font-size:16px}
+#pauseOverlay #pTrackGo{width:100%;background:#2b2118;color:#f4d35e}
+#pauseOverlay #rpTools{margin:10px 0}
+#pauseOverlay #rpTools .settingsGrid{margin-top:2px}
+#pauseOverlay #rpDownloadVideo{grid-column:1/-1}
+#pauseOverlay #resetBar{position:static;width:auto;transform:none;margin:10px 0;padding:12px}
+#pauseOverlay #resetBar b{color:#f4d35e;letter-spacing:1.4px;text-transform:uppercase;font-size:12px}
+
+#resultsOverlay .box{width:min(600px,96vw);max-height:94dvh;padding:16px}
+#resultsOverlay h2{font-size:clamp(24px,7vw,32px);line-height:1.1}
+#resultsWinner{font-size:20px;line-height:1.25}
+#resultsMeta{line-height:1.4}
+#resultsList{min-height:min(120px,30dvh)}
+.resultsRow{grid-template-columns:46px minmax(0,1fr) auto}
+#resultsBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#resultsBtns button{flex:1 1 42%;min-width:0;min-height:52px;padding:11px 8px;font-size:15px;white-space:normal}
+#resultsBtns .primaryAction{background:linear-gradient(#f4d35e,#c9a227);color:#111;border-color:#f4d35e}
+#resultsBtns .secondaryAction{background:linear-gradient(#4a4a4e,#222);color:#fff}
+
+@media(min-width:620px){
+ #menu .setupGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #menu .fieldGrid,#menu #creator{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #menu .fieldWide{grid-column:span 1}
+ #resultsBtns button{flex-basis:120px}
+}
+@media(max-width:430px){
+ #menu .box{padding:14px}
+ #menu .menuSection,#pauseOverlay .menuSection{padding:10px}
+ #menu details.menuSection,#pauseOverlay details.menuSection{padding-top:1px;padding-bottom:1px}
+ #menu details.menuSection[open],#pauseOverlay details.menuSection[open]{padding-bottom:10px}
+ #menu .mpButtons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #menu #mpCopy{grid-column:1/-1}
+ #pauseOverlay{padding:13px}
+ #pauseOverlay .pauseGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #pauseOverlay button{font-size:13px;padding:9px 5px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #menu{align-items:flex-start}
+ #menu .box{width:min(820px,100%);padding:12px 16px}
+ #menu .menuHeader{margin-bottom:8px}
+ #menu h1{font-size:34px}
+ #menu h2{font-size:17px;margin:4px 0 2px}
+ #menuDesc{font-size:13px}
+ #menu .menuSection,#pauseOverlay .menuSection{margin:8px 0;padding:9px 11px}
+ #menu details.menuSection,#pauseOverlay details.menuSection{padding-top:1px;padding-bottom:1px}
+ #menu details.menuSection[open],#pauseOverlay details.menuSection[open]{padding-bottom:9px}
+ #menu .setupGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #menu #cMode,#menu #cTrack{min-height:48px}
+ #menu .fieldGrid,#menu #creator{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #menu .fieldWide{grid-column:span 1}
+ #menu #startBtn{min-height:54px;padding:11px 16px}
+ #pauseOverlay{width:min(760px,96vw);padding:12px 16px}
+ #pauseOverlay h2{font-size:24px}
+ #pauseOverlay #pauseMsg{margin-bottom:8px}
+ #pauseOverlay .pauseGrid{margin:8px 0}
+ #pauseOverlay .settingsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #resultsOverlay .box{width:min(760px,96vw);padding:12px 16px}
+ #resultsBtns button{flex-basis:120px;min-height:48px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -177,77 +293,101 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.104</div>
+<div id="buildStamp" draggable="false">.105</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
 <div id="pauseOverlay" class="panel" style="display:none">
 <div class="box">
 <h2>Pause Menu</h2>
-<div id="pauseMsg" class="sub" style="margin-bottom:10px">Paused</div>
-<div style="margin-bottom:10px;text-align:left">
-<label style="font-size:12px;font-weight:900;color:#f4d35e;letter-spacing:2px">TRACK</label>
-<select id="pTrack"></select>
-<button id="pTrackGo" style="width:100%;margin-top:6px;background:#c9a227;color:#111;font-weight:900">RESTART ON TRACK</button>
+<div id="pauseMsg" class="sub">Paused</div>
+<button id="resumeBtn">RESUME</button>
+<div class="pauseGrid">
+<button id="camBtn">CAM: Chase Close</button>
+<button id="replayBtn">REPLAY</button>
+<button id="resetBtn">RESET</button>
 </div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<button id="resumeBtn">RESUME</button><button id="camBtn">CAM: Chase Close</button>
-<button id="replayBtn">REPLAY</button><button id="resetBtn">RESET</button>
+<div id="resetBar" class="panel"><b>Reset options</b><button id="resetCarBtn">Reset Car to Track</button><button id="restartRaceBtn">Restart Race</button><button id="resetCancelBtn">Cancel</button></div>
+<details class="menuSection">
+<summary>Settings</summary>
+<div class="settingsGrid">
 <button id="assistBtn">PACE ASSIST: ON</button><button id="controllerBtn">CONTROLLER: AUTO</button>
 <button id="soundBtn">SOUND: 70%</button><button id="steerBtn">STEER: BUTTONS</button>
 <button id="tiltCalBtn" style="display:none">CALIBRATE TILT</button>
 </div>
-<div id="rpTools" style="margin-top:12px"><b>Replay tools</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button id="rpBack">-10s</button><button id="rpFwd">+10s</button><button id="rpSpeed">SPEED 1×</button><button id="rpTarget">TARGET: You</button><button id="rpSaveRace">SAVE RACE</button><button id="rpSaveIncident">SAVE INCIDENT</button><button id="rpLoadRace">LOAD RACE</button><button id="rpLoadIncident">LOAD INCIDENT</button><button id="rpDownloadVideo" style="grid-column:1/-1">DOWNLOAD VIDEO (WEBM)</button></div></div>
-<div id="resetBar" class="panel" style="position:static;width:auto;transform:none;margin-top:10px"><b>Reset options</b><button id="resetCarBtn">Reset Car to Track</button><button id="restartRaceBtn">Restart Race</button><button id="resetCancelBtn">Cancel</button></div>
+</details>
+<details class="menuSection">
+<summary>Change track</summary>
+<select id="pTrack" aria-label="Track"></select>
+<button id="pTrackGo">RESTART ON TRACK</button>
+</details>
+<details id="rpTools" class="menuSection">
+<summary>Replay tools</summary>
+<div class="settingsGrid"><button id="rpBack">-10s</button><button id="rpFwd">+10s</button><button id="rpSpeed">SPEED 1×</button><button id="rpTarget">TARGET: You</button><button id="rpSaveRace">SAVE RACE</button><button id="rpSaveIncident">SAVE INCIDENT</button><button id="rpLoadRace">LOAD RACE</button><button id="rpLoadIncident">LOAD INCIDENT</button><button id="rpDownloadVideo">DOWNLOAD VIDEO (WEBM)</button></div>
+</details>
 </div>
 </div>
 <div id="resultsOverlay"><div class="box panel">
 <h2 id="resultsTitle">RACE COMPLETE</h2><div id="resultsWinner"></div><div id="resultsMeta"></div><div id="champInfo"></div>
 <div id="resultsList"></div>
-<div id="resultsBtns"><button id="resNextBtn" style="display:none">NEXT RACE</button><button id="resRestartBtn">RESTART</button><button id="resReplayBtn">REPLAY</button><button id="resMenuBtn">MENU</button></div>
+<div id="resultsBtns"><button id="resNextBtn" class="primaryAction" style="display:none">NEXT RACE</button><button id="resRestartBtn" class="primaryAction">RESTART</button><button id="resReplayBtn" class="secondaryAction">REPLAY</button><button id="resMenuBtn" class="secondaryAction">MENU</button></div>
 </div></div>
 <div id="replayBar" class="panel">
 <button id="rpPlay" aria-label="Play or pause replay">⏸</button><input type="range" id="rpScrub" min="0" max="1000" value="0" aria-label="Replay scrub"><div id="rpLabel">0:00 / 0:00</div><button id="rpMore" aria-label="Replay tools">⋯</button><button id="rpDownload" aria-label="Download replay video" title="Download replay video (WebM)">⬇</button><button id="rpExit" aria-label="Exit replay">✕</button>
 </div>
 <div id="menu"><div class="box panel">
+<div class="menuHeader">
 <h1>V8SR <span class="unlockBadge">ALL TRACKS UNLOCKED</span></h1><h2 id="menuTitle">V8 Stox Racing — Kings Lynn</h2>
 <p id="menuDesc">Shale quarter-mile, counter-clockwise, no inner wall.</p>
+</div>
+<section class="menuSection" aria-label="Race setup">
+<div class="sectionTitle">Race setup</div>
+<div class="setupGrid">
 <div id="modeRow">
-<label>MODE</label>
+<label for="cMode">Mode</label>
 <select id="cMode"><option value="single">Single Race</option><option value="track">Track Championship — single meeting</option><option value="points">Points Championship — season</option><option value="world">World Championship — qualifiers + final</option></select>
 <p id="modeDesc"></p>
 </div>
 <div id="trackRow">
-<label>TRACK</label>
+<label for="cTrack">Track</label>
 <select id="cTrack"></select>
 </div>
-<details id="keysHelp"><summary>Keys / help</summary><p id="controllerHelp"><b>Keys:</b> WASD / arrows drive · hold BRAKE to reverse · Space handbrake · M sound · C camera · V replay · T pace assist · R reset car · Shift+R restart</p></details>
-<div id="creator">
-<div class="menuHead">CAR</div>
-<label>Grade wing <select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver (points champion)</option><option value="5">Gold (world champion)</option></select></label>
-<label>Shell / body — any colour, matt <input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
-<label>Accent <input id="cAccent" type="color" value="#f4d35e"></label>
-<label>Number <input id="cNum" type="number" min="1" max="999" value="7"></label>
-<div class="menuHead">CONTROLS</div>
-<label>Controller <select id="cController"><option value="auto">Auto</option><option value="touch">Touch</option><option value="keyboard">Keyboard</option><option value="ps">PlayStation</option><option value="xbox">Xbox</option></select></label>
-<label>Steering <select id="cSteerMode"><option value="buttons">Buttons</option><option value="wheel">Steering wheel</option><option value="tilt">Tilt phone</option></select></label>
-<label>Sensitivity <input id="cSteerSens" type="range" min="0.5" max="2" step="0.1" value="1"></label>
-<label>Livery <select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
 </div>
-<div id="shellSwatches" aria-label="Shell colour presets"><span>Shell:</span></div>
-<div id="mpBox" style="border:1px solid #d4af37;border-radius:10px;padding:10px;margin:10px 0;background:#111c">
-<details id="mpDetails"><summary>MULTIPLAYER (optional)</summary>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0">
-<input type="text" id="mpName" placeholder="Driver name" maxlength="16">
-<input type="text" id="mpRoom" placeholder="Room code" maxlength="8" style="text-transform:uppercase">
+</section>
+<details class="menuSection" open>
+<summary>Car</summary>
+<div id="creator">
+<label class="field fieldWide"><span>Grade wing</span><select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver (points champion)</option><option value="5">Gold (world champion)</option></select></label>
+<label class="field"><span>Shell / body — any colour, matt</span><input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
+<label class="field"><span>Accent</span><input id="cAccent" type="color" value="#f4d35e"></label>
+<label class="field"><span>Number</span><input id="cNum" type="number" min="1" max="999" value="7"></label>
+<label class="field"><span>Livery</span><select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
+</div>
+<div id="shellSwatches" aria-label="Shell colour presets"><span>Shell presets</span></div>
+</details>
+<details class="menuSection">
+<summary>Controls</summary>
+<div class="fieldGrid">
+<label class="field"><span>Controller</span><select id="cController"><option value="auto">Auto</option><option value="touch">Touch</option><option value="keyboard">Keyboard</option><option value="ps">PlayStation</option><option value="xbox">Xbox</option></select></label>
+<label class="field"><span>Steering</span><select id="cSteerMode"><option value="buttons">Buttons</option><option value="wheel">Steering wheel</option><option value="tilt">Tilt phone</option></select></label>
+<label class="field"><span>Sensitivity</span><input id="cSteerSens" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+</div>
+</details>
+<details id="keysHelp" class="menuSection"><summary>Keys / help</summary><p id="controllerHelp"><b>Keys:</b> WASD / arrows drive · hold BRAKE to reverse · Space handbrake · M sound · C camera · V replay · T pace assist · R reset car · Shift+R restart</p></details>
+<div id="mpBox"><details id="mpDetails"><summary>Multiplayer (optional)</summary>
+<div class="mpFields">
+<input type="text" id="mpName" placeholder="Driver name" maxlength="16" aria-label="Driver name">
+<input type="text" id="mpRoom" placeholder="Room code" maxlength="8" style="text-transform:uppercase" aria-label="Room code">
+</div>
+<div class="mpButtons">
 <button id="mpCreate" type="button">CREATE ROOM</button><button id="mpJoin" type="button">JOIN</button><button id="mpCopy" type="button">COPY INVITE</button>
-</div><div id="mpStatus" style="font-size:12px">Online multiplayer: CREATE ROOM, COPY INVITE, friends open link and wait — host presses START RACE. Solo + bots if no room.</div></details></div>
-<button id="startBtn">START RACE</button><button id="continueBtn">CONTINUE CHAMPIONSHIP</button>
+</div><div id="mpStatus">Online multiplayer: CREATE ROOM, COPY INVITE, friends open link and wait — host presses START RACE. Solo + bots if no room.</div></details></div>
 <p id="build"></p>
+<div class="actionBar"><button id="startBtn">START RACE</button><button id="continueBtn">CONTINUE CHAMPIONSHIP</button></div>
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.104 — lite posed spectator crowds all tracks, original car';
+const BUILD='V8SR demo build 2026-12-28.105 — cleaner menus, all tracks, original car';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -3295,7 +3435,7 @@ function downloadReplayVideo(){
 function wireCamReplay(){document.getElementById('camBtn').onclick=cycleCam;const cib=document.getElementById('camIconBtn');if(cib)cib.onclick=cycleCam;
  document.getElementById('replayBtn').onclick=()=>{if(paused)togglePause();toggleReplay();};
  document.getElementById('resumeBtn').onclick=()=>{if(replay.active){document.getElementById('pauseOverlay').style.display='none';document.getElementById('resumeBtn').textContent='RESUME';}else togglePause();};
- document.getElementById('rpMore').onclick=()=>{replay.playing=false;syncReplayUI();document.getElementById('resumeBtn').textContent='BACK TO REPLAY';msg('Replay tools — target, speed, save and load.');document.getElementById('pauseOverlay').style.display='flex';};
+ document.getElementById('rpMore').onclick=()=>{replay.playing=false;syncReplayUI();document.getElementById('resumeBtn').textContent='BACK TO REPLAY';msg('Replay tools — target, speed, save and load.');const rt=document.getElementById('rpTools');if(rt)rt.open=true;document.getElementById('pauseOverlay').style.display='flex';};
  document.getElementById('pauseBtn').onclick=togglePause;
  document.getElementById('rpPlay').onclick=()=>{replay.playing=!replay.playing;syncReplayUI();};
  document.getElementById('rpBack').onclick=()=>{if(!replay.active){msg('Start replay first for target and seek tools.');return;}replay.t=Math.max(0,replay.t-10);updateReplay(0);};
