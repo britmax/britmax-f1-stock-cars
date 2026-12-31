@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.87</div>
+<div id="buildStamp" draggable="false">.88</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.87 — 400m tarmac oval on athletics running track';
+const BUILD='V8SR demo build 2026-12-28.88 — stadium floodlight towers all tracks';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -1136,12 +1136,51 @@ function buildWorld(){
  for(let i=0;i<26;i++){const p=trackPoint(i/26*LAP,HALF_W+4.2);
   const b=new THREE.Mesh(new THREE.BoxGeometry(11,2.1,.25),new THREE.MeshStandardMaterial({map:sponsors[i%3],roughness:.6}));
   b.position.set(p.px,p.y+1.05,p.pz);b.rotation.y=p.angle+Math.PI/2;b.castShadow=true;world.add(b);}
- for(let i=0;i<8;i++){const p=trackPoint(i/8*LAP,HALF_W+9);
-  const pole=box(.41,16,.41,0x44484e,p.px,p.y+8,p.pz);pole.castShadow=true;world.add(pole);
-  const floodHead=new THREE.Mesh(new THREE.BoxGeometry(3.4,1,.4),
-   new THREE.MeshStandardMaterial({color:0xfff6c9,emissive:0xffeb99,emissiveIntensity:4.0,roughness:0.2}));
-  floodHead.position.set(p.px,p.y+16.2,p.pz);floodHead.rotation.y=p.angle+Math.PI/2;world.add(floodHead);
-  const flood=new THREE.SpotLight(0xfff2d8,2400,110,1.05,0.65,2);flood.position.set(p.px,p.y+16.2,p.pz);const ft=trackPoint(i/8*LAP,0);flood.target.position.set(ft.px,ft.y,ft.pz);world.add(flood);world.add(flood.target);}}
+ // Stadium floodlights, lite original same type as thundermind's Sketchfab
+ // "Stadium Light" reference (CC BY, 67.5k tris each — exact asset not used,
+ // 8 copies too heavy for phones): tapered pole, plinth, head frame with a
+ // 4x3 grid of lamp housings + emissive lenses, tilted down at the track.
+ // All instanced/shared: 6 draw calls, ~3.1k triangles total. Gemini built,
+ // Brit-Max directed/checked (scene->world so rebuilds dispose correctly).
+ {
+  const steelMat=new THREE.MeshStandardMaterial({color:0x44484e,roughness:.45,metalness:.55});
+  const concMat=new THREE.MeshStandardMaterial({color:0x777b84,roughness:.8,metalness:.1});
+  const darkMat=new THREE.MeshStandardMaterial({color:0x1b1d21,roughness:.6,metalness:.2});
+  const lensMat=new THREE.MeshStandardMaterial({color:0xfff6c9,emissive:0xffeb99,emissiveIntensity:4.0,roughness:.2});
+  const poles=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.42,16.4,10),steelMat,8);
+  const plinths=new THREE.InstancedMesh(new THREE.BoxGeometry(1.1,.6,1.1),concMat,8);
+  const rails=new THREE.InstancedMesh(new THREE.BoxGeometry(3.6,.14,.14),steelMat,16);
+  const uprights=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,1.9,.14),steelMat,16);
+  const housings=new THREE.InstancedMesh(new THREE.BoxGeometry(.72,.48,.38),darkMat,96);
+  const lenses=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.36,.06),lensMat,96);
+  poles.castShadow=true;
+  const dummy=new THREE.Object3D(),vOff=new THREE.Vector3();
+  let railIdx=0,uprightIdx=0,lampIdx=0;
+  for(let i=0;i<8;i++){
+   const p=trackPoint(i/8*LAP,HALF_W+9),ft=trackPoint(i/8*LAP,0);
+   const yaw=Math.atan2(ft.px-p.px,ft.pz-p.pz); // local +Z faces track centre
+   const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.32,yaw,0,'YXZ')); // tilt head down
+   const head=new THREE.Vector3(p.px,p.y+16.9,p.pz);
+   dummy.scale.set(1,1,1);dummy.quaternion.identity();
+   dummy.position.set(p.px,p.y+8.5,p.pz);dummy.updateMatrix();poles.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.px,p.y+.3,p.pz);dummy.updateMatrix();plinths.setMatrixAt(i,dummy.matrix);
+   dummy.quaternion.copy(q);
+   [[0,.82,-.18],[0,-.82,-.18]].forEach(o=>{vOff.set(o[0],o[1],o[2]).applyQuaternion(q);
+    dummy.position.copy(head).add(vOff);dummy.updateMatrix();rails.setMatrixAt(railIdx++,dummy.matrix);});
+   [[-1.73,0,-.18],[1.73,0,-.18]].forEach(o=>{vOff.set(o[0],o[1],o[2]).applyQuaternion(q);
+    dummy.position.copy(head).add(vOff);dummy.updateMatrix();uprights.setMatrixAt(uprightIdx++,dummy.matrix);});
+   for(let c=0;c<4;c++)for(let r=0;r<3;r++){
+    const lx=(c-1.5)*.86,ly=(r-1)*.56;
+    vOff.set(lx,ly,0).applyQuaternion(q);dummy.position.copy(head).add(vOff);
+    dummy.updateMatrix();housings.setMatrixAt(lampIdx,dummy.matrix);
+    vOff.set(lx,ly,.22).applyQuaternion(q);dummy.position.copy(head).add(vOff);
+    dummy.updateMatrix();lenses.setMatrixAt(lampIdx,dummy.matrix);lampIdx++;}
+   const flood=new THREE.SpotLight(0xfff2d8,2400,110,1.05,0.65,2);
+   flood.position.copy(head);flood.target.position.set(ft.px,ft.y,ft.pz);
+   world.add(flood);world.add(flood.target);}
+  [poles,plinths,rails,uprights,housings,lenses].forEach(m=>{
+   m.instanceMatrix.needsUpdate=true;world.add(m);});
+ }}
 function sideTexture(num, bodyCss, accentCss, livery) {
  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 288; const g = cv.getContext('2d');
  g.fillStyle = bodyCss; g.fillRect(0, 0, 1024, 288);
