@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.84</div>
+<div id="buildStamp" draggable="false">.85</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.84 — eleven more British tracks';
+const BUILD='V8SR demo build 2026-12-28.85 — track dropdown deduped, 24 unique tracks';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -395,7 +395,11 @@ setTrack('kings');
 function populateTrackDropdowns(){['cTrack','pTrack'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;
  sel.innerHTML='';const groups={shale:document.createElement('optgroup'),tarmac:document.createElement('optgroup')};
  groups.shale.label='Loose shale ovals';groups.tarmac.label='Tarmac ovals';
- Object.values(TRACKS).forEach(t=>{const o=document.createElement('option');o.value=t.id;
+ const seenIds=new Set(),seenNames=new Set();
+ Object.values(TRACKS).forEach(t=>{const nameKey=t.name.trim().toLowerCase();
+  if(seenIds.has(t.id)||seenNames.has(nameKey))return;
+  seenIds.add(t.id);seenNames.add(nameKey);
+  const o=document.createElement('option');o.value=t.id;
   o.textContent=t.name+' — '+t.surface+', '+Math.round(4*t.halfStraight+2*Math.PI*t.radius)+'m'+(t.bank>=.1?', banked':'');
   groups[t.surface].appendChild(o);});
  sel.appendChild(groups.shale);sel.appendChild(groups.tarmac);});}
