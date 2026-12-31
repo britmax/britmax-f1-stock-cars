@@ -389,7 +389,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.117 — Sheffield yellow brick infield curb';
+const BUILD='V8SR demo build 2026-12-28.118 — Monk\'s Tracks interpretations';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -683,7 +683,37 @@ const TRACKS={
  bolton:{id:'bolton',name:'Bolton Raceway',surface:'tarmac',halfStraight:(330-2*Math.PI*26)/4,radius:26,halfW:8,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:36,
   desc:'Historic Pre85 tarmac oval (modelled 330m) at Raikes Park, counter-clockwise, no inner wall.'},
  smallfield:{id:'smallfield',name:'Smallfield Raceway',surface:'shale',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:0,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
-  desc:'Dirt / loose shale field oval (350m), steel plate barriers, grey/silver catch fencing, grass banks, counter-clockwise, no inner wall.'}};
+  desc:'Dirt / loose shale field oval (350m), steel plate barriers, grey/silver catch fencing, grass banks, counter-clockwise, no inner wall.'},
+ /* .118 Monk's Tracks interpretations (Gemini briefed; its
+    bank-in-degrees, grip/ai ~1.0 scale, radius 33-46, invented
+    LAP/suppressGrandstand/dressings schema and wrong helper
+    argument types rejected — director constants integrated).
+    Steam Workshop 'Monk's Tracks' by Monk #25 / Ben Woods used
+    only as venue list: Arlington, Angmering, Dover, Roosecote
+    Raceway (Barrow), Warton Raceway, Horndean, The Yard — NO
+    mod files, geometry or textures downloaded/copied, factual
+    research + lite originals only. None overlapped the 37, so
+    no duplicates to remove and no better-version swap; all
+    seven added, 44 unique. Arlington 320 concrete banked,
+    covered grandstand; Angmering 400 concrete banked, inner
+    kart ring visual; Dover modelled 310 tarmac; Roosecote
+    modelled 330 shale; Warton modelled 380 tarmac quarry;
+    Horndean 383 shale field; The Yard modelled 320 tarmac
+    industrial. CCW, no inner wall, tanker on shale. */
+ arlington:{id:'arlington',name:'Arlington Stadium',surface:'tarmac',halfStraight:(320-2*Math.PI*26)/4,radius:26,halfW:8,bank:.06,grip:6.35,yawGrip:3.38,aiCurve:23,aiStraight:36,
+  desc:'Banked concrete oval (320m), close catch fencing, covered grandstand, counter-clockwise, no inner wall.'},
+ angmering:{id:'angmering',name:'Angmering Raceway',surface:'tarmac',halfStraight:(400-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.07,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
+  desc:'Banked concrete quarter-mile oval (400m), inner kart circuit, grass banks, counter-clockwise, no inner wall.'},
+ dover:{id:'dover',name:'Dover Raceway',surface:'tarmac',halfStraight:(310-2*Math.PI*25)/4,radius:25,halfW:8,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
+  desc:'Compact tarmac short oval (modelled 310m), catch fencing, counter-clockwise, no inner wall.'},
+ roosecote:{id:'roosecote',name:'Roosecote Raceway',surface:'shale',halfStraight:(330-2*Math.PI*27)/4,radius:27,halfW:8.5,bank:.02,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
+  desc:'Barrow shale oval (modelled 330m), grass banks, counter-clockwise, no inner wall.'},
+ warton:{id:'warton',name:'Warton Raceway',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:37,
+  desc:'Quarry tarmac oval (modelled 380m), trackside viewing banks, counter-clockwise, no inner wall.'},
+ horndean:{id:'horndean',name:'Horndean Raceway',surface:'shale',halfStraight:(383-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:5.25,yawGrip:3.06,aiCurve:23,aiStraight:36,
+  desc:'Shale field oval (383m), grass banks, counter-clockwise, no inner wall.'},
+ theyard:{id:'theyard',name:'The Yard',surface:'tarmac',halfStraight:(320-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:36,
+  desc:'Industrial yard tarmac oval (modelled 320m), containers and barriers, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null,START_S=0;
 /* .108 start/finish mid home straight (Richard; Gemini briefed,
    its sign-crossing/total=START_S-offset design rejected — wrap
@@ -1334,7 +1364,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2052,6 +2082,35 @@ function buildWorld(){
    wallRing(0x59636f,1.2,.72);
    catchFence(0x9aa4ac,'rgba(215,225,235,0.95)'); // .103 grey/silver, Aldershot-type above barrier
    sign('SMALLFIELD RACEWAY','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,60);}
+  /* .118 Monk's Tracks dressing, lite originals. */
+  if(id==='arlington'){catchFence(0x2e333a,'rgba(205,214,221,0.95)');
+   bank(1,3.2,0x4d6338);
+   sign('ARLINGTON STADIUM','#12355e','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
+  if(id==='angmering'){bank(1,3.6,0x4d6338);bank(-1,3.6,0x4d6338);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   const kart=ribbon(-HALF_W-5.2,-HALF_W-1.8,
+    new THREE.MeshStandardMaterial({map:tarmacTexture(1,false),roughness:.9}),-.01);
+   kart.receiveShadow=true;world.add(kart);
+   sign('ANGMERING RACEWAY','#7a1f24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,64);}
+  if(id==='dover'){catchFence(0x2456a6,'rgba(160,200,245,0.95)');
+   bank(-1,3,0x4d6338);
+   sign('DOVER RACEWAY','#14506e','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,56);}
+  if(id==='roosecote'){bank(1,3.8,0x51683c);bank(-1,3.8,0x51683c);
+   tyreStacks(0xf2f2f2,0x151515,32);
+   sign('ROOSECOTE RACEWAY','#5a1f24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,64);}
+  if(id==='warton'){bank(1,4.4,0x6b6a5e);bank(-1,4.4,0x6b6a5e);
+   tyreStacks(0xf2c200,0x151515,36);
+   sign('WARTON RACEWAY','#243447','#ffffff',0,8,RADIUS+HALF_W+16,Math.PI,60);}
+  if(id==='horndean'){bank(1,3.4,0x4d6338);bank(-1,3.4,0x4d6338);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('HORNDEAN RACEWAY','#1d3a24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,64);}
+  if(id==='theyard'){wallRing(0x59636f,1.25,.72);
+   catchFence(0x2e333a,'rgba(180,190,200,0.95)');
+   [[-46,-30,0x7a3b2e],[46,-30,0x2456a6],[-46,30,0x2e6b4f],[46,30,0xb8860b],
+    [0,-52,0x59636f],[0,52,0x7a1f24]].forEach(c=>{
+    const box1=box(18,5,6,c[2],c[0],2.5,c[1]);box1.castShadow=box1.receiveShadow=true;world.add(box1);
+    const box2=box(18,5,6,c[2],c[0],7.5,c[1]);box2.castShadow=true;world.add(box2);});
+   sign('THE YARD','#111214','#f2c200',0,13,-RADIUS-HALF_W-20,0,48);}
  }
  /* .98 water tanker + two tow trucks (Gemini briefed x2; first
     patch placed centre tow on home straight, wrong lettering,
