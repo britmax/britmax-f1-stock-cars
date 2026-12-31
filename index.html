@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.98</div>
+<div id="buildStamp" draggable="false">.99</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -248,7 +248,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.98 — water tanker at dirt tracks, two tow trucks every track';
+const BUILD='V8SR demo build 2026-12-28.99 — KizzasTrackPack venue interpretations, Bovingdon Mendips Mildenhall added';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -271,7 +271,7 @@ document.addEventListener('gesturestart',e=>{if(!(e.target.closest&&e.target.clo
    noted, 402 used as in tracks.json): HALF_STRAIGHT=(402-2*pi*32)/4. */
 const TRACKS={
  kings:{id:'kings',name:'Kings Lynn',surface:'shale',halfStraight:55,radius:28,halfW:8,bank:0,grip:5.3,yawGrip:3.1,aiCurve:23,aiStraight:37,
-  desc:'Shale quarter-mile, counter-clockwise, no inner wall.'},
+  desc:'Shale quarter-mile, steel cable fence, counter-clockwise, no inner wall.'},
  hednesford:{id:'hednesford',name:'Hednesford Hills',surface:'tarmac',halfStraight:(402-2*Math.PI*32)/4,radius:32,halfW:9,bank:.16,grip:6.4,yawGrip:3.4,aiCurve:27,aiStraight:39,
   desc:'Banked tarmac quarter-mile (402m), counter-clockwise, no inner wall.'},
  /* .62 several more ovals 300-400m (Gemini-built design, Brit-Max
@@ -284,15 +284,15 @@ const TRACKS={
     sources 402/385 — capped inside Richard's 300-400 rule).
     halfStraight=(LAP-2*pi*radius)/4 so LAP is exact. CCW all. */
  buxton:{id:'buxton',name:'Buxton Raceway',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8,bank:.04,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
-  desc:'Tarmac oval (380m), counter-clockwise, no inner wall.'},
+  desc:'Tarmac oval (380m) in a Peak District bowl, grass banks, counter-clockwise, no inner wall.'},
  skeggyness:{id:'skeggyness',name:'Skegness Raceway',surface:'tarmac',halfStraight:(311-2*Math.PI*26)/4,radius:26,halfW:8.5,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
   desc:'Tarmac oval (311m), segmented yellow infield kerbs and tyre stacks guard the bends, no continuous inner wall.',infieldGuard:true},
- cowdenbeth:{id:'cowdenbeth',name:'Cowdenbeth Racewall',surface:'tarmac',halfStraight:(368-2*Math.PI*29)/4,radius:29,halfW:7.5,bank:.05,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
+ cowdenbeth:{id:'cowdenbeth',name:'Cowdenbeath Racewall',surface:'tarmac',halfStraight:(368-2*Math.PI*29)/4,radius:29,halfW:7.5,bank:.05,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
   desc:'Tarmac oval (368m), segmented yellow infield kerbs and tyre stacks guard the bends, no continuous inner wall.',infieldGuard:true},
  ringwold:{id:'ringwold',name:'Ringwood Raceway',surface:'tarmac',halfStraight:(370-2*Math.PI*30)/4,radius:30,halfW:8,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (370m), counter-clockwise, no inner wall.'},
- tullyronan:{id:'tullyronan',name:'Tullyronan Oval',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.14,grip:6.5,yawGrip:3.45,aiCurve:26,aiStraight:37,
-  desc:'Banked tarmac oval (350m), counter-clockwise, no inner wall.'},
+ tullyronan:{id:'tullyronan',name:'Tullyroan Oval',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.14,grip:6.5,yawGrip:3.45,aiCurve:26,aiStraight:37,
+  desc:'Banked tarmac oval (350m), huge spectator banks, counter-clockwise, no inner wall.'},
  /* .97 Sheffield D-shape (Gemini briefed x2; its bowed-straight +
     unequal-semicircle design did not close and its south-straight
     tangent sign was wrong — rejected, director external-tangent
@@ -306,7 +306,7 @@ const TRACKS={
   dShape:{h:47.4587145333,rEast:33,rWest:21},lap:361,
   desc:'Loose shale D-shaped oval (361m), wide east bend, tight west bend, counter-clockwise, no inner wall.'},
  northampton:{id:'northampton',name:'Northampton',surface:'shale',halfStraight:(396-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
-  desc:'Loose shale oval (396m), counter-clockwise, no inner wall.'},
+  desc:'Loose shale oval (396m), covered grandstand on back straight, counter-clockwise, no inner wall.'},
  /* .65 Brandon International Speedway (Gemini briefed; invented
     helpers/geometry/scales rejected, director design integrated):
     dirt/loose-shale 384m oval, covered grandstand one side,
@@ -324,7 +324,7 @@ const TRACKS={
     R25, straight total 71.96m, LAP exact 301m; grade-pack back row
     174.8m behind leader leaves 126.2m clear. CCW, no inner wall. */
  coventry:{id:'coventry',name:'Coventry Stadium',surface:'shale',halfStraight:(301-2*Math.PI*25)/4,radius:25,halfW:8.25,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
-  desc:'Historic loose shale oval (301m), counter-clockwise, no inner wall.'},
+  desc:'Historic loose shale oval (301m) inside the dog track, home grandstand, counter-clockwise, no inner wall.'},
  /* .74 Number 7 (Gemini briefed x2; invented real A703 Leadburn
     Bypass, TRACK===id bug, then invented schema/gears/24 cars/
     undefined TRACK.length rejected, director constants integrated).
@@ -374,7 +374,7 @@ const TRACKS={
     shortest 300m leaves 125.2m clear ahead of grade-pack back row.
     CCW all, no inner wall, dropdowns auto-populate. */
  bellevue:{id:'bellevue',name:'Belle Vue',surface:'shale',halfStraight:(320-2*Math.PI*26)/4,radius:26,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
-  desc:'Loose shale oval (modelled 320m), counter-clockwise, no inner wall.'},
+  desc:'Loose shale oval (modelled 320m), enclosed stadium stands, counter-clockwise, no inner wall.'},
  birmingham:{id:'birmingham',name:'Birmingham Wheels',surface:'tarmac',halfStraight:(330-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.03,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:36,
   desc:'Tarmac oval (330m) with wide open bends, counter-clockwise, no inner wall.'},
  /* .96 Sod All Top replaces Bradford Odsal (Gemini briefed; its
@@ -395,7 +395,7 @@ const TRACKS={
  bradford:{id:'bradford',name:'Sod All Top',surface:'shale',halfStraight:(390-2*Math.PI*31)/4,radius:31,halfW:9,bank:.12,grip:5.3,yawGrip:3.1,aiCurve:23,aiStraight:38,
   desc:'Banked dirt / loose shale oval (390m) around a rugby pitch, small town stadium, counter-clockwise, no inner wall.'},
  ipswich:{id:'ipswich',name:'Ipswich Foxhall',surface:'tarmac',halfStraight:(382-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.45,yawGrip:3.42,aiCurve:26,aiStraight:38,
-  desc:'Fast tarmac oval (382m), counter-clockwise, no inner wall.'},
+  desc:'Fast tarmac oval (382m), Foxhall stadium bowl and scoreboard, counter-clockwise, no inner wall.'},
  scunthorpe:{id:'scunthorpe',name:'Scunthorpe',surface:'shale',halfStraight:(300-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
   desc:'Loose shale oval (modelled 300m), counter-clockwise, no inner wall.'},
  arenaessex:{id:'arenaessex',name:'Arena Essex',surface:'tarmac',halfStraight:(400-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
@@ -405,11 +405,29 @@ const TRACKS={
  wimbledon:{id:'wimbledon',name:'Wimbledon',surface:'tarmac',halfStraight:(360-2*Math.PI*28)/4,radius:28,halfW:7.5,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
   desc:'Narrow historic tarmac oval (modelled 360m), counter-clockwise, no inner wall.'},
  yarmouth:{id:'yarmouth',name:'Yarmouth',surface:'tarmac',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:7.75,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
-  desc:'Tight tarmac oval (modelled 300m), counter-clockwise, no inner wall.'},
+  desc:'Tight tarmac oval (modelled 300m), seaside stadium, blue/white fencing, counter-clockwise, no inner wall.'},
  stoke:{id:'stoke',name:'Stoke',surface:'shale',halfStraight:(312-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
-  desc:'Loose shale oval (312m), counter-clockwise, no inner wall.'},
+  desc:'Loose shale oval (312m), compact bullring, tyre stacks, counter-clockwise, no inner wall.'},
  taunton:{id:'taunton',name:'Taunton',surface:'tarmac',halfStraight:(300-2*Math.PI*25)/4,radius:25,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:23,aiStraight:35,
   desc:'Concrete / tarmac oval (300m), counter-clockwise, no inner wall.'},
+ /* .99 KizzasTrackPack interpretations (Gemini briefed; its
+    wrong surfaces Buxton/Coventry/Northampton, impossible radii
+    38-55, bank degrees-as-values and invented constants rejected,
+    director constants integrated). Steam Workshop pack by Kizza
+    used only as venue list: NO mod files/geometry/textures
+    downloaded/copied, factual research + lite originals.
+    Bovingdon 300m tarmac Armco, grass banking, no shelter,
+    airfield. Mendips 350m tarmac solid steel barrier, grass
+    banks, up/downhill character via bank .06. Mildenhall shale
+    banked, listings conflict 260m/280yd/201m, modelled 300m,
+    covered grandstand, terracing/grass banking, steel cable
+    fence. CCW, no inner wall, tanker/tow/floods preserved. */
+ bovingdon:{id:'bovingdon',name:'Bovingdon',surface:'tarmac',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:7.75,bank:0,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
+  desc:'Tarmac oval (300m), Armco, grass banking, no shelter, airfield, counter-clockwise, no inner wall.'},
+ mendips:{id:'mendips',name:'Mendips Raceway',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8,bank:.06,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:36,
+  desc:'Tarmac oval (350m), solid steel barrier, grass banks, up and downhill character, counter-clockwise, no inner wall.'},
+ mildenhall:{id:'mildenhall',name:'Mildenhall Stadium',surface:'shale',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:8,bank:.10,grip:5.25,yawGrip:3.06,aiCurve:21,aiStraight:34,
+  desc:'Banked shale oval (modelled 300m), covered grandstand, terracing and grass banking, steel cable fence, counter-clockwise, no inner wall.'},
  /* .86 Baseball Stadium dirt oval (Gemini briefed; its bank:12
     degrees-as-radians, halfW:11, grip 4.85/yawGrip 2.75/aiCurve
     18.5 off-scale values, invented name and diamond placement
@@ -1015,7 +1033,7 @@ function buildWorld(){
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
@@ -1576,6 +1594,92 @@ function buildWorld(){
    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5.6,10),postMat);
    bar.rotation.x=Math.PI/2;bar.position.set(e*40,3,0);bar.castShadow=true;world.add(bar);});}
 
+
+ /* .99 KizzasTrackPack venue interpretations: lite original
+    dressing per factual venue character. No Steam mod files,
+    geometry or textures copied. Instanced/shared, phone-safe,
+    clear of boards (+4.2), flood towers (+9), tanker/tow apron
+    (+11.5 back straight), stands. Cars untouched. */
+ {
+  const dummy=new THREE.Object3D(),col=new THREE.Color();
+  const sign=(txt,bg,fg,x,y,z,ry,w)=>{const cv=document.createElement('canvas');
+   cv.width=1024;cv.height=160;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,160);
+   g.fillStyle=fg;g.font='900 84px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,82);
+   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+   const m=new THREE.Mesh(new THREE.BoxGeometry(w||64,5,.4),
+    new THREE.MeshStandardMaterial({map:t,roughness:.6}));
+   m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;world.add(m);};
+  const bank=(side,h,colour)=>{const len=Math.min(120,STRAIGHT*1.5);
+   for(let i=0;i<4;i++){const step=box(len,.9+i*.35,3.2,colour,0,.45+i*(h/4),
+    side*(RADIUS+HALF_W+17+i*3.1));step.castShadow=step.receiveShadow=true;world.add(step);}
+   for(let i=0;i<160;i++){const t=Math.floor(Math.random()*4);
+    world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),.3,.44).getHex(),
+     -(len/2-3)+Math.random()*(len-6),1.4+t*(h/4),side*(RADIUS+HALF_W+17+t*3.1)));}};
+  const wallRing=(colour,height,off)=>{const N=220,pos=[],idx=[];
+   for(let i=0;i<=N;i++){const tp=trackPoint(i/N*LAP,HALF_W+off);
+    pos.push(tp.px,tp.y,tp.pz,tp.px,tp.y+height,tp.pz);}
+   for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+   const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+   geo.setIndex(idx);geo.computeVertexNormals();
+   const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:colour,
+    roughness:.8,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;world.add(m);};
+  const dogRing=()=>{const r=ribbon(HALF_W+2.1,HALF_W+5.4,
+   new THREE.MeshStandardMaterial({color:0xb59a6b,roughness:.95}),-.01);
+   r.receiveShadow=true;world.add(r);};
+  const tyreStacks=(colourA,colourB,count)=>{const tyre=new THREE.InstancedMesh(
+   new THREE.TorusGeometry(.42,.15,10,20),new THREE.MeshStandardMaterial({roughness:.9}),count*3);
+   tyre.castShadow=true;
+   for(let i=0;i<count;i++){const tp=trackPoint((i+.5)/count*LAP,HALF_W+1.7);
+    [.14,.42,.70].forEach((y,k)=>{dummy.position.set(tp.px,tp.y+y,tp.pz);
+     dummy.rotation.set(Math.PI/2,0,0);dummy.updateMatrix();
+     tyre.setMatrixAt(i*3+k,dummy.matrix);
+     tyre.setColorAt(i*3+k,col.set((i+k)%2?colourA:colourB));});}
+   tyre.instanceMatrix.needsUpdate=true;
+   if(tyre.instanceColor)tyre.instanceColor.needsUpdate=true;world.add(tyre);};
+  const pitch=(w,d)=>{const gnd=box(w,.04,d,0x3f6b2f,0,.0,0);gnd.receiveShadow=true;world.add(gnd);
+   const lm=new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.8});
+   const ln=(lw,ld,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(lw,.03,ld),lm);
+    m.position.set(x,.05,z);world.add(m);};
+   ln(w,.3,0,d/2);ln(w,.3,0,-d/2);ln(.3,d,w/2,0);ln(.3,d,-w/2,0);ln(.3,d,0,0);
+   const circ=new THREE.Mesh(new THREE.TorusGeometry(6,.14,6,36),lm);
+   circ.rotation.x=Math.PI/2;circ.position.y=.05;world.add(circ);};
+  const id=TRACK.id;
+  if(id==='bellevue'){sign('BELLE VUE','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0);
+   [-1,1].forEach(e=>{const end=box(8,9,64,0x6b3a34,e*(HALF_STRAIGHT+RADIUS+HALF_W+16),4.5,0);
+    end.castShadow=end.receiveShadow=true;world.add(end);});}
+  if(id==='bovingdon'){bank(1,3.2,0x4d6338);bank(-1,3.2,0x4d6338);
+   const pan=box(90,.06,16,0x777c80,0,-.03,RADIUS+HALF_W+34);pan.receiveShadow=true;world.add(pan);
+   sign('BOVINGDON','#243447','#ffffff',0,6.5,RADIUS+HALF_W+15,Math.PI,44);}
+  if(id==='buxton'){bank(-1,4.2,0x51683c);
+   [-70,-35,0,35,70].forEach(x=>{const hill=new THREE.Mesh(
+    new THREE.ConeGeometry(34,20,7),new THREE.MeshStandardMaterial({color:0x425a34,roughness:1}));
+    hill.position.set(x,8,-RADIUS-HALF_W-62);world.add(hill);});
+   sign('BUXTON RACEWAY','#1d3a24','#ffffff',0,9,-RADIUS-HALF_W-20,0,56);}
+  if(id==='coventry'){dogRing();sign('COVENTRY STADIUM','#12355e','#ffffff',0,14.5,RADIUS+HALF_W+24,Math.PI,64);}
+  if(id==='cowdenbeth'){wallRing(0xe8e6df,1.25,.72);pitch(86,34);
+   sign('RACEWALL','#7a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,52);}
+  if(id==='ipswich'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('FOXHALL STADIUM','#7a1f24','#ffffff',0,15,-RADIUS-HALF_W-24,0,68);
+   const board=box(18,10,.6,0x14181d,HALF_STRAIGHT+RADIUS+HALF_W+18,8,0);
+   board.castShadow=true;world.add(board);}
+  if(id==='kings'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('KINGS LYNN','#12355e','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
+  if(id==='mendips'){bank(1,4.6,0x55703e);bank(-1,4.6,0x55703e);
+   catchFence(0x2e333a,'rgba(180,190,200,0.95)');
+   sign('MENDIPS RACEWAY','#1d3a24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,56);}
+  if(id==='mildenhall'){dogRing();bank(1,3.4,0x8a8d90);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('MILDENHALL','#12355e','#ffffff',0,15,-RADIUS-HALF_W-24,0,60);}
+  if(id==='northampton')sign('NORTHAMPTON','#12355e','#ffffff',0,14.5,-RADIUS-HALF_W-24,0,64);
+  if(id==='stoke'){tyreStacks(0xf2f2f2,0x151515,36);bank(-1,3.4,0x4d6338);
+   sign('STOKE','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,44);}
+  if(id==='tullyronan'){bank(1,5,0x55703e);bank(-1,5,0x55703e);
+   sign('TULLYROAN OVAL','#12355e','#ffffff',0,8,RADIUS+HALF_W+16,Math.PI,60);}
+  if(id==='yarmouth'){catchFence(0x2456a6,'rgba(160,200,245,0.95)');
+   tyreStacks(0x2456a6,0xf2f2f2,28);
+   sign('YARMOUTH STADIUM','#14506e','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
+ }
  /* .98 water tanker + two tow trucks (Gemini briefed x2; first
     patch placed centre tow on home straight, wrong lettering,
     squat grounded proportions, square tank bands; correction
