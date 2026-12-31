@@ -299,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.126</div>
+<div id="buildStamp" draggable="false">.127</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -396,7 +396,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.126 — Birmingham Wheels';
+const BUILD='V8SR demo build 2026-12-28.127 — Angmering concrete egg';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -722,8 +722,17 @@ const TRACKS={
     industrial. CCW, no inner wall, tanker on shale. */
  arlington:{id:'arlington',name:'Arlington Stadium',surface:'tarmac',halfStraight:(320-2*Math.PI*26)/4,radius:26,halfW:8,bank:.06,grip:6.35,yawGrip:3.38,aiCurve:23,aiStraight:36,
   desc:'Banked concrete oval (320m), close catch fencing, covered grandstand, counter-clockwise, no inner wall.'},
- angmering:{id:'angmering',name:'Angmering Raceway',surface:'tarmac',halfStraight:(400-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.07,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
-  desc:'Banked concrete quarter-mile oval (400m), inner kart circuit, grass banks, counter-clockwise, no inner wall.'},
+ /* .127 Angmering (Richard spec; Gemini briefed, its 12.8m width/
+    R48/R32/h22 and s-based hill rejected — five cars wide, not
+    three, and hill not tied to the narrow end). Director constants:
+    egg dShape 380m exact, wide east R34, narrow west R22,
+    h=50.6620, slanted straights 100.61m, halfW4.2 = 8.4m wide
+    (3 cars at 2.56m + margin), hill 7m, narrow west end at the
+    bottom, wide east end at the top, Armco outside AND solid
+    Armco wall inside, no stands. Concrete texture Richard photo. */
+ angmering:{id:'angmering',name:'Angmering Raceway',surface:'tarmac',halfStraight:50.6619898518,radius:28,halfW:4.2,bank:.03,grip:6.35,yawGrip:3.38,aiCurve:21,aiStraight:34,
+  dShape:{h:50.6619898518,rEast:34,rWest:22},lap:380,hill:7,innerArmco:true,
+  desc:'Egg-shaped concrete oval (380m), three cars wide, on a hill with the narrow end at the bottom, Armco outside and Armco wall inside, no stands, counter-clockwise.'},
  dover:{id:'dover',name:'Dover Raceway',surface:'tarmac',halfStraight:(310-2*Math.PI*25)/4,radius:25,halfW:8,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
   desc:'Compact tarmac short oval (modelled 310m), catch fencing, counter-clockwise, no inner wall.'},
  roosecote:{id:'roosecote',name:'Roosecote Raceway',surface:'shale',halfStraight:(330-2*Math.PI*27)/4,radius:27,halfW:8.5,bank:.02,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
@@ -838,6 +847,10 @@ const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN,PACK_ROW_GAP=2*CAR_LEN;
    136.2m clear ahead, so no compression on any track. */
 const FORM_ROW_OFFSETS=[0,9.2,41.4,50.6,82.8,92,124.2,133.4,142.6,174.8];
 function packRowOffset(row){return FORM_ROW_OFFSETS[row]??174.8;}
+const formLaneHalf=()=>TRACK&&TRACK.id==='angmering'?1.9:2.6; // .127 three cars wide
+function hillYAtX(x){if(!TRACK||!TRACK.hill||!TRACK.dShape)return 0;
+ const{h,rEast,rWest}=TRACK.dShape,x0=-h-rWest,x1=h+rEast;
+ const u=Math.max(0,Math.min(1,(x-x0)/(x1-x0)));return TRACK.hill*u*u*(3-2*u);}
 function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0,cu=-1;
  if(TRACK.dShape){const{h,rEast,rWest}=TRACK.dShape,phi=Math.asin((rEast-rWest)/(2*h)),
   T=Math.sqrt((2*h)*(2*h)-(rEast-rWest)*(rEast-rWest)),
@@ -851,7 +864,13 @@ function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0,cu=-1;
   else{const u=d-2*T-cEast,a=-Math.PI/2-phi-u/rWest;
    cx=-h+Math.cos(a)*rWest;cz=Math.sin(a)*rWest;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=u/cWest;}
   const rx=-tz,rz=tx;
-  return{px:cx+rx*x,pz:cz+rz*x,y:0,bankRoll:0,tx,tz,rx,rz,curve,cu,angle:Math.atan2(tx,tz)};}
+  let y=hillYAtX(cx),slope=0,bankRoll=0;
+  if(TRACK.hill){const x0=-h-rWest,x1=h+rEast,u=Math.max(0,Math.min(1,(cx-x0)/(x1-x0)));
+   slope=TRACK.hill*6*u*(1-u)/(x1-x0)*tx;} // dy/ds, narrow west bottom -> wide east top
+  if(TRACK.bank>0&&cu>=0){const r=.18,f=cu<r?cu/r:cu>1-r?(1-cu)/r:1,bf=f*f*(3-2*f);
+   y+=bf*(Math.max(-HALF_W,Math.min(HALF_W,x))+HALF_W)*Math.tan(TRACK.bank);
+   bankRoll=-bf*TRACK.bank;}
+  return{px:cx+rx*x,pz:cz+rz*x,y,bankRoll,tx,tz,rx,rz,curve,cu,slope,angle:Math.atan2(tx,tz)};}
  if(d<STRAIGHT){cx=-HALF_STRAIGHT+d;cz=RADIUS;tx=1;tz=0;}
  else if(d<STRAIGHT+CURVE){const a=Math.PI/2-(d-STRAIGHT)/RADIUS;cx=HALF_STRAIGHT+Math.cos(a)*RADIUS;cz=Math.sin(a)*RADIUS;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=(d-STRAIGHT)/CURVE;}
  else if(d<2*STRAIGHT+CURVE){cx=HALF_STRAIGHT-(d-STRAIGHT-CURVE);cz=-RADIUS;tx=-1;tz=0;}
@@ -865,7 +884,7 @@ function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0,cu=-1;
  if(TRACK.bank>0&&cu>=0){const r=.18,f=cu<r?cu/r:cu>1-r?(1-cu)/r:1,bf=f*f*(3-2*f);
   y=bf*(Math.max(-HALF_W,Math.min(HALF_W,x))+HALF_W)*Math.tan(TRACK.bank);
   bankRoll=-bf*TRACK.bank;}
- return{px:cx+rx*x,pz:cz+rz*x,y,bankRoll,tx,tz,rx,rz,curve,cu,angle:Math.atan2(tx,tz)};}
+ return{px:cx+rx*x,pz:cz+rz*x,y,bankRoll,tx,tz,rx,rz,curve,cu,slope:0,angle:Math.atan2(tx,tz)};}
 /* .73 Lochgelly-style infield guard (Gemini briefed x3; invented anchors,
    lap-fraction cu, on-track kerbs and unfilled instances rejected,
    director constants integrated). Segmented bend-only elements at
@@ -1001,6 +1020,28 @@ function tarmacTexture(repeatY=1,lines=true,repeatX=1){
  img.src=TARMAC_IMG;
  return t;
 }
+/* .127 Richard-supplied grey concrete photo (1024px) for Angmering.
+   Centre-cropped, mirror-tiled 2x2 seamless 384px JPEG 15.2KB q72,
+   embedded data URI, canvas fallback, tile drawn twice stacked so
+   grain is ~9m along x ~4.2m across the narrow 8.4m track while
+   white edge lines appear once. Same texture is the bump map. */
+const CONCRETE_TRACK_IMG='data:image/jpeg;base64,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';
+function trackConcreteTexture(){
+ const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');
+ g.fillStyle='#5b5e60';g.fillRect(0,0,512,512);
+ const t=new THREE.CanvasTexture(cv);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);
+ t.colorSpace=THREE.SRGBColorSpace;
+ t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const img=new Image();
+ img.onload=()=>{g.drawImage(img,0,0,512,256);g.drawImage(img,0,256,512,256);
+  g.fillStyle='rgba(20,22,24,0.28)';
+  g.fillRect(0,512*0.30,512,512*0.13);g.fillRect(0,512*0.58,512,512*0.13);
+  g.fillStyle='#e8e8e2';g.fillRect(0,0,512,10);g.fillRect(0,502,512,10);
+  t.needsUpdate=true;};
+ img.src=CONCRETE_TRACK_IMG;
+ return t;
+}
 function concreteTexture(){ // .74 weathered concrete for Number 7 barriers (original procedural)
  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
  g.fillStyle='#9aa0a3';g.fillRect(0,0,256,256);
@@ -1086,17 +1127,22 @@ function buildWorld(){
   groundD=Math.max(300,2*(RADIUS+HALF_W+42)); /* .120 ground covers 1000m Baarlo */
  const groundTex=groundTexture('#485934','#384726');
  groundTex.repeat.set(48*groundW/420,34*groundD/300);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(groundW,groundD),new THREE.MeshStandardMaterial({map:groundTex,roughness:0.95}));
+ const groundGeo=new THREE.PlaneGeometry(groundW,groundD,TRACK.hill?64:1,1);
+ groundGeo.rotateX(-Math.PI/2);
+ if(TRACK.hill){const gp=groundGeo.attributes.position; // hillside under the egg
+  for(let i=0;i<gp.count;i++)gp.setY(i,hillYAtX(gp.getX(i))-.12);
+  groundGeo.computeVertexNormals();}
+ const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({map:groundTex,roughness:0.95}));
  {const sd=LAP>500?250:130; /* shadow frustum follows venue size */
   sun.shadow.camera.left=-sd;sun.shadow.camera.right=sd;
   sun.shadow.camera.top=sd;sun.shadow.camera.bottom=-sd;
   sun.shadow.camera.far=LAP>500?620:350;sun.shadow.camera.updateProjectionMatrix();}
- ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;world.add(ground);
+ ground.position.y=TRACK.hill?0:-.12;ground.receiveShadow=true;world.add(ground);
  const infieldTex=groundTexture('#574a32','#423623'); // flat infield, no wall
  const infieldRibbon=ribbon(-HALF_W-14,-HALF_W,new THREE.MeshStandardMaterial({map:infieldTex,roughness:0.9}),-.02);
  infieldRibbon.receiveShadow=true;world.add(infieldRibbon);
- const surfTex=TRACK.surface==='tarmac'?tarmacTexture():shaleTexture();
- const surfMat=new THREE.MeshStandardMaterial({map:surfTex,bumpMap:surfTex,bumpScale:TRACK.surface==='tarmac'?0.012:0.04,roughness:TRACK.surface==='tarmac'?0.72:0.85});
+ const surfTex=TRACK.id==='angmering'?trackConcreteTexture():TRACK.surface==='tarmac'?tarmacTexture():shaleTexture();
+ const surfMat=new THREE.MeshStandardMaterial({map:surfTex,bumpMap:surfTex,bumpScale:TRACK.id==='angmering'?0.018:TRACK.surface==='tarmac'?0.012:0.04,roughness:TRACK.surface==='tarmac'?0.72:0.85});
  const surfRibbon=ribbon(-HALF_W,HALF_W,surfMat,0);
  surfRibbon.receiveShadow=true;world.add(surfRibbon);
  const edgeLineRibbon=ribbon(HALF_W,HALF_W+.56,new THREE.MeshStandardMaterial({color:0xdcdedd,roughness:0.85}),.02);
@@ -1350,6 +1396,40 @@ function buildWorld(){
   const capMesh=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({
    map:armcoTexture(brandonArmco,northamptonArmco),metalness:paintedArmco?0.25:0.88,roughness:0.38,side:THREE.DoubleSide}));
   capMesh.castShadow=true;world.add(capMesh);
+  if(TRACK.innerArmco){ // .127 Angmering Armco wall INSIDE track, face at -HALF_W-0.56 (mirrors outer fence)
+   const iN=Math.max(360,Math.round(LAP/2.2)),iRows=6,iPos=[],iUv=[],iIdx=[];
+   for(let i=0;i<=iN;i++){const s2=(i/iN)*LAP,tp=trackPoint(s2,-HALF_W-0.68);
+    for(let r=0;r<iRows;r++){const pt=profile[r];
+     iPos.push(tp.px+tp.rx*pt.off,tp.y+pt.y,tp.pz+tp.rz*pt.off);iUv.push(s2/3.5,r/(iRows-1));}}
+   for(let i=0;i<iN;i++)for(let r=0;r<iRows-1;r++){const a=i*iRows+r,b=(i+1)*iRows+r;
+    iIdx.push(a,b,a+1,b,b+1,a+1);}
+   const iGeo=new THREE.BufferGeometry();
+   iGeo.setAttribute('position',new THREE.Float32BufferAttribute(iPos,3));
+   iGeo.setAttribute('uv',new THREE.Float32BufferAttribute(iUv,2));iGeo.setIndex(iIdx);
+   iGeo.computeVertexNormals();
+   const iMesh=new THREE.Mesh(iGeo,new THREE.MeshStandardMaterial({
+    map:armcoTexture(false,false),metalness:.85,roughness:.45,side:THREE.DoubleSide}));
+   iMesh.castShadow=true;iMesh.receiveShadow=true;world.add(iMesh);
+   const iPosts=new THREE.InstancedMesh(new THREE.BoxGeometry(.18,1.15,.18),
+    new THREE.MeshStandardMaterial({color:0x3a3f45,metalness:.8,roughness:.5}),postCount);
+   iPosts.castShadow=true;
+   for(let i=0;i<postCount;i++){const tp=trackPoint((i/postCount)*LAP,-HALF_W-0.94);
+    dummy.position.set(tp.px,tp.y+.57,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+    dummy.updateMatrix();iPosts.setMatrixAt(i,dummy.matrix);}
+   iPosts.instanceMatrix.needsUpdate=true;world.add(iPosts);
+   const iCapPos=[],iCapUv=[],iCapIdx=[];
+   for(let i=0;i<=iN;i++){const s2=(i/iN)*LAP,tp=trackPoint(s2,-HALF_W-0.68);
+    iCapPos.push(tp.px+tp.rx*0.02,tp.y+1.05,tp.pz+tp.rz*0.02,
+                 tp.px-tp.rx*0.10,tp.y+1.13,tp.pz-tp.rz*0.10);
+    iCapUv.push(s2/3.5,0,s2/3.5,1);}
+   for(let i=0;i<iN;i++){const a=i*2;iCapIdx.push(a,a+2,a+1,a+1,a+2,a+3);}
+   const iCapGeo=new THREE.BufferGeometry();
+   iCapGeo.setAttribute('position',new THREE.Float32BufferAttribute(iCapPos,3));
+   iCapGeo.setAttribute('uv',new THREE.Float32BufferAttribute(iCapUv,2));
+   iCapGeo.setIndex(iCapIdx);iCapGeo.computeVertexNormals();
+   const iCap=new THREE.Mesh(iCapGeo,new THREE.MeshStandardMaterial({
+    map:armcoTexture(false,false),metalness:.88,roughness:.38,side:THREE.DoubleSide}));
+   iCap.castShadow=true;world.add(iCap);}
   if(TRACK.id==='aldershot')catchFence(0x2456a6,'rgba(110,165,235,0.95)'); // .92 blue fencing above Armco, outer only
   if(TRACK.id==='northampton')catchFence(0x8a1f24,'rgba(215,220,226,0.95)'); // .108 Aldershot-type catch fence above red/white solid part
  }
@@ -2237,12 +2317,9 @@ function buildWorld(){
   if(id==='arlington'){catchFence(0x2e333a,'rgba(205,214,221,0.95)');
    bank(1,3.2,0x4d6338);
    sign('ARLINGTON STADIUM','#12355e','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
-  if(id==='angmering'){bank(1,3.6,0x4d6338);bank(-1,3.6,0x4d6338);
-   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
-   const kart=ribbon(-HALF_W-5.2,-HALF_W-1.8,
-    new THREE.MeshStandardMaterial({map:tarmacTexture(1,false),roughness:.9}),-.01);
-   kart.receiveShadow=true;world.add(kart);
-   sign('ANGMERING RACEWAY','#7a1f24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,64);}
+  if(id==='angmering'){ // .127 no stands, no banks/crowd, sign only on hillside
+   const tp=trackPoint(START_S,HALF_W+15);
+   sign('ANGMERING RACEWAY','#7a1f24','#ffffff',tp.px,tp.y+2.4,tp.pz,tp.angle+Math.PI/2,64);}
   if(id==='dover'){catchFence(0x2456a6,'rgba(160,200,245,0.95)');
    bank(-1,3,0x4d6338);
    sign('DOVER RACEWAY','#14506e','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,56);}
@@ -2425,7 +2502,7 @@ function buildWorld(){
    g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
    return g;};
   const centreTow=makeTowTruck();
-  centreTow.position.set(0,0,0);centreTow.rotation.y=-.28;  // inside, every track
+  centreTow.position.set(0,hillYAtX(0),0);centreTow.rotation.y=-.28;  // inside, every track
   world.add(centreTow);
   const sOut=TRACK.id==='brandon'?STRAIGHT+CURVE-24:STRAIGHT+CURVE+STRAIGHT*.35; // .111 Coventry turn 2 exit
   const tpTow=trackPoint(sOut,HALF_W+11.5);
@@ -3401,8 +3478,8 @@ function setupRace(cfg){
    :makeCar(colour,driverNum(di),grade,{}); /* .101 original car */
   scene.add(mesh);
   const formOffset=offsets[slot];
-  cars.push({di,slot,grade,mesh,s:((START_S-formOffset)%LAP+LAP)%LAP,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:Math.floor(-formOffset/LAP),total:-formOffset,
-   skill:driverSkill(di),gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?2.6:-2.6,formSlot:slot,formOffset,formLane:slot%2?2.6:-2.6,
+  cars.push({di,slot,grade,mesh,s:((START_S-formOffset)%LAP+LAP)%LAP,x:slot%2?formLaneHalf():-formLaneHalf(),psi:0,v:5.5,lap:Math.floor(-formOffset/LAP),total:-formOffset,
+   skill:driverSkill(di),gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?formLaneHalf():-formLaneHalf(),formSlot:slot,formOffset,formLane:slot%2?formLaneHalf():-formLaneHalf(),
    px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0,omega:0,latV:0});});
  player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';
  try{applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}
@@ -3544,6 +3621,13 @@ function fencePlayer(p){ // steel plate outside; segmented infield guard on two 
   if(out>0){player.vx-=p.rx*out;player.vz-=p.rz*out;
    if(out>1.2)SFX.clang(out);if(out>3){player.yawRate*=.85;msg('Fence! Slide along it, steer away.');}}
   projectPlayer();}
+ if(TRACK.innerArmco&&player.x<-HALF_W+.9){const push=(-HALF_W+.9)-player.x;
+  player.px+=p.rx*push;player.pz+=p.rz*push;
+  const inward=-(player.vx*p.rx+player.vz*p.rz);
+  if(inward>0){player.vx+=p.rx*inward;player.vz+=p.rz*inward;
+   if(inward>1.2)SFX.clang(inward);
+   if(inward>3){player.yawRate*=.85;msg('Inner Armco! Slide along it, steer away.');}}
+  projectPlayer();return;}
  const ig=infieldGuardAt(player.s);
  if(ig!==false&&player.x<ig){const push=Math.min(.45,ig-player.x);
   player.px+=p.rx*push;player.pz+=p.rz*push;
@@ -3590,7 +3674,7 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   if(gas>.2&&spd>4&&fSpeed>0)                            // locked diff: power oversteer
    yawTarget+=-player.steerSm*gas*.10;
   if(hand&&spd>2&&fSpeed>0)yawTarget+=-player.steerSm*.41;               // handbrake flick
-  const slotLane=player.formLane??(player.slot%2?2.6:-2.6);
+  const slotLane=player.formLane??(player.slot%2?formLaneHalf():-formLaneHalf());
   const offSlot=Math.abs(player.x-slotLane)>2.2||player.x<-HALF_W+1.2;
   if(phase==='formation'&&Math.abs(steerIn)<.05&&assistPause<=0&&(assistEnabled||offSlot)&&fSpeed>-.2){
    // Lane recovery (Gemini sign was inverted; checked: x>slot needs yaw+ = left).
@@ -3625,6 +3709,7 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   }
   else if(flag==='yellow'&&phase==='racing'){accel=throttleTaper*4-brakePower;if(fSpeed>2.24)accel-=10;}
   else accel=fSpeed>.6?drive-brakePower:fSpeed<-.6?revDrive+gas*16:drive+revDrive;
+  if(TRACK.hill)accel-=9.81*(trackPoint(player.s,0).slope||0)*Math.cos(player.psi); // .127 hill gravity
   fSpeed+=accel*h;
   if(!brake&&!gas&&Math.abs(fSpeed)<.25)fSpeed=0; // settle at stop; held BRAKE reverses
   /* drag + rolling + infield slight slow (only when actually on it) */
@@ -3656,18 +3741,18 @@ function aiTargetSpeed(c,dt){let top=(trackPoint(c.s+26,0).curve?TRACK.aiCurve+.
    if(o===player&&ds<5.5)allowed=Math.min(allowed,Math.max(0,o.v-2.2));
    top=Math.min(top,allowed);
    if(phase==='racing'){const passOffset = (o === player ? 1.8 : 1.2) * (dx >= 0 ? -1 : 1);
-    c.lane=clamp(c.lane + passOffset * dt * 0.55, TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6, 5.6);}} // .70 dt-scaled; .102 Aldershot lane floor clear of solid tyres
+    c.lane=clamp(c.lane + passOffset * dt * 0.55, TRACK.id==='angmering'?-2.7:TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6, TRACK.id==='angmering'?2.7:5.6);}} // .70 dt-scaled; .102 Aldershot lane floor clear of solid tyres
   else if(Math.abs(ds)<6.0&&Math.abs(dx)>=2.6&&Math.abs(dx)<4.8){
    top=Math.min(top,o.v+1.5);
-   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*dt*0.8,TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6,5.6);}} // .70 dt-scaled; .102 Aldershot lane floor
+   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*dt*0.8,TRACK.id==='angmering'?-2.7:TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6,TRACK.id==='angmering'?2.7:5.6);}} // .70 dt-scaled; .102 Aldershot lane floor
  return Math.max(0,top);}
 function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.hitT>0)c.hitT-=dt;const hit=c.hitT>0; // .70 hit AI stays disturbed, cannot instantly recover and re-hit
  c.psi-=c.omega*dt;c.omega*=Math.exp(-(hit?(Math.abs(c.psi)>.5?.9:1.2):(Math.abs(c.psi)>.5?1.1:1.9))*dt);
  if(Math.abs(c.psi)>.45)c.v*=Math.exp(-1.8*dt); // sideways scrub
- const igAI=infieldGuardAt(c.s),minXAI=igAI===false?-HALF_W-11:igAI;
- c.x=clamp(c.x+c.latV*dt,igAI===false?minXAI:Math.min(minXAI,c.x+.35),HALF_W-.9);
- if(igAI!==false&&c.x<=minXAI&&c.latV<0)c.latV*=-.2;
+ const igAI=infieldGuardAt(c.s),minXAI=TRACK.innerArmco?-HALF_W+.9:igAI===false?-HALF_W-11:igAI;
+ c.x=clamp(c.x+c.latV*dt,(TRACK.innerArmco||igAI===false)?minXAI:Math.min(minXAI,c.x+.35),HALF_W-.9);
+ if((TRACK.innerArmco||igAI!==false)&&c.x<=minXAI&&c.latV<0)c.latV*=-.2;
  c.latV*=Math.exp(-(hit?1.0:2.0)*dt); // .114 displacement persists, matches player slide decay
  if(TRACK.id==='sheffield'&&phase==='racing'&&!hit&&c.x<-6.15)
   c.latV+=Math.min(1.15,(-6.15-c.x)*1.6)*dt; // .117 AI steers off yellow curb; shoved cars still cross/recover, no wall
@@ -3679,11 +3764,12 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
   *Math.max(0,1-Math.pow(Math.max(0,c.v)/48,2.2))*(.92+c.skill*.08); // .114 same drive curve, skill trims it
  c.v+=phase==='formation'?clamp(top-c.v,-8.8*dt,2.0*dt)
    :clamp(top-c.v,-aiBrake*dt,(hit?1.6:aiDrive)*dt); // hit AI still cannot re-accelerate into a car
+ if(TRACK.hill&&phase==='racing')c.v-=9.81*(trackPoint(c.s,0).slope||0)*dt; // .127 hill gravity
  if(c.v<0)c.v=0;
- if(phase==='formation')c.lane=c.formSlot%2?2.6:-2.6;
+ if(phase==='formation')c.lane=c.formSlot%2?formLaneHalf():-formLaneHalf();
  else if(phase==='racing'&&flag==='green'){let frontCar=false;
   for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
-  if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.8,5.8);}} // .102 Aldershot wander floor
+  if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,TRACK.id==='angmering'?-2.7:TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.8,TRACK.id==='angmering'?2.7:5.8);}} // .102 Aldershot wander floor
  c.psi=hit?lerp(c.psi,0,dt*.55) // .114 heading recovers at player-like rate, not instantly
   :lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),Math.abs(c.omega)<.41?1-Math.pow(.01,dt):dt*.6); // countersteer recovery
  c.gear=1;c.rpm=engineRpm(c);advance(c,dt);}
@@ -3701,8 +3787,8 @@ function moveCarWorld(c,dx,dz){ // returns unapplied lateral metres (fence clamp
  if(c===player){c.px+=dx;c.pz+=dz;return 0;}
  const p=trackPoint(c.s,0),dTotal=dx*p.tx+dz*p.tz,dLat=dx*p.rx+dz*p.rz;
  c.total+=dTotal;const wantX=c.x+dLat;
- const igMC=infieldGuardAt(c.s),minXMC=igMC===false?-HALF_W-11:igMC;
- c.x=clamp(wantX,igMC===false?minXMC:Math.min(minXMC,c.x+.35),HALF_W-.9);syncS(c);
+ const igMC=infieldGuardAt(c.s),minXMC=TRACK.innerArmco?-HALF_W+.9:igMC===false?-HALF_W-11:igMC;
+ c.x=clamp(wantX,(TRACK.innerArmco||igMC===false)?minXMC:Math.min(minXMC,c.x+.35),HALF_W-.9);syncS(c);
  return wantX-c.x;} // >0 means fence stopped outward move
 function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0); // .41 heading != velocity
  const lon=vx*p.tx+vz*p.tz,lat=vx*p.rx+vz*p.rz;
@@ -3795,7 +3881,7 @@ function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
  const order=[...cars].sort((a,b)=>b.total-a.total),base=order[0].total;
  order.forEach((c,i)=>{c.formOffset=leaderLap>=5?i*7.8:Math.floor(i/2)*9;c.total=base-c.formOffset;
   syncS(c);
-  c.x=leaderLap>=5?0:(i%2?2.6:-2.6);c.lane=c.x;c.formLane=c.x;c.psi=0;c.spin=0;c.omega=0;c.latV=0;c.hitT=0;c.v=5.5;c.formSlot=leaderLap>=5?i*2:i;});
+  c.x=leaderLap>=5?0:(i%2?formLaneHalf():-formLaneHalf());c.lane=c.x;c.formLane=c.x;c.psi=0;c.spin=0;c.omega=0;c.latV=0;c.hitT=0;c.v=5.5;c.formSlot=leaderLap>=5?i*2:i;});
  syncFromTrack(player);phase='formation';phaseTimer=42;formationT=0;
  formStartGap=formEndGap=formGap=leaderLap>=5?7.8:9;formMin=8;lastFormSec=-1;
  setFlag('green',leaderLap>=5?'RESTART — SINGLE FILE':'RESTART — GRID ORDER');
@@ -4300,7 +4386,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
   if(newSec){lastFormSec=sec;
    setFlag('green',formationT<formMin?'FORMATION — ROLLING START':'FORMATION — GREEN SOON, HOLD YOUR SLOT');}
   const bunched=cars.filter(c=>Math.abs(formationDesired(c)-c.total)<4).length>=Math.ceil(FIELD*.9);
-  const slotLane=player.formLane??(player.slot%2?2.6:-2.6);
+  const slotLane=player.formLane??(player.slot%2?formLaneHalf():-formLaneHalf());
   const playerReady=player.x>=-HALF_W+1.2&&Math.abs(player.x-slotLane)<=2.2;
   // lane-only gate: a total-gap condition held green forever after infield recovery
   if(((bunched&&formationT>=formMin)||formationT>=42)&&playerReady){/* keep totals: normalising broke player world projection */
@@ -4428,14 +4514,14 @@ function applySlots(){if(!cars.length)return false;
  if(target&&player){player.slot=me.slot;player.formSlot=me.slot;player.formOffset=target.formOffset;
   player.total=-player.formOffset;player.s=((START_S+player.total)%LAP+LAP)%LAP;
   player.lap=Math.floor(player.total/LAP);
-  player.x=player.lane=player.formLane=me.slot%2?2.6:-2.6;player.psi=0;player.v=5.5;
+  player.x=player.lane=player.formLane=me.slot%2?formLaneHalf():-formLaneHalf();player.psi=0;player.v=5.5;
   player.mpNum=me.num;syncFromTrack(player);}
  let rebuiltOriginal=false;
  roster.forEach(r=>{if(r.peerId===myId)return;let car=cars[r.slot];
   if(!car||car===player)car=cars[me.slot];if(!car||car===player)return;
   car.slot=r.slot;car.formSlot=r.slot;car.formOffset=packRowOffset(Math.floor(r.slot/2));
   car.total=-car.formOffset;car.s=((START_S+car.total)%LAP+LAP)%LAP;car.lap=Math.floor(car.total/LAP);
-  car.x=car.lane=car.formLane=r.slot%2?2.6:-2.6;car.psi=0;car.v=5.5;car.grade=r.grade;
+  car.x=car.lane=car.formLane=r.slot%2?formLaneHalf():-formLaneHalf();car.psi=0;car.v=5.5;car.grade=r.grade;
   car.remote=r.peerId;car.remoteName=r.name;car.mpNum=r.num;car.netTarget=null;
   /* appearance sync: rebuild only this car's mesh, never the car object */
   const key=[r.carStyle,r.body,r.accent,r.num,r.grade,r.livery].join('|');
