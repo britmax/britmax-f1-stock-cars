@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.86</div>
+<div id="buildStamp" draggable="false">.87</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.86 — 285m dirt oval in lite baseball stadium';
+const BUILD='V8SR demo build 2026-12-28.87 — 400m tarmac oval on athletics running track';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -399,7 +399,26 @@ const TRACKS={
     exact 285m; grade-pack back row 174.8m behind leader leaves
     110.2m clear. CCW, no inner wall, dropdowns auto-populate. */
  baseball:{id:'baseball',name:'Baseball Stadium',surface:'shale',halfStraight:(285-2*Math.PI*32)/4,radius:32,halfW:8.5,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:34,
-  desc:'Dirt / loose shale oval (285m) with wide corners inside a baseball stadium, counter-clockwise, no inner wall.'}};
+  desc:'Dirt / loose shale oval (285m) with wide corners inside a baseball stadium, counter-clockwise, no inner wall.'},
+ /* .87 Athletics Stadium (Gemini briefed; its TRACKS.push on an
+    object, R38 near-circular layout, pitch corners overlapping the
+    bends, stand clearances measured from origin instead of the
+    centreline (stands inside the track), duplicate boards/floods/
+    tow truck and a syntax error in its colour array rejected,
+    director constants integrated). Richard supplied Sketchfab
+    'Stadium Football Aizismus' by aizismus (CC Attribution, free
+    download, but 4.7M tris / 2.4M verts — far too heavy for
+    phones): exact geometry NOT downloaded/copied/converted, so no
+    asset credit is owed; original lite procedural venue in that
+    spirit, visible bowl only, unseen exterior stripped. Richard:
+    turn the running track outside the football pitch into a tarmac
+    oval. Athletics-standard 400m exact, R36.5 bend radius, straight
+    total 85.32m, flat tarmac, faint former lane lines left on the
+    surface, red-brown remnant strip inside, football pitch with
+    markings/goals on the infield. Grade-pack back row 174.8m
+    behind leader leaves 225.2m clear. CCW, no inner wall. */
+ athletics:{id:'athletics',name:'Athletics Stadium',surface:'tarmac',halfStraight:(400-2*Math.PI*36.5)/4,radius:36.5,halfW:8.5,bank:0,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
+  desc:'Tarmac oval (400m) on the old running track around a football pitch, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
@@ -818,7 +837,7 @@ function buildWorld(){
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
@@ -948,6 +967,88 @@ function buildWorld(){
    const roofSlab=box(14.6,.28,3.2,0x2e6b52,0,2.65,0);roofSlab.castShadow=true;dg.add(roofSlab);
    [-6.6,0,6.6].forEach(x=>dg.add(box(.35,2.6,.35,0x22262c,x,1.3,-side*1.25)));
    world.add(dg);});}
+ if(TRACK.id==='athletics'){ // .87 original lite athletics stadium, visible bowl only
+  // Faint former running-lane lines left on the tarmac + red-brown
+  // remnant strip just inside the inner edge (visual only, no wall).
+  const laneMat=new THREE.MeshStandardMaterial({color:0xe8e8e2,roughness:.85,transparent:true,opacity:.32});
+  [-6.4,-3.2,0,3.2,6.4].forEach(off=>{
+   const lane=ribbon(off-.07,off+.07,laneMat,.012);lane.receiveShadow=true;world.add(lane);});
+  const remnant=ribbon(-HALF_W-2.4,-HALF_W,
+   new THREE.MeshStandardMaterial({color:0x9a4a38,roughness:.95}),.005);
+  remnant.receiveShadow=true;world.add(remnant);
+  // Four tiered stands, thin backs, no exterior shell. Fronts clear
+  // of sponsor boards (lateral HALF_W+4.2) and flood poles (+9):
+  // side fronts at |z|=61.8 vs poles 54; end fronts |x|=104.5 vs
+  // poles ~96.7 at the bend apexes.
+  const atStand=(len,cx,cz,rotY,crowdN,roof)=>{
+   const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=rotY;
+   const front=box(len,3,.7,0x2e333a,0,1.5,-7.2);front.receiveShadow=true;g.add(front);
+   for(let t=0;t<10;t++){const tier=box(len,1.05,1.65,t%3===0?0x7a2e35:(t%3===1?0x46536b:0x59636f),
+     0,2.6+t*1.08,-6+t*1.5);tier.receiveShadow=true;g.add(tier);}
+   const back=box(len,14,.5,0x272c33,0,7,7.4);back.receiveShadow=true;g.add(back);
+   const fascia=box(len,.95,.3,0xc9a227,0,12.6,-7.4);g.add(fascia);
+   if(roof){for(let i=0;i<8;i++){const post=box(.42,14.6,.42,0x22262c,-len/2+6+i*(len-12)/7,7.3,6.6);
+     post.castShadow=true;g.add(post);}
+    const canopy=box(len+3,.55,18,0x46505c,0,15,-.2);canopy.rotation.x=.09;
+    canopy.castShadow=true;g.add(canopy);}
+   const dummy=new THREE.Object3D(),col=new THREE.Color();
+   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
+    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
+   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*10);
+    dummy.position.set(-(len/2-3)+Math.random()*(len-6),3.55+t*1.08,-6+t*1.5);
+    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
+    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
+   crowd.instanceMatrix.needsUpdate=true;
+   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
+   g.add(crowd);world.add(g);};
+  const sideZ=RADIUS+HALF_W+24,endX=HALF_STRAIGHT+RADIUS+HALF_W+24;
+  atStand(150,0,sideZ,0,520,true);            // home straight, roofed
+  atStand(150,0,-sideZ,Math.PI,520,true);     // back straight, roofed
+  atStand(104,endX,0,Math.PI/2,300,false);    // east end
+  atStand(104,-endX,0,-Math.PI/2,300,false);  // west end
+  // Scoreboard above the east end stand, facing the pitch.
+  const sbTex=(()=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=256;
+   const g=cv.getContext('2d');g.fillStyle='#101820';g.fillRect(0,0,1024,256);
+   g.strokeStyle='#c9a227';g.lineWidth=10;g.strokeRect(12,12,1000,232);
+   g.fillStyle='#ffffff';g.font='900 104px Arial';g.textAlign='center';g.textBaseline='middle';
+   g.fillText('V8SR',512,92);g.fillStyle='#c9a227';g.font='900 58px Arial';
+   g.fillText('ATHLETICS STADIUM',512,190);
+   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+  const sb=new THREE.Mesh(new THREE.BoxGeometry(1,9,40),
+   new THREE.MeshStandardMaterial({color:0x101820,roughness:.7}));
+  sb.position.set(endX+9,19,0);world.add(sb);
+  const sbFace=new THREE.Mesh(new THREE.PlaneGeometry(38,8),
+   new THREE.MeshStandardMaterial({map:sbTex,roughness:.6}));
+  sbFace.position.set(endX+8.45,19,0);sbFace.rotation.y=-Math.PI/2;world.add(sbFace);
+  [-14,14].forEach(z=>world.add(box(.6,15,.6,0x333a42,endX+9,7.5,z)));
+  // Football pitch infield, 100x44m: corners (50,22) sit 23.2m from
+  // the bend centres, inside the 28m inner bend radius — clear of
+  // the tarmac. Mowing stripes, markings, goals both ends.
+  for(let i=0;i<10;i++){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(10.4,48),
+    new THREE.MeshStandardMaterial({color:i%2?0x40682e:0x477434,roughness:.95}));
+   stripe.rotation.x=-Math.PI/2;stripe.position.set(-46.8+i*10.4,.015,0);
+   stripe.receiveShadow=true;world.add(stripe);}
+  const lineMat=new THREE.MeshStandardMaterial({color:0xe8e8e2,roughness:.85});
+  const pitchLine=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.03,d),lineMat);
+   m.position.set(x,.035,z);m.receiveShadow=true;world.add(m);};
+  pitchLine(100,.35,0,21.8);pitchLine(100,.35,0,-21.8);
+  pitchLine(.35,44,49.8,0);pitchLine(.35,44,-49.8,0);pitchLine(.35,44,0,0);
+  const circle=new THREE.Mesh(new THREE.TorusGeometry(7,.14,6,40),lineMat);
+  circle.rotation.x=Math.PI/2;circle.position.y=.035;world.add(circle);
+  [-1,1].forEach(e=>{ // penalty + six-yard boxes, penalty spot
+   pitchLine(.35,28,e*37,0);pitchLine(12.8,.35,e*43.4,14);pitchLine(12.8,.35,e*43.4,-14);
+   pitchLine(.35,14,e*45,0);pitchLine(4.8,.35,e*47.4,7);pitchLine(4.8,.35,e*47.4,-7);
+   const spot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.04,16),lineMat);
+   spot.position.set(e*41,.035,0);world.add(spot);
+   // Goal: posts, crossbar, faint net box behind the line.
+   const postMat=new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.5});
+   [-3.66,3.66].forEach(z=>{const post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.44,10),postMat);
+    post.position.set(e*50,1.22,z);post.castShadow=true;world.add(post);});
+   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,7.5,10),postMat);
+   bar.rotation.x=Math.PI/2;bar.position.set(e*50,2.44,0);bar.castShadow=true;world.add(bar);
+   const net=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.44,7.32),
+    new THREE.MeshStandardMaterial({color:0xdfe6ea,transparent:true,opacity:.16,roughness:.9,side:THREE.DoubleSide}));
+   net.position.set(e*50.8,1.22,0);world.add(net);});}
  /* .77 tow truck (Brit-Max): Sketchfab 'Classic American Tow Truck
     1970s' by artbonvic checked 30 Dec 2026 — 52,140 tris, paid Fab
     package, no CC/free-download licence shown, so exact model NOT
