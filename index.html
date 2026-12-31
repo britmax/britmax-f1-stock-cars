@@ -299,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.124</div>
+<div id="buildStamp" draggable="false">.126</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -396,7 +396,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.125 — tracks alphabetical';
+const BUILD='V8SR demo build 2026-12-28.126 — Birmingham Wheels';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -518,8 +518,19 @@ const TRACKS={
     CCW all, no inner wall, dropdowns auto-populate. */
  bellevue:{id:'bellevue',name:'Belle Vue',surface:'shale',halfStraight:(320-2*Math.PI*26)/4,radius:26,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
   desc:'Loose shale oval (modelled 320m), enclosed stadium stands, counter-clockwise, no inner wall.'},
- birmingham:{id:'birmingham',name:'Birmingham Wheels',surface:'tarmac',halfStraight:(330-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.03,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:36,
-  desc:'Tarmac oval (330m) with wide open bends, counter-clockwise, no inner wall.'},
+ /* .126 Birmingham Wheels (Richard photo; Gemini briefed, its
+    wrong halfStraight maths, catch fence on both boundaries,
+    sign axes and continuous inner white wallRing rejected —
+    director constants integrated). Short high-banked tarmac:
+    300m exact, R25, halfStraight 35.73, straights 71.46m,
+    bends 78.54m, halfW8, bank .16 (Hednesford-grade). Grade-pack
+    back row 174.8m behind line leaves 125.2m clear. Aldershot
+    blue catch fence home side only, plain Armco back side with
+    high painted wooden Wheels Raceway sign wall; Cowdenbeath
+    inside limits: white inner line ring + infieldGuard kerbs/
+    tyres/blocks on bends, straights open, no inner wall. */
+ birmingham:{id:'birmingham',name:'Birmingham Wheels',surface:'tarmac',halfStraight:(300-2*Math.PI*25)/4,radius:25,halfW:8,bank:.16,grip:6.4,yawGrip:3.4,aiCurve:24,aiStraight:35,
+  desc:'Short high-banked tarmac oval (300m), Aldershot-style blue catch fencing on the home side, Armco and high painted Wheels Raceway sign wall on the back side, white inner line and Cowdenbeath-style bend guards, counter-clockwise, no inner wall.',infieldGuard:true},
  /* .96 Sod All Top replaces Bradford Odsal (Gemini briefed; its
     invented len/lites schema, track.id anchor, box(mat-as-colour)
     signature, single-post H and truncated patch rejected, director
@@ -1177,13 +1188,14 @@ function buildWorld(){
     navy rejected, director constants integrated). Fence at
     HALF_W+1.15/+1.18 clears Armco flanges (+0.92), sponsor boards
     (+4.2), podium (+5), floodlight towers (+9) and stands. */
- const catchFence=(postCol,meshStroke)=>{
+ const catchFence=(postCol,meshStroke,s0=0,s1=null)=>{ // .126 optional arc (Birmingham home side)
   const dummy=new THREE.Object3D();
-  const fenceOff=HALF_W+1.18,postCount=Math.round(LAP/7.3),postSpacing=LAP/postCount;
+  const arcLen=s1===null?LAP:s1-s0;
+  const fenceOff=HALF_W+1.18,postCount=Math.max(2,Math.round(arcLen/7.3)),postSpacing=arcLen/postCount;
   const posts=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.06,3.5,8),
-   new THREE.MeshStandardMaterial({color:postCol,roughness:.45,metalness:.7}),postCount);
+   new THREE.MeshStandardMaterial({color:postCol,roughness:.45,metalness:.7}),postCount+1);
   posts.castShadow=true;
-  for(let i=0;i<postCount;i++){const tp=trackPoint(i*postSpacing,fenceOff);
+  for(let i=0;i<=postCount;i++){const tp=trackPoint(s0+i*postSpacing,fenceOff);
    dummy.position.set(tp.px,tp.y+1.75,tp.pz);dummy.rotation.set(0,0,0);
    dummy.updateMatrix();posts.setMatrixAt(i,dummy.matrix);}
   posts.instanceMatrix.needsUpdate=true;world.add(posts);
@@ -1196,8 +1208,8 @@ function buildWorld(){
   fenceTex.wrapS=fenceTex.wrapT=THREE.RepeatWrapping;
   fenceTex.colorSpace=THREE.SRGBColorSpace;
   fenceTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-  const N=Math.max(360,Math.round(LAP/2.2)),pos=[],uv=[],idx=[];
-  for(let i=0;i<=N;i++){const s=i/N*LAP,tp=trackPoint(s,HALF_W+1.15);
+  const N=Math.max(120,Math.round(arcLen/2.2)),pos=[],uv=[],idx=[];
+  for(let i=0;i<=N;i++){const s=s0+i/N*arcLen,tp=trackPoint(s,HALF_W+1.15);
    pos.push(tp.px,tp.y+.95,tp.pz,tp.px,tp.y+3.35,tp.pz);
    uv.push(s/.9,0,s/.9,2.67);}
   for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
@@ -1210,7 +1222,7 @@ function buildWorld(){
    side:THREE.DoubleSide,roughness:.4,metalness:.6}));
   world.add(fence);
   const railPos=[],railIdx=[]; // top rail band following the fence crest
-  for(let i=0;i<=N;i++){const s=i/N*LAP,tp=trackPoint(s,HALF_W+1.15);
+  for(let i=0;i<=N;i++){const s=s0+i/N*arcLen,tp=trackPoint(s,HALF_W+1.15);
    railPos.push(tp.px,tp.y+3.33,tp.pz,tp.px,tp.y+3.43,tp.pz);}
   for(let i=0;i<N;i++){const a=i*2;railIdx.push(a,a+1,a+2,a+1,a+3,a+2);}
   const railGeo=new THREE.BufferGeometry();
@@ -1458,7 +1470,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2154,7 +2166,52 @@ function buildWorld(){
    sign('SMEATHARPE STADIUM','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
   if(id==='arenaessex'){innerRing();
    sign('ARENA ESSEX','#7a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
-  if(id==='birmingham')sign('BIRMINGHAM WHEELS','#243447','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);
+  if(id==='birmingham'){
+   /* .126 split barriers: Aldershot blue catch fence above Armco
+      on the home side only (west apex -> home straight -> east
+      apex, half the lap); back side plain Armco in front of the
+      high painted wooden sign wall, as Richard's photo. White
+      inner line ring marks the inside limit all round; bend
+      guards come from infieldGuard above. Original canvas
+      painting, photo not copied as a texture. */
+   catchFence(0x2456a6,'rgba(110,165,235,0.95)',2*STRAIGHT+1.5*CURVE,2*STRAIGHT+1.5*CURVE+STRAIGHT+CURVE);
+   bank(1,3.4,0x4d6338); // home-side spectator bank behind catch fence; default grandstand suppressed
+   const innerLine=ribbon(-HALF_W-.65,-HALF_W,
+    new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.8}),.015);
+   innerLine.receiveShadow=true;world.add(innerLine);
+   const cv=document.createElement('canvas');cv.width=2048;cv.height=256;
+   const g=cv.getContext('2d');
+   g.fillStyle='#c1272d';g.fillRect(0,0,2048,256); // red upper band
+   g.fillStyle='#1d4e89'; // blue lower band, white diagonal stripe between
+   g.beginPath();g.moveTo(0,178);g.lineTo(2048,118);g.lineTo(2048,256);g.lineTo(0,256);g.closePath();g.fill();
+   g.fillStyle='#f2f0e6';
+   g.beginPath();g.moveTo(0,148);g.lineTo(2048,88);g.lineTo(2048,118);g.lineTo(0,178);g.closePath();g.fill();
+   g.strokeStyle='rgba(60,40,25,.35)';g.lineWidth=3; // vertical wooden planks
+   for(let x=0;x<=2048;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,256);g.stroke();}
+   g.fillStyle='rgba(255,255,255,.10)';g.fillRect(0,0,2048,14);
+   const chevron=(x,y,flip,col)=>{g.fillStyle=col;g.beginPath();
+    g.moveTo(x,y);g.lineTo(x+flip*150,y+52);g.lineTo(x+flip*104,y+52);
+    g.lineTo(x+flip*58,y+118);g.lineTo(x-flip*34,y+52);g.closePath();g.fill();};
+   chevron(430,58,-1,'#f2b705');chevron(560,92,-1,'#f2f0e6');
+   chevron(1618,58,1,'#f2b705');chevron(1488,92,1,'#f2f0e6');
+   g.fillStyle='#26382c'; // dark green plaque, curved top/bottom read
+   g.beginPath();g.moveTo(560,26);g.quadraticCurveTo(1024,-14,1488,26);
+   g.lineTo(1488,196);g.quadraticCurveTo(1024,238,560,196);g.closePath();g.fill();
+   g.strokeStyle='rgba(242,240,230,.55)';g.lineWidth=5;g.stroke();
+   g.fillStyle='#f2f0e6';g.textAlign='center';g.textBaseline='middle';
+   g.font='700 44px Georgia,serif';g.fillText('B I R M I N G H A M',1024,52);
+   g.font='900 92px Georgia,serif';g.fillText('WHEELS',1024,112);
+   g.font='900 84px Georgia,serif';g.fillText('RACEWAY',1024,182);
+   const wallTex=new THREE.CanvasTexture(cv);
+   wallTex.colorSpace=THREE.SRGBColorSpace;
+   wallTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+   const wall=new THREE.Mesh(new THREE.BoxGeometry(104,9.5,.7),
+    new THREE.MeshStandardMaterial({map:wallTex,roughness:.85}));
+   wall.position.set(0,4.75,-RADIUS-HALF_W-14.5); // behind back Armco/boards/floods, clear of outside tow apron (+11.5)
+   wall.castShadow=wall.receiveShadow=true;world.add(wall);
+   [-46,-23,0,23,46].forEach(px=>{const post=box(.5,10.4,.5,0x4a3a28,px,5.2,-RADIUS-HALF_W-15.2);
+    post.castShadow=true;world.add(post);});
+   const cap=box(105,.5,1,0x3c2f22,0,9.75,-RADIUS-HALF_W-14.5);cap.castShadow=true;world.add(cap);}
   if(id==='ipswich')innerRing();
   if(id==='stadium')sign('WIMBLEDON STADIUM','#1d3a24','#ffffff',0,15.5,-RADIUS-HALF_W-17.45,0,72); // .113 on back-stand fascia line, clear of roof/boards
   if(id==='standlake'){bank(1,3.6,0x4d6338);bank(-1,3.6,0x4d6338);
