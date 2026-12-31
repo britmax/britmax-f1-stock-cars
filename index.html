@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.94</div>
+<div id="buildStamp" draggable="false">.95</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.94 — Aldershot wooden bleachers, no grandstand';
+const BUILD='V8SR demo build 2026-12-28.95 — Aldershot white line and tyre boundary';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -375,7 +375,7 @@ const TRACKS={
  arenaessex:{id:'arenaessex',name:'Arena Essex',surface:'tarmac',halfStraight:(400-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (modelled 400m), counter-clockwise, no inner wall.'},
  aldershot:{id:'aldershot',name:'Aldershot',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:37,
-  desc:'Tarmac oval (350m), blue catch fencing, tarmac infield with white inner line and corner tyres, wooden bleachers and no grandstand, counter-clockwise, no inner wall.'},
+  desc:'Tarmac oval (350m), blue catch fencing, tarmac infield, track lined and defined by continuous white inner line and spaced tyre stacks all around, wooden bleachers and no grandstand, counter-clockwise, no inner wall.'},
  wimbledon:{id:'wimbledon',name:'Wimbledon',surface:'tarmac',halfStraight:(360-2*Math.PI*28)/4,radius:28,halfW:7.5,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
   desc:'Narrow historic tarmac oval (modelled 360m), counter-clockwise, no inner wall.'},
  yarmouth:{id:'yarmouth',name:'Yarmouth',surface:'tarmac',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:7.75,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
@@ -696,16 +696,17 @@ function buildWorld(){
  surfRibbon.receiveShadow=true;world.add(surfRibbon);
  const edgeLineRibbon=ribbon(HALF_W,HALF_W+.56,new THREE.MeshStandardMaterial({color:0xdcdedd,roughness:0.85}),.02);
  edgeLineRibbon.receiveShadow=true;world.add(edgeLineRibbon);
- /* .93 Aldershot tarmac infield + white inner line + corner tyres
-    (Gemini briefed x2; invented trackName/whiteMat/tp.x anchors,
-    tarmacTexture-as-material, scene.add, unadded ribbon, 1px Line
-    kerbs and wrong-axis stadium shape rejected, director constants
-    integrated). Richard: infield tarmac, white line all the way
-    around the infield, line and tyres on the corner. Stadium fill
-    (inner radius RADIUS-HALF_W=20 about x=+/-HALF_STRAIGHT) covers
-    ring+centre above brown ribbon/grass, below surf ribbon; white
-    ribbon just inside inner edge; corner kerbs/tyre stacks visual
-    only on infield side, no inner wall, no guard physics. */
+ /* .93-.95 Aldershot: tarmac infield, track lined and defined
+    by a white line and tyres (Richard reminder 31 Dec). Gemini
+    briefed x2 for .95; first patch invented stadiumShape/scene.add,
+    ribbon colour-not-material, wrong torus rotation, broken index
+    pools and a gapped offset; correction had THREE casing errors
+    and tp.x/tp.z anchors — all rejected, director constants
+    integrated. Stadium tarmac fill; continuous white ribbon just
+    inside inner edge; 100 spaced blue/white tyre stacks (3 high,
+    3.5m apart, ~2.36m gaps) following inner edge all around
+    straights and corners, outer edge on the white line. Visual
+    boundary only — no inner wall, no guard physics. */
  if(TRACK.id==='aldershot'){
   const ir=RADIUS-HALF_W,ihs=HALF_STRAIGHT,shape=new THREE.Shape();
   shape.moveTo(-ihs,-ir);shape.lineTo(ihs,-ir);
@@ -716,29 +717,20 @@ function buildWorld(){
   const infieldMesh=new THREE.Mesh(infieldGeo,
    new THREE.MeshStandardMaterial({color:0x2b2d30,roughness:.92}));
   infieldMesh.position.y=-.01;infieldMesh.receiveShadow=true;world.add(infieldMesh);
-  const whiteLine=ribbon(-HALF_W-.5,-HALF_W,
+  const whiteLine=ribbon(-HALF_W-.65,-HALF_W,
    new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.8}),.015);
   whiteLine.receiveShadow=true;world.add(whiteLine);
-  const bendStarts=[STRAIGHT,2*STRAIGHT+CURVE],kerbS=[],tyreS=[];
-  for(const bs of bendStarts){
-   for(let a=.08*CURVE;a<=.92*CURVE;a+=3.2)kerbS.push(bs+a);
-   for(let a=.18*CURVE;a<=.82*CURVE;a+=7.2)tyreS.push(bs+a);}
   const dummy=new THREE.Object3D(),col=new THREE.Color();
-  const kerb=new THREE.InstancedMesh(new THREE.BoxGeometry(1.6,.12,.5),
-   new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.8}),kerbS.length);
-  kerb.castShadow=true;kerb.receiveShadow=true;
-  kerbS.forEach((s,i)=>{const tp=trackPoint(s,-HALF_W-.78);
-   dummy.position.set(tp.px,tp.y+.06,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
-   dummy.updateMatrix();kerb.setMatrixAt(i,dummy.matrix);});
-  kerb.instanceMatrix.needsUpdate=true;world.add(kerb);
+  const tyreCount=100,tyreSpacing=LAP/tyreCount;
   const tyre=new THREE.InstancedMesh(new THREE.TorusGeometry(.42,.15,10,20),
-   new THREE.MeshStandardMaterial({roughness:.9}),tyreS.length*3);
+   new THREE.MeshStandardMaterial({roughness:.9}),tyreCount*3);
   tyre.castShadow=true;tyre.receiveShadow=true;
-  tyreS.forEach((s,i)=>{const tp=trackPoint(s,-HALF_W-1.9);
+  for(let i=0;i<tyreCount;i++){
+   const tp=trackPoint(i*tyreSpacing,-HALF_W-1.15);
    [.14,.42,.70].forEach((y,k)=>{dummy.position.set(tp.px,tp.y+y,tp.pz);
     dummy.rotation.set(Math.PI/2,0,0);dummy.updateMatrix();
     const idx=i*3+k;tyre.setMatrixAt(idx,dummy.matrix);
-    tyre.setColorAt(idx,col.set(i%2?0xf2f2f2:0x2456a6));});});
+    tyre.setColorAt(idx,col.set(i%2?0xf2f2f2:0x2456a6));});}
   tyre.instanceMatrix.needsUpdate=true;
   if(tyre.instanceColor)tyre.instanceColor.needsUpdate=true;
   world.add(tyre);}
