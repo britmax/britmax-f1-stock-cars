@@ -293,7 +293,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.106</div>
+<div id="buildStamp" draggable="false">.107</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -387,7 +387,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.106 — Coventry Bees Super Speedway, original car';
+const BUILD='V8SR demo build 2026-12-28.107 — Kings Lynn Aldershot-style infield, original car';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -410,7 +410,7 @@ document.addEventListener('gesturestart',e=>{if(!(e.target.closest&&e.target.clo
    noted, 402 used as in tracks.json): HALF_STRAIGHT=(402-2*pi*32)/4. */
 const TRACKS={
  kings:{id:'kings',name:'Kings Lynn',surface:'shale',halfStraight:55,radius:28,halfW:8,bank:0,grip:5.3,yawGrip:3.1,aiCurve:23,aiStraight:37,
-  desc:'Shale quarter-mile, steel cable fence, counter-clockwise, no inner wall.'},
+  desc:'Shale quarter-mile, steel cable fence, tarmac infield lined by white line and solid blue/white tyre stacks, counter-clockwise.'},
  hednesford:{id:'hednesford',name:'Hednesford Hills',surface:'tarmac',halfStraight:(402-2*Math.PI*32)/4,radius:32,halfW:9,bank:.16,grip:6.4,yawGrip:3.4,aiCurve:27,aiStraight:39,
   desc:'Banked tarmac quarter-mile (402m), counter-clockwise, no inner wall.'},
  /* .62 several more ovals 300-400m (Gemini-built design, Brit-Max
@@ -933,8 +933,12 @@ function buildWorld(){
     inside inner edge; 100 spaced blue/white tyre stacks (3 high,
     3.5m apart, ~2.36m gaps) following inner edge all around
     straights and corners, outer edge on the white line. Visual
-    boundary only — no inner wall, no guard physics. */
- if(TRACK.id==='aldershot'){
+    boundary only — no inner wall, no guard physics.
+    .107 Kings Lynn same infield (Richard): Gemini design briefed;
+    its 110-stack count rejected (2.559m solid gap, threadable in
+    practice) — director count 113 at Aldershot spacing. Solid
+    collision shared below. */
+ if(TRACK.id==='aldershot'||TRACK.id==='kings'){
   const ir=RADIUS-HALF_W,ihs=HALF_STRAIGHT,shape=new THREE.Shape();
   shape.moveTo(-ihs,-ir);shape.lineTo(ihs,-ir);
   shape.absarc(ihs,0,ir,-Math.PI/2,Math.PI/2,false);
@@ -948,7 +952,7 @@ function buildWorld(){
    new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.8}),.015);
   whiteLine.receiveShadow=true;world.add(whiteLine);
   const dummy=new THREE.Object3D(),col=new THREE.Color();
-  const tyreCount=100,tyreSpacing=LAP/tyreCount;
+  const tyreCount=TRACK.id==='kings'?113:100,tyreSpacing=LAP/tyreCount;
   const tyre=new THREE.InstancedMesh(new THREE.TorusGeometry(.42,.15,10,20),
    new THREE.MeshStandardMaterial({roughness:.9}),tyreCount*3);
   tyre.castShadow=true;tyre.receiveShadow=true;
@@ -2994,10 +2998,10 @@ function aiTargetSpeed(c,dt){let top=(trackPoint(c.s+26,0).curve?TRACK.aiCurve:T
    if(o===player&&ds<5.5)allowed=Math.min(allowed,Math.max(0,o.v-2.2));
    top=Math.min(top,allowed);
    if(phase==='racing'){const passOffset = (o === player ? 1.8 : 1.2) * (dx >= 0 ? -1 : 1);
-    c.lane=clamp(c.lane + passOffset * dt * 0.55, TRACK.id==='aldershot'?-5.4:-5.6, 5.6);}} // .70 dt-scaled; .102 Aldershot lane floor clear of solid tyres
+    c.lane=clamp(c.lane + passOffset * dt * 0.55, (TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6, 5.6);}} // .70 dt-scaled; .102 Aldershot lane floor clear of solid tyres
   else if(Math.abs(ds)<6.0&&Math.abs(dx)>=2.6&&Math.abs(dx)<4.8){
    top=Math.min(top,o.v+1.5);
-   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*dt*0.8,TRACK.id==='aldershot'?-5.4:-5.6,5.6);}} // .70 dt-scaled; .102 Aldershot lane floor
+   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*dt*0.8,(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6,5.6);}} // .70 dt-scaled; .102 Aldershot lane floor
  return Math.max(0,top);}
 function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.hitT>0)c.hitT-=dt;const hit=c.hitT>0; // .70 hit AI stays disturbed, cannot instantly recover and re-hit
@@ -3016,7 +3020,7 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(phase==='formation')c.lane=c.formSlot%2?2.6:-2.6;
  else if(phase==='racing'&&flag==='green'){let frontCar=false;
   for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.lap===c.lap&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
-  if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,TRACK.id==='aldershot'?-5.4:-5.8,5.8);}} // .102 Aldershot wander floor
+  if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.8,5.8);}} // .102 Aldershot wander floor
  c.psi=hit?lerp(c.psi,0,dt*.9) // .70 heading straightens to track, not back into player
   :lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),Math.abs(c.omega)<.41?1-Math.pow(.01,dt):dt*.6); // countersteer recovery
  c.gear=1;c.rpm=engineRpm(c);advance(c,dt);}
@@ -3147,14 +3151,15 @@ function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
    OBB-vs-circle in car frame, broadphase +-3 stacks by s index,
    2 separation passes, called every physics substep (6/frame,
    ~0.11m at 38m/s) so no ghosting. Aldershot only. */
-function aldershotTyresSolid(dt){
- if(!TRACK||TRACK.id!=='aldershot')return;
- const R=.52,spacing=LAP/100;
+function aldershotTyresSolid(dt){ // .107 shared Aldershot + Kings Lynn
+ if(!TRACK||(TRACK.id!=='aldershot'&&TRACK.id!=='kings'))return;
+ const tyreCount=TRACK.id==='kings'?113:100;
+ const R=.52,spacing=LAP/tyreCount;
  for(const c of cars){if(c.remote)continue; // owner-authoritative
   for(let pass=0;pass<2;pass++){
    const sNow=c===player?player.s:c.s,centre=Math.round(sNow/spacing);
    for(let i=centre-3;i<=centre+3;i++){
-    const tp=trackPoint(((i%100)+100)%100*spacing,-HALF_W-1.15);
+    const tp=trackPoint(((i%tyreCount)+tyreCount)%tyreCount*spacing,-HALF_W-1.15);
     const pose=carPose(c);
     const dx=tp.px-pose.px,dz=tp.pz-pose.pz;
     if(dx*dx+dz*dz>10.9)continue; // reach HL diag 2.73+R .52
