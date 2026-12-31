@@ -25,6 +25,7 @@ body[data-controller="touch"] .touch{display:flex}
 #creator label{background:#1118;border:1px solid #8a6d2f;border-radius:8px;padding:7px 9px}
 #creator select,#creator input{margin-left:6px;font-weight:800}
 #creator input[type=number]{width:64px}
+#creator input[type=text]{width:150px;min-height:44px;font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;letter-spacing:1px;text-transform:uppercase}
 #creator input[type=color]{width:64px;height:44px;padding:2px;vertical-align:middle;cursor:pointer}
 #shellSwatches{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:-2px 0 12px}
 #shellSwatches span{font-size:13px;font-weight:800;color:#f4d35e}
@@ -176,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.79</div>
+<div id="buildStamp" draggable="false">.80</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -227,6 +228,8 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <label>Shell / body — any colour, matt <input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label>Accent <input id="cAccent" type="color" value="#f4d35e"></label>
 <label>Number <input id="cNum" type="number" min="1" max="999" value="7"></label>
+<label>Name on car <input id="cCarName" type="text" maxlength="18" placeholder="Your name" autocomplete="name"></label>
+<label>Name place <select id="cNamePlace"><option value="side">Side panels</option><option value="wing">Wing</option><option value="bonnet">Bonnet</option><option value="rear">Rear panel</option><option value="none">None</option></select></label>
 <div class="menuHead">CONTROLS</div>
 <label>Controller <select id="cController"><option value="auto">Auto</option><option value="touch">Touch</option><option value="keyboard">Keyboard</option><option value="ps">PlayStation</option><option value="xbox">Xbox</option></select></label>
 <label>Steering <select id="cSteerMode"><option value="buttons">Buttons</option><option value="wheel">Steering wheel</option><option value="tilt">Tilt phone</option></select></label>
@@ -249,7 +252,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.79 — decal elements for wing, side panels and bonnet';
+const BUILD='V8SR demo build 2026-12-28.80 — driver name on car in Impact';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -1056,6 +1059,29 @@ function decalPlane(id,maxW,maxH){const d=DECALS[id];if(!d)return null;
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
   new THREE.MeshStandardMaterial({map:decalTexture(id),transparent:true,alphaTest:.05,roughness:.85,metalness:0,polygonOffset:true,polygonOffsetFactor:-2}));
  m.castShadow=false;m.receiveShadow=true;return m;}
+/* .80 driver name (Brit-Max cars): Impact lettering on a transparent
+   canvas, accent-colour fill with a heavy dark outline so it reads on
+   any matt shell / grade wing. Uppercase, auto-fitted, never mirrored. */
+const nameTexCache={};
+function cleanCarName(v){return String(v||'').replace(/\s+/g,' ').trim().slice(0,18);}
+function nameTexture(name,colour){const text=cleanCarName(name).toUpperCase();if(!text)return null;
+ const key=text+'/'+colour;if(nameTexCache[key])return nameTexCache[key];
+ const cv=document.createElement('canvas');cv.width=1024;cv.height=256;
+ const g=cv.getContext('2d');g.clearRect(0,0,1024,256);
+ let size=190;const font=()=>size+'px Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif';
+ g.font=font();try{g.letterSpacing='4px';}catch(_){}
+ while(size>40&&g.measureText(text).width>920){size-=8;g.font=font();}
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ g.strokeStyle='rgba(0,0,0,.92)';g.lineWidth=Math.max(10,size*.11);
+ g.strokeText(text,512,132);
+ g.fillStyle=colour||'#f4d35e';g.fillText(text,512,132);
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ nameTexCache[key]=t;return t;}
+function namePlane(opts,maxW,maxH){const tex=nameTexture(opts.carName,opts.nameColour);if(!tex)return null;
+ const aspect=4,w=Math.min(maxW,maxH*aspect),h=w/aspect;
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+  new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:.05,roughness:.85,metalness:0,polygonOffset:true,polygonOffsetFactor:-3}));
+ m.castShadow=false;m.receiveShadow=true;return m;}
 /* Side/bonnet decals; lite coords measured from the lite GLB bounds
    (shell x ±.626, wing x ±.586, scale 1.176), procedural coords from
    makeCar panels. Wing decals: procedural inside the wing group in
@@ -1064,6 +1090,9 @@ function addDecals(g,opts,lite){const grp=new THREE.Group();grp.name='decals';
  const side=(id,x,y,z,maxW,maxH)=>{if(!id||id==='none')return;
   [[-x,-Math.PI/2],[x,Math.PI/2]].forEach(([px,rot])=>{const m=decalPlane(id,maxW,maxH);
    if(m){m.position.set(px,y,z);m.rotation.y=rot;grp.add(m);}});};
+ const nameSide=(x,y,z,maxW,maxH)=>{[[-x,-Math.PI/2],[x,Math.PI/2]].forEach(([px,rot])=>{
+   const m=namePlane(opts,maxW,maxH);
+   if(m){m.position.set(px,y,z);m.rotation.y=rot;grp.add(m);}});};
  if(lite){side(opts.decalWing,.715,2.02,-1.02,1.35,.80);
   side(opts.decalSide,.76,1.00,.35,1.55,.58);}
  else side(opts.decalSide,.615,.56,-.20,2.30,.52);
@@ -1071,6 +1100,19 @@ function addDecals(g,opts,lite){const grp=new THREE.Group();grp.name='decals';
   const m=decalPlane(opts.decalBonnet,lite?.95:.80,lite?1.05:.95);
   if(m){m.position.set(0,lite?1.36:1.08,lite?.72:.95);
    m.rotation.x=-Math.PI/2+(lite?.18:.14);grp.add(m);}}
+ /* .80 name placement; procedural wing name sits in the wing group in
+    makeCar, lite wing name here on the sail-wing outer faces. */
+ const place=opts.namePlace||'side';
+ if(cleanCarName(opts.carName)&&place!=='none'){
+  if(place==='side'){const stacked=opts.decalSide&&opts.decalSide!=='none';
+   if(lite)nameSide(.765,stacked?1.38:1.00,.35,1.55,.34);
+   else nameSide(.62,stacked?.76:.56,-.20,2.05,stacked?.28:.36);}
+  else if(place==='wing'&&lite)nameSide(.72,1.74,-1.02,1.35,.30);
+  else if(place==='bonnet'){const m=namePlane(opts,lite?.95:.85,.34),stacked=opts.decalBonnet&&opts.decalBonnet!=='none';
+   if(m){m.position.set(0,(lite?1.40:1.12)-(stacked?.10:0),(lite?.72:.95)+(stacked?.58:0));
+    m.rotation.x=-Math.PI/2+(lite?.18:.14);grp.add(m);}}
+  else if(place==='rear'){const m=namePlane(opts,1.25,.34);
+   if(m){m.position.set(0,lite?1.02:.68,lite?-2.14:-2.06);m.rotation.y=Math.PI;grp.add(m);}}}
  g.add(grp);return grp;}
 const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4,0xd4a017]; // .57 Brit-Max wing colours: white/yellow/blue/red/silver/gold (matt)
 function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
@@ -1159,7 +1201,8 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  const rightWingTex=wingTex.clone();rightWingTex.wrapS=THREE.RepeatWrapping;rightWingTex.repeat.x=1;rightWingTex.needsUpdate=true;
  const rightWingMat=new THREE.MeshStandardMaterial({map:rightWingTex,roughness:.92,metalness:0});
  const wing=new THREE.Group();wing.position.set(0,2.12,-.90);wing.rotation.x=.48;g.add(wing);
- if(opts.decalWing&&opts.decalWing!=='none'){[[-1.315,-Math.PI/2],[1.315,Math.PI/2]].forEach(([px,rot])=>{const dm=decalPlane(opts.decalWing,1.90,.82);if(dm){dm.position.set(px,-.02,0);dm.rotation.y=rot;wing.add(dm);}});} // .79 wing decal both endplates
+ if(opts.decalWing&&opts.decalWing!=='none'){[[-1.315,-Math.PI/2],[1.315,Math.PI/2]].forEach(([px,rot])=>{const dm=decalPlane(opts.decalWing,1.90,.82);if(dm){dm.position.set(px,-.02,0);dm.rotation.y=rot;wing.add(dm);}});}
+ if(cleanCarName(opts.carName)&&(opts.namePlace||'side')==='wing'){[[-1.32,-Math.PI/2],[1.32,Math.PI/2]].forEach(([px,rot])=>{const nm=namePlane(opts,1.90,.30);if(nm){nm.position.set(px,-.34,0);nm.rotation.y=rot;wing.add(nm);}});} // .80 Impact name, both wing endplates // .79 wing decal both endplates
  const wp=new THREE.Mesh(cache.geo['wp30']||(cache.geo['wp30']=new THREE.BoxGeometry(2.56,.06,2.10)),P(wingColour));wing.add(wp);
  const lip=new THREE.Mesh(cache.geo['wlip30']||(cache.geo['wlip30']=new THREE.BoxGeometry(2.56,.10,.18)),P(accent));lip.position.set(0,.04,1.00);wing.add(lip);
  const flap=new THREE.Mesh(cache.geo['wfl30']||(cache.geo['wfl30']=new THREE.BoxGeometry(2.56,.06,.56)),P(accent));flap.position.set(0,.14,-.95);flap.rotation.x=.41;wing.add(flap);
@@ -1185,7 +1228,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
    geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=!(node.material&&node.material.alphaTest>0);node.receiveShadow=true;}}); // .79 decals cast no rectangular shadow
  addDecals(g,opts,false); // .79 side panel + bonnet decals (procedural coords)
- g.userData.decals={decalWing:opts.decalWing||'none',decalSide:opts.decalSide||'none',decalBonnet:opts.decalBonnet||'none'};
+ g.userData.decals={decalWing:opts.decalWing||'none',decalSide:opts.decalSide||'none',decalBonnet:opts.decalBonnet||'none',carName:cleanCarName(opts.carName),namePlace:opts.namePlace||'side',nameColour:opts.nameColour||'#f4d35e'};
  g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;return g;}
 let TOTAL_LAPS=16,FIELD=20;const NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215,228,239,247,255,263,271,284,296,303,315,329,337,345,353,361,374,382,390,398,406,418,426,434,442,455,463,477,515];
 let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
@@ -1358,7 +1401,7 @@ function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_
  document.getElementById('cSteerSens').oninput=e=>setSteerSens(parseFloat(e.target.value));
  syncSteerUI();draw();})();
 const CREATOR_KEY='v8sr_creator_v1';
-let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none',decalWing:'none',decalSide:'none',decalBonnet:'none'};
+let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none',decalWing:'none',decalSide:'none',decalBonnet:'none',carName:'',namePlace:'side'};
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){}
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
@@ -1383,6 +1426,13 @@ document.getElementById('cAccent').value=creator.accent;
  [['cDecalWing','decalWing'],['cDecalSide','decalSide'],['cDecalBonnet','decalBonnet']].forEach(([id,key])=>{const el=document.getElementById(id);if(!el)return;
   el.value=DECALS[creator[key]]?creator[key]:'none';
   if(!el.dataset.wired){el.dataset.wired='1';el.onchange=()=>{readCreatorUI();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);};}}); // .79 decal change previews on the menu grid
+ const cn=document.getElementById('cCarName'),np=document.getElementById('cNamePlace');
+ if(cn){cn.value=creator.carName||'';
+  if(!cn.dataset.wired){cn.dataset.wired='1';
+   cn.addEventListener('change',()=>{readCreatorUI();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);});}} // .80 name preview on change (not every keystroke)
+ if(np){np.value=['side','wing','bonnet','rear','none'].includes(creator.namePlace)?creator.namePlace:'side';
+  if(!np.dataset.wired){np.dataset.wired='1';
+   np.onchange=()=>{readCreatorUI();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);};}}
  document.getElementById('build').textContent=BUILD;}
 function readCreatorUI(){creator={track:document.getElementById('cTrack').value,grade:+document.getElementById('cGrade').value,
  body:document.getElementById('cBody').value,wing:'#d7263d',
@@ -1390,7 +1440,9 @@ function readCreatorUI(){creator={track:document.getElementById('cTrack').value,
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
  livery:document.getElementById('cLivery').value,
  decalWing:document.getElementById('cDecalWing').value,decalSide:document.getElementById('cDecalSide').value,
- decalBonnet:document.getElementById('cDecalBonnet').value};saveCreator();setTrack(creator.track);}
+ decalBonnet:document.getElementById('cDecalBonnet').value,
+ carName:cleanCarName(document.getElementById('cCarName').value),
+ namePlace:document.getElementById('cNamePlace').value};saveCreator();setTrack(creator.track);}
 
 /* .45 lite car swap (Brit-Max): clone richtrueman CC BY lite model per car,
    scale/centre on its own axles, hide procedural body AND fallback wheels
@@ -1634,7 +1686,8 @@ function setupRace(cfg){
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
   const mesh=di===0?makeCar(colour,creator.num,grade,{
    accent:parseInt(creator.accent.slice(1),16),livery:creator.livery,
-   decalWing:creator.decalWing,decalSide:creator.decalSide,decalBonnet:creator.decalBonnet})
+   decalWing:creator.decalWing,decalSide:creator.decalSide,decalBonnet:creator.decalBonnet,
+   carName:creator.carName,namePlace:creator.namePlace,nameColour:creator.accent})
    :makeCar(colour,driverNum(di),grade);scene.add(mesh);
   const formOffset=offsets[slot];
   cars.push({di,slot,grade,mesh,s:-formOffset,x:slot%2?2.6:-2.6,psi:0,v:5.5,lap:0,total:-formOffset,
