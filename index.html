@@ -199,6 +199,9 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 #menu #shellSwatches button{width:44px;height:44px;min-width:44px;min-height:44px}
 #menu #keysHelp{margin:10px 0;color:#d8cdb8;font-size:14px}
 #menu #keysHelp p{margin:2px 0 0;line-height:1.5}
+/* .124 multiplayer hidden for now (Gemini design, Brit-Max checked):
+   section/status/invite UI removed from view; code below retained. */
+#menu #mpBox{display:none}
 #menu #mpBox{margin:10px 0;padding:2px 12px;border:1px solid #8a6d2f99;border-radius:10px;background:linear-gradient(145deg,#ffffff0d,#00000066)}
 #menu #mpDetails[open]{padding-bottom:10px}
 #menu .mpFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
@@ -296,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.123</div>
+<div id="buildStamp" draggable="false">.124</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -393,7 +396,9 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.123 — multiplayer fix';
+const BUILD='V8SR demo build 2026-12-28.124 — multiplayer hidden';
+const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
+if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -4291,7 +4296,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
  document.getElementById('speed').textContent=Math.round(Math.abs(player.v)*2.237);}
 setTrack(creator.track);buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);
 syncCreatorUI();wireModes();wireCamReplay();wireReset();wireResults();
-document.getElementById('startBtn').onclick=()=>{SFX.resume();readCreatorUI();const mp=window.__V8SR_MP_NET;if(mp&&mp.active()){if(mp.host)mp.startRace();else mp.waiting();return;}const mode=document.getElementById('cMode').value;if(mode==='single'){champ=null;if(builtTrackId!==TRACK.id)buildWorld();document.getElementById('menu').style.display='none';setupRace();}else startChampionship(mode);};
+document.getElementById('startBtn').onclick=()=>{SFX.resume();readCreatorUI();const mp=MULTIPLAYER_ENABLED?window.__V8SR_MP_NET:null;if(mp&&mp.active()){if(mp.host)mp.startRace();else mp.waiting();return;}const mode=document.getElementById('cMode').value;if(mode==='single'){champ=null;if(builtTrackId!==TRACK.id)buildWorld();document.getElementById('menu').style.display='none';setupRace();}else startChampionship(mode);};
 function fitViewport(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?76:62;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));renderer.setSize(w,h);}
 addEventListener('resize',fitViewport);addEventListener('orientationchange',()=>setTimeout(fitViewport,60));
 if(window.visualViewport)visualViewport.addEventListener('resize',fitViewport);fitViewport();
@@ -4313,7 +4318,7 @@ requestAnimationFrame(loop);
    slots, appearance/number sync, state validation + seq, solo
    fallback on every failure. Free PeerJS broker: no SLA, some
    networks may still block WebRTC — two-phone live test unproven. */
-(function(){const $=id=>document.getElementById(id),nameEl=$('mpName'),roomEl=$('mpRoom'),st=$('mpStatus'),details=$('mpDetails');
+(function(){if(!MULTIPLAYER_ENABLED)return;const $=id=>document.getElementById(id),nameEl=$('mpName'),roomEl=$('mpRoom'),st=$('mpStatus'),details=$('mpDetails');
 let peer=null,ctrl=null,stateConn=null,host=false,hostReady=false,myId='',room='',roster=[];
 let controlConns=new Map(),stateConns=new Map(),lastSend=0,sendSeq=0,lastSeq=new Map();
 let generation=0,netPhase='idle',joinedOnce=false,autoRetries=0,noReconnect=false;
