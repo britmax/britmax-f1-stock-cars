@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.101</div>
+<div id="buildStamp" draggable="false">.102</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.101 — cars reverted to original single car, shale/tarmac kit removed';
+const BUILD='V8SR demo build 2026-12-28.102 — Aldershot tyre stacks solid objects, original car';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -2840,10 +2840,10 @@ function aiTargetSpeed(c,dt){let top=(trackPoint(c.s+26,0).curve?TRACK.aiCurve:T
    if(o===player&&ds<5.5)allowed=Math.min(allowed,Math.max(0,o.v-2.2));
    top=Math.min(top,allowed);
    if(phase==='racing'){const passOffset = (o === player ? 1.8 : 1.2) * (dx >= 0 ? -1 : 1);
-    c.lane=clamp(c.lane + passOffset * dt * 0.55, -5.6, 5.6);}} // .70 dt-scaled: was per-substep, lane slammed sideways
+    c.lane=clamp(c.lane + passOffset * dt * 0.55, TRACK.id==='aldershot'?-5.4:-5.6, 5.6);}} // .70 dt-scaled; .102 Aldershot lane floor clear of solid tyres
   else if(Math.abs(ds)<6.0&&Math.abs(dx)>=2.6&&Math.abs(dx)<4.8){
    top=Math.min(top,o.v+1.5);
-   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*dt*0.8,-5.6,5.6);}} // .70 dt-scaled lane-away alongside
+   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*dt*0.8,TRACK.id==='aldershot'?-5.4:-5.6,5.6);}} // .70 dt-scaled; .102 Aldershot lane floor
  return Math.max(0,top);}
 function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.hitT>0)c.hitT-=dt;const hit=c.hitT>0; // .70 hit AI stays disturbed, cannot instantly recover and re-hit
@@ -2862,7 +2862,7 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(phase==='formation')c.lane=c.formSlot%2?2.6:-2.6;
  else if(phase==='racing'&&flag==='green'){let frontCar=false;
   for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.lap===c.lap&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
-  if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,-5.8,5.8);}}
+  if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,TRACK.id==='aldershot'?-5.4:-5.8,5.8);}} // .102 Aldershot wander floor
  c.psi=hit?lerp(c.psi,0,dt*.9) // .70 heading straightens to track, not back into player
   :lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),Math.abs(c.omega)<.41?1-Math.pow(.01,dt):dt*.6); // countersteer recovery
  c.gear=1;c.rpm=engineRpm(c);advance(c,dt);}
@@ -2982,7 +2982,81 @@ function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
  formStartGap=formEndGap=formGap=leaderLap>=5?7.8:9;formMin=8;lastFormSec=-1;
  setFlag('green',leaderLap>=5?'RESTART — SINGLE FILE':'RESTART — GRID ORDER');
  msg(leaderLap>=5?'Single-file restart (after 5 laps). Rolling…':'Grid-order restart. Rolling…');}
-function contactPlayer(dt){contact(dt||1/60);projectPlayer();}
+/* .102 Aldershot tyre stacks are SOLID objects (Richard 31 Dec).
+   Gemini built design x2; rejected: invented anchors
+   (currentTrackId/aiCars/tp.x/player.z/playThudSound), push-out
+   normal pointing into the stack, stack-frame maths, bounce/glue
+   friction. Director constants integrated: stack circle r=.52
+   (visual outer .57; gap 2.46m < car width 2.56m, cannot thread),
+   dead impact (restitution 0 under 3m/s, .05 above), tangential
+   scrub as a rate, capped yaw torque, AI lane floor -5.4.
+   OBB-vs-circle in car frame, broadphase +-3 stacks by s index,
+   2 separation passes, called every physics substep (6/frame,
+   ~0.11m at 38m/s) so no ghosting. Aldershot only. */
+function aldershotTyresSolid(dt){
+ if(!TRACK||TRACK.id!=='aldershot')return;
+ const R=.52,spacing=LAP/100;
+ for(const c of cars){if(c.remote)continue; // owner-authoritative
+  for(let pass=0;pass<2;pass++){
+   const sNow=c===player?player.s:c.s,centre=Math.round(sNow/spacing);
+   for(let i=centre-3;i<=centre+3;i++){
+    const tp=trackPoint(((i%100)+100)%100*spacing,-HALF_W-1.15);
+    const pose=carPose(c);
+    const dx=tp.px-pose.px,dz=tp.pz-pose.pz;
+    if(dx*dx+dz*dz>10.9)continue; // reach HL diag 2.73+R .52
+    const fx=Math.sin(pose.yaw),fz=Math.cos(pose.yaw);
+    const rx=-fz,rz=fx; // car right, matches physics frame
+    const lon=dx*fx+dz*fz,lat=dx*rx+dz*rz;
+    const clLon=clamp(lon,-HL,HL),clLat=clamp(lat,-HW,HW);
+    const cx=pose.px+fx*clLon+rx*clLat,cz=pose.pz+fz*clLon+rz*clLat;
+    let nx=cx-tp.px,nz=cz-tp.pz;
+    const dist=Math.hypot(nx,nz);
+    if(dist>=R)continue;
+    let pen;
+    if(dist<1e-4){ // stack centre inside OBB: exit nearest face
+     const dLon=HL-Math.abs(lon),dLat=HW-Math.abs(lat);
+     if(dLon<dLat){const sg=lon>=0?-1:1;nx=fx*sg;nz=fz*sg;pen=R+dLon;}
+     else{const sg=lat>=0?-1:1;nx=rx*sg;nz=rz*sg;pen=R+dLat;}}
+    else{nx/=dist;nz/=dist;pen=R-dist;}
+    if(c===player){player.px+=nx*pen;player.pz+=nz*pen;}
+    else moveCarWorld(c,nx*pen,nz*pen);
+    if(pass>0)continue; // impulse once, then separation only
+    let vx=pose.vx,vz=pose.vz;
+    const vn=vx*nx+vz*nz,tx=-nz,tz=nx;
+    if(vn<0){const inward=-vn,rest=inward<3?0:.05,dv=-(1+rest)*vn;
+     vx+=nx*dv;vz+=nz*dv;
+     const vt=vx*tx+vz*tz,scrub=vt*(1-Math.exp(-1.2*dt));
+     vx-=tx*scrub;vz-=tz*scrub;
+     const tau=(cx-pose.px)*nz-(cz-pose.pz)*nx;
+     const dYaw=clamp(-tau*dv/3,-.14,.14); // yaw+ nose left
+     if(c===player){player.vx=vx;player.vz=vz;
+      player.v=Math.hypot(vx,vz);
+      player.yawRate=clamp(player.yawRate+dYaw,-2.4,2.4);
+      if(inward>1.2)SFX.thud(inward);
+      if(inward>3.5)msg('Tyre stack! Solid — steer back onto the track.');}
+     else{setAIVelocity(c,vx,vz);
+      if(inward>3)c.v*=.92;
+      c.omega=clamp(c.omega+dYaw*1.3,-2.4,2.4);
+      if(Math.abs(c.omega)>.85)c.spin=clamp(Math.abs(c.omega)*.45,.4,1.4);
+      if(inward>1.2)c.hitT=Math.max(c.hitT||0,.7);}}
+    else{ // grinding along stack: gentle tangential scrub, no trap
+     const vt=vx*tx+vz*tz,scrub=vt*(1-Math.exp(-.8*dt));
+     if(Math.abs(scrub)>.001){vx-=tx*scrub;vz-=tz*scrub;
+      if(c===player){player.vx=vx;player.vz=vz;player.v=Math.hypot(vx,vz);}
+      else setAIVelocity(c,vx,vz);}}}}
+  /* Anti-trap recovery: centre pushed past stack centres (car-car
+     shove) is guided back to the track side, capped per substep,
+     inward velocity removed — never stranded behind the tyres. */
+  const cxNow=c===player?player.x:c.x;
+  if(cxNow<-HALF_W-1.15){const p=trackPoint(c===player?player.s:c.s,0);
+   const push=Math.min(.45,(-HALF_W+.7)-cxNow);
+   if(c===player){player.px+=p.rx*push;player.pz+=p.rz*push;
+    const inward=-(player.vx*p.rx+player.vz*p.rz);
+    if(inward>0){player.vx+=p.rx*inward;player.vz+=p.rz*inward;}}
+   else{moveCarWorld(c,p.rx*push,p.rz*push);
+    if(c.latV<0)c.latV*=-.2;c.hitT=Math.max(c.hitT||0,.5);}}}
+ projectPlayer();}
+function contactPlayer(dt){contact(dt||1/60);aldershotTyresSolid(dt||1/60);projectPlayer();}
 /* --- Multiple cameras + replay (Gemini-built, Brit-Max checked/fixed) --- */
 /* .56 Chase Close/Far (Gemini-built, Brit-Max checked): single Chase
    split into Close (tighter/lower) and Far (pack view); other views
