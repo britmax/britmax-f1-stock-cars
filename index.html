@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.88</div>
+<div id="buildStamp" draggable="false">.89</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.88 — stadium floodlight towers all tracks';
+const BUILD='V8SR demo build 2026-12-28.89 — The MudBowl dirt field, Jersey barriers, catch fencing, bleachers';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -418,7 +418,22 @@ const TRACKS={
     markings/goals on the infield. Grade-pack back row 174.8m
     behind leader leaves 225.2m clear. CCW, no inner wall. */
  athletics:{id:'athletics',name:'Athletics Stadium',surface:'tarmac',halfStraight:(400-2*Math.PI*36.5)/4,radius:36.5,halfW:8.5,bank:0,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
-  desc:'Tarmac oval (400m) on the old running track around a football pitch, counter-clockwise, no inner wall.'}};
+  desc:'Tarmac oval (400m) on the old running track around a football pitch, counter-clockwise, no inner wall.'},
+ /* .89 The MudBowl (Gemini briefed x2; first patch halfStraight
+    41.57/LAP 334.77, invented Number 7 inner barrier, floating
+    seats and crowd-count overflow risk, second invented schema/
+    HALF_W 12.75/figure-8/own trackPoint — both rejected, director
+    constants integrated). Richard: dirt field track, road-type
+    barriers with fencing, bleachers like Sketchfab 'Stadium Seats
+    13 MB' by Mehdi Shahsavan (CC Attribution, 20.7k tris) — lite
+    ORIGINAL tiered individual-seat bleachers same type, instanced,
+    exact asset NOT copied. Dirt/loose shale 330m exact, R30,
+    straights 70.75m each, flat; grade-pack back row 174.8m behind
+    leader leaves 155.2m clear. Outer concrete Jersey barriers
+    (Number 7 type) + catch fencing above, field infield, bleachers
+    both straights. CCW, no inner wall/fence. */
+ mudbowl:{id:'mudbowl',name:'The MudBowl',surface:'shale',halfStraight:(330-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
+  desc:'Dirt field oval (330m), concrete Jersey barriers with catch fencing, bleachers, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
@@ -686,7 +701,7 @@ function buildWorld(){
  // .74 Number 7: segmented concrete Jersey barriers (outer edge only,
  // no inner wall) + centre dashed public-road marking. Original
  // procedural geometry; Sketchfab CC-BY model checked, not copied.
- if(TRACK.id==='number7'){
+ if(TRACK.id==='number7'||TRACK.id==='mudbowl'){
   const dummy=new THREE.Object3D(),col=new THREE.Color();
   const count=Math.round(LAP/3.7),spacing=LAP/count,segLen=spacing-0.12;
   const prof=new THREE.Shape(); // Jersey profile: wide base, sloped faces, narrow stem
@@ -706,6 +721,7 @@ function buildWorld(){
   barriers.instanceMatrix.needsUpdate=true;
   if(barriers.instanceColor)barriers.instanceColor.needsUpdate=true;
   world.add(barriers);
+  if(TRACK.id==='number7'){ // centre road dashes, Number 7 only (not MudBowl dirt)
   const dashCount=Math.floor(LAP/6);
   const dashes=new THREE.InstancedMesh(new THREE.BoxGeometry(2.4,0.03,0.18),
    new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:0.8}),dashCount);
@@ -713,7 +729,47 @@ function buildWorld(){
   for(let i=0;i<dashCount;i++){const tp=trackPoint((i+0.5)*(LAP/dashCount),0);
    dummy.position.set(tp.px,tp.y+0.015,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
    dummy.updateMatrix();dashes.setMatrixAt(i,dummy.matrix);}
-  dashes.instanceMatrix.needsUpdate=true;world.add(dashes);
+  dashes.instanceMatrix.needsUpdate=true;world.add(dashes);}
+  if(TRACK.id==='mudbowl'){ // .89 catch fencing above the Jersey barriers, outer only
+   const fenceOff=HALF_W+1.18,postCount=Math.round(LAP/7.3),postSpacing=LAP/postCount;
+   const posts=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.06,3.5,8),
+    new THREE.MeshStandardMaterial({color:0x3a4048,roughness:.45,metalness:.7}),postCount);
+   posts.castShadow=true;
+   for(let i=0;i<postCount;i++){const tp=trackPoint(i*postSpacing,fenceOff);
+    dummy.position.set(tp.px,tp.y+1.75,tp.pz);dummy.rotation.set(0,0,0);
+    dummy.updateMatrix();posts.setMatrixAt(i,dummy.matrix);}
+   posts.instanceMatrix.needsUpdate=true;world.add(posts);
+   const cv=document.createElement('canvas');cv.width=cv.height=128;
+   const g=cv.getContext('2d');g.clearRect(0,0,128,128);
+   g.strokeStyle='rgba(205,214,221,0.95)';g.lineWidth=5;
+   for(let k=-128;k<=256;k+=32){g.beginPath();g.moveTo(k,0);g.lineTo(k+128,128);g.stroke();
+    g.beginPath();g.moveTo(k+128,0);g.lineTo(k,128);g.stroke();}
+   const fenceTex=new THREE.CanvasTexture(cv);
+   fenceTex.wrapS=fenceTex.wrapT=THREE.RepeatWrapping;
+   fenceTex.colorSpace=THREE.SRGBColorSpace;
+   fenceTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+   const N=360,pos=[],uv=[],idx=[];
+   for(let i=0;i<=N;i++){const s=i/N*LAP,tp=trackPoint(s,HALF_W+1.15);
+    pos.push(tp.px,tp.y+.95,tp.pz,tp.px,tp.y+3.35,tp.pz);
+    uv.push(s/.9,0,s/.9,2.67);}
+   for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+   const fenceGeo=new THREE.BufferGeometry();
+   fenceGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+   fenceGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+   fenceGeo.setIndex(idx);fenceGeo.computeVertexNormals();
+   const fence=new THREE.Mesh(fenceGeo,new THREE.MeshStandardMaterial({
+    map:fenceTex,transparent:true,alphaTest:.25,depthWrite:false,
+    side:THREE.DoubleSide,roughness:.4,metalness:.6}));
+   world.add(fence);
+   const railPos=[],railIdx=[]; // top rail band following the fence crest
+   for(let i=0;i<=N;i++){const s=i/N*LAP,tp=trackPoint(s,HALF_W+1.15);
+    railPos.push(tp.px,tp.y+3.33,tp.pz,tp.px,tp.y+3.43,tp.pz);}
+   for(let i=0;i<N;i++){const a=i*2;railIdx.push(a,a+1,a+2,a+1,a+3,a+2);}
+   const railGeo=new THREE.BufferGeometry();
+   railGeo.setAttribute('position',new THREE.Float32BufferAttribute(railPos,3));
+   railGeo.setIndex(railIdx);railGeo.computeVertexNormals();
+   world.add(new THREE.Mesh(railGeo,new THREE.MeshStandardMaterial({
+    color:0x3a4048,roughness:.45,metalness:.7,side:THREE.DoubleSide})));}
  }else{
  // Continuous solid corrugated W-beam Armco barrier (outer edge only, no inner fence)
  {
@@ -837,7 +893,7 @@ function buildWorld(){
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
@@ -1049,6 +1105,83 @@ function buildWorld(){
    const net=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.44,7.32),
     new THREE.MeshStandardMaterial({color:0xdfe6ea,transparent:true,opacity:.16,roughness:.9,side:THREE.DoubleSide}));
    net.position.set(e*50.8,1.22,0);world.add(net);});}
+ if(TRACK.id==='mudbowl'){ // .89 lite original bleachers + field infield
+  // Tiered individual seats (instanced base+back), open frame,
+  // centre aisle stairs, rails, crowd. Fronts |z|=55.3 clear of
+  // sponsor boards (42.7) and flood poles (47.5).
+  const signTex=(()=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=160;
+   const g=cv.getContext('2d');g.fillStyle='#2a1d12';g.fillRect(0,0,1024,160);
+   g.strokeStyle='#c9a227';g.lineWidth=8;g.strokeRect(10,10,1004,140);
+   g.fillStyle='#f2e8d5';g.font='900 92px Arial';g.textAlign='center';g.textBaseline='middle';
+   g.fillText('THE MUDBOWL',512,84);
+   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+  const bleachers=(side)=>{
+   const len=84,rows=10,g=new THREE.Group();
+   g.position.set(0,0,side*(RADIUS+HALF_W+24));g.rotation.y=side>0?0:Math.PI;
+   const frame=0x454c55,plank=0x6b5a43;
+   const front=box(len,1.9,.6,0x3a2c1e,0,.95,-7.2);front.receiveShadow=true;g.add(front);
+   const sign=new THREE.Mesh(new THREE.PlaneGeometry(38,1.55),
+    new THREE.MeshStandardMaterial({map:signTex,roughness:.7}));
+   sign.position.set(0,1.0,-7.55);sign.rotation.y=Math.PI;g.add(sign);
+   for(let t=0;t<rows;t++){const step=box(len,.32,1.7,t%2?0x59616b:plank,0,1.2+t*.95,-6+t*1.5);
+    step.castShadow=true;step.receiveShadow=true;g.add(step);
+    const aisle=box(3.2,.34,1.7,0x8a7a5c,0,1.22+t*.95,-6+t*1.5);g.add(aisle);}
+   for(let x=-40;x<=40;x+=10){ // support columns front/back
+    const c1=box(.34,2.2,.34,frame,x,1.1,-6.6);c1.castShadow=true;g.add(c1);
+    const c2=box(.34,10.4,.34,frame,x,5.2,7.6);c2.castShadow=true;g.add(c2);}
+   const backRail=box(len,.1,.1,frame,0,11.55,8.25);g.add(backRail);
+   const backMid=box(len,.08,.08,frame,0,10.85,8.25);g.add(backMid);
+   for(let x=-41;x<=41;x+=6.85)g.add(box(.09,1.5,.09,frame,x,10.9,8.25));
+   const frontRail=box(len,.09,.09,frame,0,2.75,-7.05);g.add(frontRail);
+   for(let x=-41;x<=41;x+=6.85)g.add(box(.09,1.15,.09,frame,x,2.2,-7.05));
+   [-1,1].forEach(e=>{const sideRail=box(.09,.09,16.8,frame,e*(len/2-.2),6.9,.6);
+    sideRail.rotation.x=-.585;g.add(sideRail);
+    const wall=box(.5,5.5,15.5,0x353b42,e*(len/2-.25),2.75,.6);
+    wall.castShadow=true;wall.receiveShadow=true;g.add(wall);});
+   // Individual seats: exact positions precomputed (centre aisle skipped)
+   const seats=[];
+   for(let t=0;t<rows;t++)for(let i=0;i<69;i++){const x=-40.8+i*1.2;
+    if(Math.abs(x)<1.8)continue;
+    seats.push({x,y:1.2+t*.95,z:-6+t*1.5,t});}
+   const dummy=new THREE.Object3D(),col=new THREE.Color();
+   const seatMat=new THREE.MeshStandardMaterial({roughness:.55,metalness:.05});
+   const bases=new THREE.InstancedMesh(new THREE.BoxGeometry(.54,.1,.46),seatMat,seats.length);
+   const backs=new THREE.InstancedMesh(new THREE.BoxGeometry(.54,.56,.09),seatMat.clone(),seats.length);
+   bases.castShadow=true;
+   seats.forEach((st,i)=>{
+    dummy.rotation.set(0,0,0);dummy.position.set(st.x,st.y+.42,st.z-.08);
+    dummy.updateMatrix();bases.setMatrixAt(i,dummy.matrix);
+    dummy.rotation.set(-.12,0,0);dummy.position.set(st.x,st.y+.72,st.z+.24);
+    dummy.updateMatrix();backs.setMatrixAt(i,dummy.matrix);
+    const block=Math.floor((st.x+42)/14)%3;
+    col.set([0x8c2f35,0x2e4a7a,0x707880][block]);
+    bases.setColorAt(i,col);backs.setColorAt(i,col);});
+   [bases,backs].forEach(m=>{m.instanceMatrix.needsUpdate=true;
+    if(m.instanceColor)m.instanceColor.needsUpdate=true;g.add(m);});
+   const crowdN=420,crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
+    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
+   for(let i=0;i<crowdN;i++){const st=seats[Math.floor(Math.random()*seats.length)];
+    dummy.rotation.set(0,0,0);dummy.position.set(st.x,st.y+.95,st.z+.02);
+    dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
+    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
+   crowd.instanceMatrix.needsUpdate=true;
+   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
+   g.add(crowd);world.add(g);};
+  bleachers(1);bleachers(-1);
+  // Field infield: grass stripes, dirt patches, mud puddles,
+  // clear of the centre tow truck. No inner wall/fence.
+  for(let i=0;i<12;i++){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(7,38),
+    new THREE.MeshStandardMaterial({color:i%2?0x47632f:0x506e35,roughness:.95}));
+   stripe.rotation.x=-Math.PI/2;stripe.position.set(-38.5+i*7,.012,0);
+   stripe.receiveShadow=true;world.add(stripe);}
+  [[-26,11,5.5],[26,-11,5.5],[-26,-11,4.5],[26,11,4.5],[0,14,4],[0,-14,4]].forEach(([x,z,r])=>{
+   const dirt=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.06,.07,24),
+    new THREE.MeshStandardMaterial({color:0x6b4f30,roughness:.95}));
+   dirt.position.set(x,.035,z);dirt.receiveShadow=true;world.add(dirt);});
+  [[-15,-8,2.6],[15,8,2.6],[-15,8,2],[15,-8,2]].forEach(([x,z,r])=>{
+   const puddle=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.05,24),
+    new THREE.MeshStandardMaterial({color:0x2e2418,roughness:.18,metalness:.35}));
+   puddle.position.set(x,.05,z);puddle.receiveShadow=true;world.add(puddle);});}
  /* .77 tow truck (Brit-Max): Sketchfab 'Classic American Tow Truck
     1970s' by artbonvic checked 30 Dec 2026 — 52,140 tris, paid Fab
     package, no CC/free-download licence shown, so exact model NOT
