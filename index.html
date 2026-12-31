@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.97</div>
+<div id="buildStamp" draggable="false">.98</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -248,7 +248,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.97 — Sheffield D-shape, shale/tarmac car choice';
+const BUILD='V8SR demo build 2026-12-28.98 — water tanker at dirt tracks, two tow trucks every track';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -1576,87 +1576,121 @@ function buildWorld(){
    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,5.6,10),postMat);
    bar.rotation.x=Math.PI/2;bar.position.set(e*40,3,0);bar.castShadow=true;world.add(bar);});}
 
- /* .77 tow truck (Brit-Max): Sketchfab 'Classic American Tow Truck
-    1970s' by artbonvic checked 30 Dec 2026 — 52,140 tris, paid Fab
-    package, no CC/free-download licence shown, so exact model NOT
-    downloaded/copied. Original 1970s-style tow truck built instead,
-    parked centre-infield on every track, 'BritMax Super Sports'
-    lettering readable (not mirrored) on both sides. */
+ /* .98 water tanker + two tow trucks (Gemini briefed x2; first
+    patch placed centre tow on home straight, wrong lettering,
+    squat grounded proportions, square tank bands; correction
+    invented s0/TRACK.surface() call, one tow only, tanker always,
+    reversed axes, world.traverse — both rejected, director
+    constants integrated). Richard: KrAZ-250-type water tanker at
+    dirt tracks outside fence ready to water; two HiAce-type tow
+    trucks every track, one inside, one near water truck.
+    Sketchfab checked: 'Kraz 250 water tanker' by Randonavt CC BY
+    120k tris; '1998 M Hi ACE TOWTRUCK' by M GARAGE LTD CC BY
+    781.4k tris — exact assets NOT downloaded/copied, lite
+    originals of same type (lite rule). Outside pair parked back
+    straight apron lateral HALF_W+11.5: clear of boards (+4.2),
+    flood poles (+9, ~1m lateral clear), stands (~+16.8); apron to
+    +14. Tanker shale only; outside tow every track same spot. */
  {
-  const tow=new THREE.Group();
-  const paint=0x8c1f28,cream=0xf2e8d5,steel=0x9aa3ad,dark=0x1c1e22;
-  const add=(m)=>{m.castShadow=true;m.receiveShadow=true;tow.add(m);return m;};
-  add(box(7.4,.42,2.35,dark,0,.78,0));                 // chassis
-  add(box(1.9,.72,2.25,paint,2.75,1.32,0));           // bonnet/hood
-  add(box(.28,.78,2.1,steel,3.78,1.28,0));            // grille
-  add(box(.35,.42,2.45,steel,3.95,.72,0));            // front bumper
-  [-.78,.78].forEach(z=>{const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.1,16),
-   new THREE.MeshStandardMaterial({color:0xfff2c4,emissive:0xffdf8a,emissiveIntensity:.7,roughness:.3}));
-   lamp.rotation.z=Math.PI/2;lamp.position.set(3.94,1.42,z);add(lamp);});
-  add(box(2.0,1.75,2.35,paint,1.05,1.95,0));          // cab
-  add(box(2.15,.18,2.5,cream,1.05,2.92,0));           // cab roof
-  const glass=new THREE.MeshStandardMaterial({color:0x9fc4d8,roughness:.15,metalness:.35});
-  const shield=new THREE.Mesh(new THREE.BoxGeometry(.08,.82,2.0),glass);
-  shield.position.set(2.08,2.32,0);shield.rotation.z=-.12;add(shield);
-  [-1,1].forEach(side=>{
-   const win=new THREE.Mesh(new THREE.BoxGeometry(1.25,.72,.06),glass);
-   win.position.set(1.25,2.38,side*1.19);add(win);
-   add(box(.08,.5,.5,dark,2.15,2.25,side*1.38));      // mirrors
-   add(box(1.7,.14,.34,steel,1.05,.95,side*1.3));     // running boards
-  });
-  const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.17,.21,.3,14),
-   new THREE.MeshStandardMaterial({color:0xff9a1f,emissive:0xff7b00,emissiveIntensity:1.6,roughness:.35}));
-  beacon.position.set(1.05,3.16,0);add(beacon);
-  add(box(3.6,.28,2.45,dark,-1.85,1.18,0));           // tow bed
-  [-1,1].forEach(side=>add(box(3.6,.78,.14,paint,-1.85,1.68,side*1.16))); // bed sides
-  // Side lettering panels, readable both sides (never mirrored).
-  const towTex=(()=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=224;
-   const g=cv.getContext('2d');g.fillStyle='#8c1f28';g.fillRect(0,0,1024,224);
-   g.fillStyle='#f2e8d5';g.fillRect(0,0,1024,22);g.fillRect(0,202,1024,22);
-   g.fillStyle='#ffffff';g.font='900 92px Arial';g.textAlign='center';g.textBaseline='middle';
-   g.fillText('BritMax Super Sports',512,112);
-   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;})();
-  [-1,1].forEach(side=>{
-   const panel=new THREE.Mesh(new THREE.PlaneGeometry(3.45,.72),
-    new THREE.MeshStandardMaterial({map:towTex,roughness:.55}));
-   panel.position.set(-1.85,1.68,side*1.245);
-   if(side<0)panel.rotation.y=Math.PI;
-   add(panel);
-   const door=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.62),
-    new THREE.MeshStandardMaterial({map:towTex,roughness:.55}));
-   door.position.set(1.05,1.55,side*1.19);
-   if(side<0)door.rotation.y=Math.PI;
-   add(door);});
-  // Twin-boom wrecker gear at the rear.
-  const boomMat=new THREE.MeshStandardMaterial({color:steel,roughness:.38,metalness:.85});
-  const boom=(x1,y1,z1,x2,y2,z2,r=.09)=>{
-   const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2);
-   const len=a.distanceTo(b),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),boomMat);
-   m.position.copy(a).add(b).multiplyScalar(.5);
-   m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.sub(a).normalize());
-   return add(m);};
-  [-.85,.85].forEach(z=>{
-   boom(-.55,1.35,z,-3.55,3.55,z*.55);                // main booms
-   boom(-.55,1.35,z,-3.3,1.5,z);                      // braces
-   boom(-3.55,3.55,z*.55,-3.55,1.9,z*.55,.035);       // cables
-  });
-  boom(-3.55,3.55,-.47,-3.55,3.55,.47,.08);           // crossbar
-  add(box(.7,.55,1.15,dark,-.75,1.62,0));             // winch
-  const hook=box(.16,.42,.16,0xf2c200,-3.55,1.72,0);add(hook);
-  add(box(.14,2.1,.14,steel,.05,2.15,-1.05));         // exhaust stack
-  // Wheels: front singles, rear duals, steel hubs.
-  const tyreMat=new THREE.MeshStandardMaterial({color:0x15161a,roughness:.92});
-  const hubMat=new THREE.MeshStandardMaterial({color:0xc7ccd2,roughness:.3,metalness:.9});
-  const wheel=(x,z,w)=>{
-   const t=new THREE.Mesh(new THREE.CylinderGeometry(.58,.58,w,24),tyreMat);
-   t.rotation.x=Math.PI/2;t.position.set(x,.58,z);add(t);
-   const h=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,w+.04,18),hubMat);
-   h.rotation.x=Math.PI/2;h.position.set(x,.58,z);add(h);};
-  [-1.08,1.08].forEach(z=>wheel(2.65,z,.42));
-  [-1,1].forEach(side=>{wheel(-2.35,side*.88,.36);wheel(-2.35,side*1.24,.36);});
-  [-1,1].forEach(side=>add(box(.1,.62,.75,dark,-3.15,.55,side*1.05))); // mudflaps
-  tow.position.set(0,0,0);tow.rotation.y=-.28;        // angled on the infield
-  world.add(tow);
+  const steelM=new THREE.MeshStandardMaterial({color:0x9aa3ad,roughness:.38,metalness:.8});
+  const darkM=new THREE.MeshStandardMaterial({color:0x1c1e22,roughness:.85});
+  const tyreM=new THREE.MeshStandardMaterial({color:0x15161a,roughness:.92});
+  const hubM=new THREE.MeshStandardMaterial({color:0xc7ccd2,roughness:.3,metalness:.9});
+  const glassM=new THREE.MeshStandardMaterial({color:0x9fc4d8,roughness:.15,metalness:.35});
+  const beaconM=new THREE.MeshStandardMaterial({color:0xff9a1f,emissive:0xff7b00,emissiveIntensity:1.6,roughness:.35});
+  const lampM=new THREE.MeshStandardMaterial({color:0xfff2c4,emissive:0xffdf8a,emissiveIntensity:.7,roughness:.3});
+  const letterTex=(txt,bg,fg)=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=224;
+   const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,224);
+   g.fillStyle=fg;g.font='900 96px Arial';g.textAlign='center';g.textBaseline='middle';
+   g.fillText(txt,512,112);const t=new THREE.CanvasTexture(cv);
+   t.colorSpace=THREE.SRGBColorSpace;return t;};
+  const sidePanels=(grp,tex,w,h,x,y,z)=>{[-1,1].forEach(side=>{
+   const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshStandardMaterial({map:tex,roughness:.55}));
+   panel.position.set(x,y,side*z);if(side<0)panel.rotation.y=Math.PI;grp.add(panel);});};
+  const wheelSet=(grp,xs,r,z,w)=>{xs.forEach(x=>[-1,1].forEach(side=>{
+   const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,20),tyreM);
+   t.rotation.x=Math.PI/2;t.position.set(x,r,side*z);grp.add(t);
+   const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.46,r*.46,w+.04,14),hubM);
+   h.rotation.x=Math.PI/2;h.position.set(x,r,side*z);grp.add(h);}));};
+  // HiAce-type cab-over flatbed tow truck, +X forward, ~6.4m.
+  const makeTowTruck=()=>{const g=new THREE.Group(),paint=0x8c1f28,cream=0xf2e8d5;
+   g.add(box(6.2,.3,1.9,0x1c1e22,-.1,.62,0));               // chassis
+   g.add(box(1.9,1.55,2.05,paint,2.05,1.55,0));             // cab-over cab
+   g.add(box(2.0,.16,2.15,cream,2.05,2.4,0));               // cab roof
+   const shield=box(.08,.85,1.8,0x9fc4d8,3.02,1.85,0);shield.rotation.z=-.18;g.add(shield);
+   [-1,1].forEach(side=>{
+    const win=new THREE.Mesh(new THREE.BoxGeometry(1.15,.65,.06),glassM);
+    win.position.set(2.2,1.9,side*1.04);g.add(win);
+    g.add(box(.08,.42,.42,0x1c1e22,2.95,1.95,side*1.22));   // mirrors
+    const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.08,14),lampM);
+    lamp.rotation.z=Math.PI/2;lamp.position.set(3.02,1.05,side*.68);g.add(lamp);});
+   g.add(box(.22,.4,2.1,0x9aa3ad,3.05,.68,0));              // bumper
+   const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.15,.19,.26,12),beaconM);
+   beacon.position.set(2.05,2.61,0);g.add(beacon);
+   g.add(box(4.1,.18,2.2,0x2b2d30,-1.15,1.02,0));           // flat bed
+   [-1,1].forEach(side=>g.add(box(4.1,.34,.09,paint,-1.15,1.28,side*1.06))); // bed rails
+   g.add(box(.09,.34,2.2,paint,-3.18,1.28,0));              // tail rail
+   const winch=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,1.2,14),steelM);
+   winch.rotation.x=Math.PI/2;winch.position.set(.72,1.32,0);g.add(winch);
+   g.add(box(.16,.95,1.7,0x1c1e22,.95,1.55,0));             // headboard
+   sidePanels(g,letterTex('BritMax Super Sports','#8c1f28','#ffffff'),3.6,.62,-1.15,1.28,1.115);
+   wheelSet(g,[2.15,-2.05],.42,.92,.34);
+   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+   return g;};
+  // KrAZ-type conventional-cab water tanker, +X forward, ~8.8m.
+  const makeWaterTanker=()=>{const g=new THREE.Group(),paint=0x4a6b8a;
+   g.add(box(8.4,.34,2.2,0x1c1e22,0,.82,0));                // chassis
+   g.add(box(1.7,1.05,2.25,paint,3.35,1.5,0));              // bonnet
+   g.add(box(.24,.95,2.1,0x9aa3ad,4.28,1.42,0));            // grille
+   g.add(box(.3,.42,2.45,0x9aa3ad,4.42,.78,0));             // bumper
+   [-1,1].forEach(side=>{
+    const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.09,14),lampM);
+    lamp.rotation.z=Math.PI/2;lamp.position.set(4.42,1.62,side*.8);g.add(lamp);});
+   g.add(box(1.9,1.95,2.35,paint,1.65,1.98,0));             // cab
+   g.add(box(2.0,.16,2.45,0xf2e8d5,1.65,3.02,0));           // cab roof
+   const shield=box(.08,.8,1.95,0x9fc4d8,2.62,2.45,0);shield.rotation.z=-.1;g.add(shield);
+   [-1,1].forEach(side=>{
+    const win=new THREE.Mesh(new THREE.BoxGeometry(1.2,.68,.06),glassM);
+    win.position.set(1.8,2.5,side*1.19);g.add(win);
+    g.add(box(.08,.48,.48,0x1c1e22,2.55,2.4,side*1.36));}); // mirrors
+   const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.15,.19,.26,12),beaconM);
+   beacon.position.set(1.65,3.23,0);g.add(beacon);
+   const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,4.9,24),
+    new THREE.MeshStandardMaterial({color:0xd8dde2,roughness:.35,metalness:.55}));
+   tank.rotation.z=Math.PI/2;tank.position.set(-1.55,2.0,0);g.add(tank);
+   [-3.55,-1.55,.45].forEach(x=>{                            // tank bands
+    const band=new THREE.Mesh(new THREE.CylinderGeometry(1.08,1.08,.14,24),darkM);
+    band.rotation.z=Math.PI/2;band.position.set(x,2.0,0);g.add(band);});
+   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.22,14),steelM);
+   cap.position.set(-1.55,3.12,0);g.add(cap);               // filler cap
+   sidePanels(g,letterTex('WATER','#d8dde2','#2456a6'),3.4,.75,-1.55,2.0,1.065);
+   // Rear spray bar + nozzles, ready to water the track.
+   g.add(box(.16,.14,2.5,0x1c1e22,-4.25,.62,0));
+   for(let i=0;i<5;i++){const nz=new THREE.Mesh(new THREE.CylinderGeometry(.045,.1,.3,8),steelM);
+    nz.position.set(-4.25,.42,-1+i*.5);nz.rotation.z=.5;g.add(nz);}
+   const reel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.34,18),darkM);
+   reel.rotation.x=Math.PI/2;reel.position.set(-4.05,1.55,0);g.add(reel); // hose reel
+   [-1,1].forEach(side=>g.add(box(2.9,.14,.62,paint,-2.35,1.22,side*1.02))); // mudguards
+   g.add(box(.14,2.0,.14,0x9aa3ad,.62,2.0,-1.05));          // exhaust stack
+   wheelSet(g,[3.1,-1.65,-3.05],.55,1.0,.4);
+   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+   return g;};
+  const centreTow=makeTowTruck();
+  centreTow.position.set(0,0,0);centreTow.rotation.y=-.28;  // inside, every track
+  world.add(centreTow);
+  const sOut=STRAIGHT+CURVE+STRAIGHT*.35;
+  const tpTow=trackPoint(sOut,HALF_W+11.5);
+  const outsideTow=makeTowTruck();
+  outsideTow.position.set(tpTow.px,tpTow.y,tpTow.pz);
+  outsideTow.rotation.y=Math.atan2(-tpTow.tz,tpTow.tx);     // near water truck
+  world.add(outsideTow);
+  if(TRACK.surface==='shale'){                              // dirt tracks only
+   const tpTank=trackPoint(sOut+13,HALF_W+11.5);
+   const tanker=makeWaterTanker();
+   tanker.position.set(tpTank.px,tpTank.y,tpTank.pz);
+   tanker.rotation.y=Math.atan2(-tpTank.tz,tpTank.tx);
+   world.add(tanker);}
  }
  const sponsorTex=(txt,bg,fg)=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=192;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,192);g.fillStyle=fg;g.font='900 82px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,96);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;};
  const sponsors=[sponsorTex('BRITMAX PRODUCTIONS','#0a0a0a','#d4af37'),sponsorTex('BRITMAX SUPER SPORTS','#101820','#ffffff'),sponsorTex('V8SR','#852024','#ffffff')];
