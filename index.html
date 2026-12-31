@@ -389,7 +389,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.118 — Monk\'s Tracks interpretations';
+const BUILD='V8SR demo build 2026-12-28.119 — WCZ Banger Tracks interpretations';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -713,7 +713,47 @@ const TRACKS={
  horndean:{id:'horndean',name:'Horndean Raceway',surface:'shale',halfStraight:(383-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:5.25,yawGrip:3.06,aiCurve:23,aiStraight:36,
   desc:'Shale field oval (383m), grass banks, counter-clockwise, no inner wall.'},
  theyard:{id:'theyard',name:'The Yard',surface:'tarmac',halfStraight:(320-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:36,
-  desc:'Industrial yard tarmac oval (modelled 320m), containers and barriers, counter-clockwise, no inner wall.'}};
+  desc:'Industrial yard tarmac oval (modelled 320m), containers and barriers, counter-clockwise, no inner wall.'},
+ /* .119 WCZ Banger Tracks interpretations (Richard approved
+    processing the existing game file after the execution-risk
+    check stopped the first attempt; Gemini design prepared in
+    that attempt, oversized radii/degree banking rejected,
+    director constants integrated). Steam Workshop 'WCZ Banger
+    Tracks' used only as venue list: Aldershot, Baarlo,
+    Brecksville, Empire Expo Center, Flinthead, Irvington,
+    Kings Lynn, Lemon Valley, Marion, Oberton, Shulker 8
+    Fairgrounds, Wythe Raceway — NO mod files, geometry or
+    textures downloaded/copied, lite originals only. Duplicate
+    review, better build kept once each: existing detailed
+    Aldershot (.92-.95/.102) and Kings Lynn (.107) kept, no WCZ
+    duplicates added. Ten missing venues added, 54 unique:
+    Baarlo modelled 350 shale; Brecksville modelled 380 tarmac;
+    Empire Expo modelled 400 tarmac; Flinthead modelled 330
+    shale; Irvington modelled 360 tarmac; Lemon Valley modelled
+    390 shale; Marion modelled 340 tarmac; Oberton modelled 370
+    shale; Shulker8 Fairgrounds modelled 350 tarmac oval with
+    figure-8 as visual infield paint only; Wythe modelled 380
+    banked shale. CCW, no inner wall, tanker on shale. */
+ baarlo:{id:'baarlo',name:'Baarlo',surface:'shale',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:36,
+  desc:'Shale oval (modelled 350m), grass banks and catch fencing, counter-clockwise, no inner wall.'},
+ brecksville:{id:'brecksville',name:'Brecksville',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.04,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:37,
+  desc:'Tarmac oval (modelled 380m), viewing banks, counter-clockwise, no inner wall.'},
+ empireexpo:{id:'empireexpo',name:'Empire Expo',surface:'tarmac',halfStraight:(400-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
+  desc:'Fairgrounds tarmac oval (modelled 400m), grandstand and catch fencing, counter-clockwise, no inner wall.'},
+ flinthead:{id:'flinthead',name:'Flinthead',surface:'shale',halfStraight:(330-2*Math.PI*27)/4,radius:27,halfW:8,bank:.02,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
+  desc:'Shale oval (modelled 330m), grass banks and tyre stacks, counter-clockwise, no inner wall.'},
+ irvington:{id:'irvington',name:'Irvington',surface:'tarmac',halfStraight:(360-2*Math.PI*29)/4,radius:29,halfW:8.5,bank:.03,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:37,
+  desc:'Tarmac oval (modelled 360m), catch fencing and viewing bank, counter-clockwise, no inner wall.'},
+ lemonvalley:{id:'lemonvalley',name:'Lemon Valley',surface:'shale',halfStraight:(390-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.04,grip:5.3,yawGrip:3.08,aiCurve:23,aiStraight:37,
+  desc:'Shale valley oval (modelled 390m), grass banks and tyre stacks, counter-clockwise, no inner wall.'},
+ marion:{id:'marion',name:'Marion',surface:'tarmac',halfStraight:(340-2*Math.PI*27)/4,radius:27,halfW:8,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
+  desc:'Tarmac oval (modelled 340m), viewing banks and catch fencing, counter-clockwise, no inner wall.'},
+ oberton:{id:'oberton',name:'Oberton',surface:'shale',halfStraight:(370-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:23,aiStraight:36,
+  desc:'Shale oval (modelled 370m), grass banks and catch fencing, counter-clockwise, no inner wall.'},
+ shulker8:{id:'shulker8',name:'Shulker8 Fairgrounds',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:0,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
+  desc:'Fairgrounds tarmac oval (modelled 350m), figure-8 painted on the infield, counter-clockwise, no inner wall.'},
+ wythe:{id:'wythe',name:'Wythe Raceway',surface:'shale',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.16,grip:5.35,yawGrip:3.12,aiCurve:24,aiStraight:37,
+  desc:'Banked shale oval (modelled 380m), grass banks and catch fencing, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null,START_S=0;
 /* .108 start/finish mid home straight (Richard; Gemini briefed,
    its sign-crossing/total=START_S-offset design rejected — wrap
@@ -1364,7 +1404,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='shulker8'&&TRACK.id!=='wythe'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2111,6 +2151,39 @@ function buildWorld(){
     const box1=box(18,5,6,c[2],c[0],2.5,c[1]);box1.castShadow=box1.receiveShadow=true;world.add(box1);
     const box2=box(18,5,6,c[2],c[0],7.5,c[1]);box2.castShadow=true;world.add(box2);});
    sign('THE YARD','#111214','#f2c200',0,13,-RADIUS-HALF_W-20,0,48);}
+  /* .119 WCZ Banger Tracks dressing, lite originals. Aldershot
+     and Kings Lynn keep their existing better builds, once each. */
+  if(id==='baarlo'){bank(1,3.6,0x51683c);bank(-1,3.6,0x51683c);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('BAARLO','#7a1f24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,48);}
+  if(id==='brecksville'){bank(1,3.4,0x4d6338);bank(-1,3.4,0x4d6338);
+   catchFence(0x2e333a,'rgba(180,190,200,0.95)');
+   sign('BRECKSVILLE','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,56);}
+  if(id==='empireexpo'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('EMPIRE EXPO','#12355e','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
+  if(id==='flinthead'){bank(1,3.6,0x55703e);bank(-1,3.6,0x55703e);
+   tyreStacks(0xf2f2f2,0x151515,30);
+   sign('FLINTHEAD','#5a1f24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,52);}
+  if(id==='irvington'){bank(-1,3.4,0x4d6338);
+   catchFence(0x2456a6,'rgba(160,200,245,0.95)');
+   sign('IRVINGTON','#14506e','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,52);}
+  if(id==='lemonvalley'){bank(1,4,0x5d7340);bank(-1,4,0x5d7340);
+   tyreStacks(0xf2c200,0x151515,32);
+   sign('LEMON VALLEY','#6b5a12','#ffffff',0,8,RADIUS+HALF_W+16,Math.PI,60);}
+  if(id==='marion'){bank(1,3.4,0x51683c);bank(-1,3.4,0x51683c);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('MARION','#1d3a24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,48);}
+  if(id==='oberton'){bank(1,3.8,0x4d6338);bank(-1,3.8,0x4d6338);
+   catchFence(0x2e333a,'rgba(180,190,200,0.95)');
+   sign('OBERTON','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,52);}
+  if(id==='shulker8'){bank(1,3.2,0x51683c);bank(-1,3.2,0x51683c);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   [-.32,.32].forEach(a=>{const strip=box(86,.04,7,0x2b2e33,0,.02,0);
+    strip.rotation.y=a;strip.receiveShadow=true;world.add(strip);});
+   sign('SHULKER8 FAIRGROUNDS','#5a1f24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,72);}
+  if(id==='wythe'){bank(1,4.2,0x4d6338);bank(-1,4.2,0x4d6338);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('WYTHE RACEWAY','#12355e','#ffffff',0,8,RADIUS+HALF_W+16,Math.PI,60);}
  }
  /* .98 water tanker + two tow trucks (Gemini briefed x2; first
     patch placed centre tow on home straight, wrong lettering,
