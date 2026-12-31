@@ -178,7 +178,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.81</div>
+<div id="buildStamp" draggable="false">.82</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -253,7 +253,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.81 — online multiplayer PeerJS rooms';
+const BUILD='V8SR demo build 2026-12-28.82 — decal and name placement on measured car surfaces';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -1094,26 +1094,33 @@ function addDecals(g,opts,lite){const grp=new THREE.Group();grp.name='decals';
  const nameSide=(x,y,z,maxW,maxH)=>{[[-x,-Math.PI/2],[x,Math.PI/2]].forEach(([px,rot])=>{
    const m=namePlane(opts,maxW,maxH);
    if(m){m.position.set(px,y,z);m.rotation.y=rot;grp.add(m);}});};
- if(lite){side(opts.decalWing,.715,2.02,-1.02,1.35,.80);
-  side(opts.decalSide,.76,1.00,.35,1.55,.58);}
- else side(opts.decalSide,.615,.56,-.20,2.30,.52);
+ /* .82 placement fix (Brit-Max): .79 lite coords were for a smaller
+    car and sat INSIDE the body. Measured from car-lite.glb in game
+    units (scale 1.184): side shell flat |x|~1.18, y .68-1.57,
+    z -.23..62; wing endplate outer |x|~.63, z -1.6..-.8, top
+    y2.8-3.67; bonnet top y2.35@z.6 sloping to 2.18@z1.0. */
+ const nameOnSide=cleanCarName(opts.carName)&&(opts.namePlace||'side')==='side';
+ if(lite){side(opts.decalWing,.68,3.02,-1.12,.92,.78);
+  side(opts.decalSide,1.205,nameOnSide?.90:1.10,.18,.82,nameOnSide?.48:.72);}
+ else side(opts.decalSide,.615,nameOnSide?.48:.56,-.20,2.30,nameOnSide?.40:.52);
  if(opts.decalBonnet&&opts.decalBonnet!=='none'){
-  const m=decalPlane(opts.decalBonnet,lite?.95:.80,lite?1.05:.95);
-  if(m){m.position.set(0,lite?1.36:1.08,lite?.72:.95);
-   m.rotation.x=-Math.PI/2+(lite?.18:.14);grp.add(m);}}
+  const m=decalPlane(opts.decalBonnet,lite?.90:.80,lite?.85:.85);
+  if(m){m.position.set(0,lite?2.40:.99,lite?.78:.85);
+   m.rotation.x=-Math.PI/2+(lite?.35:.12);grp.add(m);}}
  /* .80 name placement; procedural wing name sits in the wing group in
     makeCar, lite wing name here on the sail-wing outer faces. */
  const place=opts.namePlace||'side';
  if(cleanCarName(opts.carName)&&place!=='none'){
   if(place==='side'){const stacked=opts.decalSide&&opts.decalSide!=='none';
-   if(lite)nameSide(.765,stacked?1.38:1.00,.35,1.55,.34);
-   else nameSide(.62,stacked?.76:.56,-.20,2.05,stacked?.28:.36);}
-  else if(place==='wing'&&lite)nameSide(.72,1.74,-1.02,1.35,.30);
-  else if(place==='bonnet'){const m=namePlane(opts,lite?.95:.85,.34),stacked=opts.decalBonnet&&opts.decalBonnet!=='none';
-   if(m){m.position.set(0,(lite?1.40:1.12)-(stacked?.10:0),(lite?.72:.95)+(stacked?.58:0));
-    m.rotation.x=-Math.PI/2+(lite?.18:.14);grp.add(m);}}
-  else if(place==='rear'){const m=namePlane(opts,1.25,.34);
-   if(m){m.position.set(0,lite?1.02:.68,lite?-2.14:-2.06);m.rotation.y=Math.PI;grp.add(m);}}}
+   if(lite)nameSide(1.21,stacked?1.40:1.10,.18,.82,.26);
+   else nameSide(.62,stacked?.78:.56,-.20,2.05,stacked?.24:.36);}
+  else if(place==='wing'&&lite){const stacked=opts.decalWing&&opts.decalWing!=='none';
+   nameSide(.685,stacked?2.58:3.02,-1.12,.92,.24);}
+  else if(place==='bonnet'){const m=namePlane(opts,lite?.90:.85,.34),stacked=opts.decalBonnet&&opts.decalBonnet!=='none';
+   if(m){m.position.set(0,stacked?(lite?1.98:.84):(lite?2.42:1.01),stacked?(lite?1.38:1.42):(lite?.78:.85));
+    m.rotation.x=-Math.PI/2+(lite?(stacked?.12:.35):.12);grp.add(m);}}
+  else if(place==='rear'){const m=namePlane(opts,lite?1.05:1.25,.34);
+   if(m){m.position.set(0,lite?2.15:.68,lite?-1.98:-2.06);m.rotation.y=Math.PI;grp.add(m);}}}
  g.add(grp);return grp;}
 const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4,0xd4a017]; // .57 Brit-Max wing colours: white/yellow/blue/red/silver/gold (matt)
 function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
@@ -1203,7 +1210,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  const rightWingMat=new THREE.MeshStandardMaterial({map:rightWingTex,roughness:.92,metalness:0});
  const wing=new THREE.Group();wing.position.set(0,2.12,-.90);wing.rotation.x=.48;g.add(wing);
  if(opts.decalWing&&opts.decalWing!=='none'){[[-1.315,-Math.PI/2],[1.315,Math.PI/2]].forEach(([px,rot])=>{const dm=decalPlane(opts.decalWing,1.90,.82);if(dm){dm.position.set(px,-.02,0);dm.rotation.y=rot;wing.add(dm);}});}
- if(cleanCarName(opts.carName)&&(opts.namePlace||'side')==='wing'){[[-1.32,-Math.PI/2],[1.32,Math.PI/2]].forEach(([px,rot])=>{const nm=namePlane(opts,1.90,.30);if(nm){nm.position.set(px,-.34,0);nm.rotation.y=rot;wing.add(nm);}});} // .80 Impact name, both wing endplates // .79 wing decal both endplates
+ if(cleanCarName(opts.carName)&&(opts.namePlace||'side')==='wing'){[[-1.32,-Math.PI/2],[1.32,Math.PI/2]].forEach(([px,rot])=>{const nm=namePlane(opts,1.90,.30);if(nm){nm.position.set(px,(opts.decalWing&&opts.decalWing!=='none')?-.40:-.02,0);nm.rotation.y=rot;wing.add(nm);}});} // .80 Impact name, both wing endplates // .79 wing decal both endplates
  const wp=new THREE.Mesh(cache.geo['wp30']||(cache.geo['wp30']=new THREE.BoxGeometry(2.56,.06,2.10)),P(wingColour));wing.add(wp);
  const lip=new THREE.Mesh(cache.geo['wlip30']||(cache.geo['wlip30']=new THREE.BoxGeometry(2.56,.10,.18)),P(accent));lip.position.set(0,.04,1.00);wing.add(lip);
  const flap=new THREE.Mesh(cache.geo['wfl30']||(cache.geo['wfl30']=new THREE.BoxGeometry(2.56,.06,.56)),P(accent));flap.position.set(0,.14,-.95);flap.rotation.x=.41;wing.add(flap);
