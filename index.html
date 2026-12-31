@@ -294,7 +294,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.112</div>
+<div id="buildStamp" draggable="false">.113</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -389,7 +389,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.112 — pause menu return to home menu';
+const BUILD='V8SR demo build 2026-12-28.113 — Stadium Bowl renamed Wimbledon, old Wimbledon removed';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -470,7 +470,9 @@ const TRACKS={
     CCW, no inner wall. */
  number7:{id:'number7',name:'Number 7',surface:'tarmac',halfStraight:(364-2*Math.PI*29)/4,radius:29,halfW:8.25,bank:0,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:38,
   desc:'Fictional public-road tarmac oval (364m), concrete barriers, counter-clockwise, no inner wall.'},
- /* .76 Stadium Bowl (Gemini briefed; its lap maths 2*halfStraight,
+ /* .113 renamed Wimbledon, old Wimbledon entry removed (Gemini briefed;
+    internal id 'stadium' kept so bowl features and saved selections survive,
+    saved 'wimbledon' migrates to 'stadium'). .76 Stadium Bowl (Gemini briefed; its lap maths 2*halfStraight,
     bank:12 degrees-as-radians, yawGrip 1.45, aiCurve 0.82, 24 cars
     and invented trackId/builder anchors rejected, director constants
     integrated). Richard supplied Sketchfab 'Sukru Saracoglu Stadium
@@ -482,8 +484,8 @@ const TRACKS={
     stock car oval inside. Tarmac 372m exact, R30, straight total
     91.75m, flat; grade-pack back row 174.8m behind leader leaves
     197.2m clear. CCW, no inner wall, Armco/sponsors/floods kept. */
- stadium:{id:'stadium',name:'Stadium Bowl',surface:'tarmac',halfStraight:(372-2*Math.PI*30)/4,radius:30,halfW:8.25,bank:0,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:38,
-  desc:'Tarmac oval (372m) inside an enclosed football stadium, counter-clockwise, no inner wall.'},
+ stadium:{id:'stadium',name:'Wimbledon',surface:'tarmac',halfStraight:(372-2*Math.PI*30)/4,radius:30,halfW:8.25,bank:0,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:38,
+  desc:'Tarmac oval (372m) inside the enclosed Wimbledon stadium bowl, four tiered stands and pitch infield, counter-clockwise, no inner wall.'},
  /* .84 eleven more British tracks (Gemini briefed x2; first patch
     straight-total maths wrong and Bradford/Arena radii oversized,
     correction hallucinated grip .84/yawGrip 1.15 scales, shale
@@ -534,8 +536,6 @@ const TRACKS={
   desc:'Tarmac oval (modelled 400m), counter-clockwise, no inner wall.'},
  aldershot:{id:'aldershot',name:'Aldershot',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:37,
   desc:'Tarmac oval (350m), blue catch fencing, tarmac infield, track lined and defined by continuous white inner line and spaced tyre stacks all around, wooden bleachers and no grandstand, counter-clockwise, no inner wall.'},
- wimbledon:{id:'wimbledon',name:'Wimbledon',surface:'tarmac',halfStraight:(360-2*Math.PI*28)/4,radius:28,halfW:7.5,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
-  desc:'Narrow historic tarmac oval (modelled 360m), counter-clockwise, no inner wall.'},
  yarmouth:{id:'yarmouth',name:'Yarmouth',surface:'tarmac',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:7.75,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
   desc:'Tight tarmac oval (modelled 300m), seaside stadium, blue/white fencing, counter-clockwise, no inner wall.'},
  stoke:{id:'stoke',name:'Stoke',surface:'shale',halfStraight:(312-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
@@ -1939,13 +1939,7 @@ function buildWorld(){
    sign('ARENA ESSEX','#7a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
   if(id==='birmingham')sign('BIRMINGHAM WHEELS','#243447','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);
   if(id==='ipswich')innerRing();
-  if(id==='wimbledon'){dogRing();catchFence(0x2e4a3a,'rgba(190,220,200,0.95)');
-   [-1,1].forEach(e=>{const stripTex=tarmacTexture(7/9,false,86/9);
-    const strip=new THREE.Mesh(new THREE.BoxGeometry(86,.04,7),
-     new THREE.MeshStandardMaterial({map:stripTex,bumpMap:stripTex,bumpScale:.01,color:0xbfc3c7,roughness:.9}));
-    strip.position.set(0,.02,0);
-    strip.rotation.y=e*.42;strip.receiveShadow=true;world.add(strip);});
-   sign('WIMBLEDON STADIUM','#1d3a24','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
+  if(id==='stadium')sign('WIMBLEDON STADIUM','#1d3a24','#ffffff',0,15.5,-RADIUS-HALF_W-17.45,0,72); // .113 on back-stand fascia line, clear of roof/boards
   if(id==='standlake'){bank(1,3.6,0x4d6338);bank(-1,3.6,0x4d6338);
    wallRing(0x9aa0a4,1.15,.72);catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    sign('STANDLAKE ARENA','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,56);}
@@ -2552,6 +2546,7 @@ const CREATOR_KEY='v8sr_creator_v1';
 let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace;delete creator.carType; // .83/.101 scrapped features purged
 if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
+if(creator.track==='wimbledon')creator.track='stadium'; // .113 old Wimbledon removed, Stadium Bowl renamed Wimbledon
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
 function markShellSwatch(){document.querySelectorAll('#shellSwatches button').forEach(b=>b.classList.toggle('on',b.dataset.colour===creator.body.toLowerCase()));}
@@ -2689,7 +2684,9 @@ function standingsText(ids,table,title){const bag=table==='qual'?champ.qual:cham
 function saveChamp(){try{if(champ&&!champ.done)localStorage.setItem(CHAMP_KEY,JSON.stringify(champ));else localStorage.removeItem(CHAMP_KEY);}catch(_){}syncContinueBtn();}
 function loadChamp(){try{const c=JSON.parse(localStorage.getItem(CHAMP_KEY)||'null');if(!c||c.done)return null;
  if(c.track==='coventry')c.track='brandon';if(c.creator&&c.creator.track==='coventry')c.creator.track='brandon';
- if(Array.isArray(c.calendar))c.calendar=c.calendar.map(t=>t==='coventry'?'brandon':t);return c;}catch(_){return null;}}
+ if(Array.isArray(c.calendar))c.calendar=c.calendar.map(t=>t==='coventry'?'brandon':t);
+ if(c.track==='wimbledon')c.track='stadium';if(c.creator&&c.creator.track==='wimbledon')c.creator.track='stadium';
+ if(Array.isArray(c.calendar))c.calendar=c.calendar.map(t=>t==='wimbledon'?'stadium':t);return c;}catch(_){return null;}}
 function syncContinueBtn(){const b=document.getElementById('continueBtn');if(!b)return;const c=loadChamp();
  b.style.display=c?'block':'none';if(c)b.textContent='CONTINUE '+(c.mode==='track'?'TRACK CHAMPIONSHIP':c.mode==='points'?'POINTS CHAMPIONSHIP':'WORLD CHAMPIONSHIP');}
 function gradedOrder(entrants,table){return [...entrants].sort((a,b)=>(driverGrade(a)-driverGrade(b))||(((table==='qual'?champ.qual:champ.points)[a]||0)-((table==='qual'?champ.qual:champ.points)[b]||0))||(a-b));}
