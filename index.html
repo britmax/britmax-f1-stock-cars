@@ -396,7 +396,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.124 — multiplayer hidden';
+const BUILD='V8SR demo build 2026-12-28.125 — tracks alphabetical';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -798,17 +798,23 @@ function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  if(t)t.textContent='V8 Stox Racing — '+TRACK.name;
  if(d)d.textContent=TRACK.desc;}
 setTrack('kings');
-function populateTrackDropdowns(){['cTrack','pTrack'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;
- sel.innerHTML='';const groups={shale:document.createElement('optgroup'),tarmac:document.createElement('optgroup')};
- groups.shale.label='Loose shale ovals';groups.tarmac.label='Tarmac ovals';
- const seenIds=new Set(),seenNames=new Set();
- Object.values(TRACKS).forEach(t=>{const nameKey=t.name.trim().toLowerCase();
-  if(seenIds.has(t.id)||seenNames.has(nameKey))return;
-  seenIds.add(t.id);seenNames.add(nameKey);
-  const o=document.createElement('option');o.value=t.id;
-  o.textContent=t.name+' — '+t.surface+', '+Math.round(t.lap||(4*t.halfStraight+2*Math.PI*t.radius))+'m'+(t.bank>=.1?', banked':'');
-  groups[t.surface].appendChild(o);});
- sel.appendChild(groups.shale);sel.appendChild(groups.tarmac);});}
+/* .125 tracks alphabetical (Gemini briefed; its invented fields/typo and
+   stripping 'The' rejected, director constants integrated): one flat
+   A-Z list by displayed name in both dropdowns — surface optgroups
+   removed so order is alphabetical overall, not within groups. Ids,
+   option values, TRACKS order and championship calendars untouched,
+   so saved selections restore by value as before. */
+function populateTrackDropdowns(){const seenIds=new Set(),seenNames=new Set();
+ const sorted=Object.values(TRACKS).filter(t=>{const nameKey=t.name.trim().toLowerCase();
+  if(seenIds.has(t.id)||seenNames.has(nameKey))return false;
+  seenIds.add(t.id);seenNames.add(nameKey);return true;})
+  .sort((a,b)=>a.name.localeCompare(b.name,'en-GB',{sensitivity:'base',numeric:true}));
+ ['cTrack','pTrack'].forEach(id=>{const sel=document.getElementById(id);if(!sel)return;
+  const current=sel.value;sel.innerHTML='';
+  sorted.forEach(t=>{const o=document.createElement('option');o.value=t.id;
+   o.textContent=t.name+' — '+t.surface+', '+Math.round(t.lap||(4*t.halfStraight+2*Math.PI*t.radius))+'m'+(t.bank>=.1?', banked':'');
+   sel.appendChild(o);});
+  if(current&&TRACKS[current])sel.value=current;});}
 populateTrackDropdowns();
 const CAR_LEN=4.6,GRID_GAP=7*CAR_LEN,PACK_ROW_GAP=2*CAR_LEN;
 /* .64 grade packs on rolling start (Gemini briefed; its patches
