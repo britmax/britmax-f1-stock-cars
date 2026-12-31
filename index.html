@@ -293,7 +293,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.105</div>
+<div id="buildStamp" draggable="false">.106</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -387,7 +387,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.105 — cleaner menus, all tracks, original car';
+const BUILD='V8SR demo build 2026-12-28.106 — Coventry Bees Super Speedway, original car';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -446,24 +446,15 @@ const TRACKS={
   desc:'Loose shale D-shaped oval (361m), wide east bend, tight west bend, counter-clockwise, no inner wall.'},
  northampton:{id:'northampton',name:'Northampton',surface:'shale',halfStraight:(396-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
   desc:'Loose shale oval (396m), covered grandstand on back straight, counter-clockwise, no inner wall.'},
- /* .65 Brandon International Speedway (Gemini briefed; invented
+ /* .65 Brandon, renamed .106 Coventry Bees Super Speedway
+    (Richard: remove Coventry, rename Brandon; Gemini briefed,
+    its dog-ring addition rejected — that was Coventry's feature).
+    Original .65 build (Gemini briefed; invented
     helpers/geometry/scales rejected, director design integrated):
     dirt/loose-shale 384m oval, covered grandstand one side,
     smaller uncovered tiered stand opposite, black/yellow Armco. */
- brandon:{id:'brandon',name:'Brandon International Speedway',surface:'shale',halfStraight:(384-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.25,yawGrip:3.08,aiCurve:23,aiStraight:37,
-  desc:'Dirt / loose shale oval (384m), black and yellow Armco, counter-clockwise, no inner wall.'},
- /* .69 Coventry Stadium (Gemini briefed x3; halfW:5, faster-than-Kings
-    AI, wrong halfStraight arithmetic and hallucinated anchors rejected,
-    director constants integrated). OSCA downloads list used only as
-    resource confirming Coventry shale — no OSCA file/assets copied
-    (rights unchecked). Real Coventry Stadium, Brandon: shale track
-    301m inside dog track, BriSCA F1 since 1954, many World Finals
-    (one dubious 380m listing noted, 301m documented figure used).
-    Distinct from invented Brandon International Speedway above.
-    R25, straight total 71.96m, LAP exact 301m; grade-pack back row
-    174.8m behind leader leaves 126.2m clear. CCW, no inner wall. */
- coventry:{id:'coventry',name:'Coventry Stadium',surface:'shale',halfStraight:(301-2*Math.PI*25)/4,radius:25,halfW:8.25,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
-  desc:'Historic loose shale oval (301m) inside the dog track, home grandstand, counter-clockwise, no inner wall.'},
+ brandon:{id:'brandon',name:'Coventry Bees Super Speedway',surface:'shale',halfStraight:(384-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.25,yawGrip:3.08,aiCurve:23,aiStraight:37,
+  desc:'Dirt / loose shale oval (384m), black and yellow Armco, covered grandstand with smaller stand opposite, counter-clockwise, no inner wall.'},
  /* .74 Number 7 (Gemini briefed x2; invented real A703 Leadburn
     Bypass, TRACK===id bug, then invented schema/gears/24 cars/
     undefined TRACK.length rejected, director constants integrated).
@@ -550,7 +541,7 @@ const TRACKS={
  taunton:{id:'taunton',name:'Taunton',surface:'tarmac',halfStraight:(300-2*Math.PI*25)/4,radius:25,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:23,aiStraight:35,
   desc:'Concrete / tarmac oval (300m), counter-clockwise, no inner wall.'},
  /* .99 KizzasTrackPack interpretations (Gemini briefed; its
-    wrong surfaces Buxton/Coventry/Northampton, impossible radii
+    wrong surfaces Buxton/Northampton, impossible radii
     38-55, bank degrees-as-values and invented constants rejected,
     director constants integrated). Steam Workshop pack by Kizza
     used only as venue list: NO mod files/geometry/textures
@@ -1265,8 +1256,8 @@ function buildWorld(){
     checked 30 Dec 2026 — 542 tris, no CC/free-download licence shown,
     so exact model NOT downloaded/copied. Original low-poly tiered
     grandstand in that spirit: stepped seating, side/back walls, roof
-    on posts. Coventry home straight (+z, start side), Northampton
-    back straight (-z, replaces default boxy stand there). */
+    on posts. Northampton back straight (-z, replaces default
+    boxy stand there). */
  const grandstand=(side)=>{const gw=Math.min(76,STRAIGHT*1.12),gz=side*(RADIUS+HALF_W+23),g=new THREE.Group();
   const base=box(gw,1.2,13,0x3a4048,0,.6,0);base.castShadow=base.receiveShadow=true;g.add(base);
   for(let t=0;t<8;t++){const step=box(gw,.85,1.55,t%2?0x4a525e:0x59636f,0,1.6+t*1.05,side*(-4.9+t*1.42));
@@ -1284,7 +1275,6 @@ function buildWorld(){
    spots.push({x:-(gw/2-3)+Math.random()*(gw-6),y:2.26+t*1.05,
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
- if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
  if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
@@ -1855,7 +1845,7 @@ function buildWorld(){
     new THREE.ConeGeometry(34,20,7),new THREE.MeshStandardMaterial({color:0x425a34,roughness:1}));
     hill.position.set(x,8,-RADIUS-HALF_W-62);world.add(hill);});
    sign('BUXTON RACEWAY','#1d3a24','#ffffff',0,9,-RADIUS-HALF_W-20,0,56);}
-  if(id==='coventry'){dogRing();sign('COVENTRY STADIUM','#12355e','#ffffff',0,14.5,RADIUS+HALF_W+24,Math.PI,64);}
+  if(id==='brandon')sign('COVENTRY BEES','#111214','#f2c200',0,11,RADIUS+HALF_W+24,Math.PI,64);
   if(id==='cowdenbeth'){wallRing(0xe8e6df,1.25,.72);pitch(86,34);
    sign('RACEWALL','#7a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,52);}
   if(id==='ipswich'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
@@ -2496,6 +2486,7 @@ function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_
 const CREATOR_KEY='v8sr_creator_v1';
 let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none'};
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace;delete creator.carType; // .83/.101 scrapped features purged
+if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
 function markShellSwatch(){document.querySelectorAll('#shellSwatches button').forEach(b=>b.classList.toggle('on',b.dataset.colour===creator.body.toLowerCase()));}
@@ -2607,7 +2598,7 @@ window.__applyLiteCars=applyLiteCars;
 const MODE_DESC={
  single:'One 16-lap graded-pack race on the selected track.',
  track:'Single meeting, 40-car pool: Heat 1, Heat 2 (simulated), Consolation, 20-lap Final, Grand National. Top 7 from each heat to the Final, top 6 from the Consolation join them. Final winner is Track Champion.',
- points:'Season: 6 meetings (Kings Lynn, Hednesford, Sheffield, Skegness, Brandon, Buxton), each Heat 16 + Final 20 + Grand National 16. F2-style points every race; highest total wins the silver wing. Progress saves on this phone.',
+ points:'Season: 6 meetings (Kings Lynn, Hednesford, Sheffield, Skegness, Coventry Bees Super Speedway, Buxton), each Heat 16 + Final 20 + Grand National 16. F2-style points every race; highest total wins the silver wing. Progress saves on this phone.',
  world:'6 World Championship Qualifying Rounds, top 40 to two 20-car Semi-Finals (top 9 each), Consolation top 2, then 25-lap World Final on a closed grid — highest qualifying points on pole. Progress saves on this phone.'};
 const PTS_HEAT=[15,14,13,12,11,10,9,8,7,6,5,4,3,2,1];
 const PTS_CONS=[10,9,8,7,6,5,4,3,2,1,1,1,1,1,1,1,1,1,1,1];
@@ -2631,7 +2622,9 @@ function standings(ids,table){const bag=table==='qual'?champ.qual:champ.points;
 function standingsText(ids,table,title){const bag=table==='qual'?champ.qual:champ.points;
  return title+'\n'+standings(ids,table).slice(0,10).map((di,i)=>(i+1)+'. #'+driverNum(di)+(di===0?' YOU':'')+' — '+(bag[di]||0)+' pts').join('\n');}
 function saveChamp(){try{if(champ&&!champ.done)localStorage.setItem(CHAMP_KEY,JSON.stringify(champ));else localStorage.removeItem(CHAMP_KEY);}catch(_){}syncContinueBtn();}
-function loadChamp(){try{const c=JSON.parse(localStorage.getItem(CHAMP_KEY)||'null');return c&&!c.done?c:null;}catch(_){return null;}}
+function loadChamp(){try{const c=JSON.parse(localStorage.getItem(CHAMP_KEY)||'null');if(!c||c.done)return null;
+ if(c.track==='coventry')c.track='brandon';if(c.creator&&c.creator.track==='coventry')c.creator.track='brandon';
+ if(Array.isArray(c.calendar))c.calendar=c.calendar.map(t=>t==='coventry'?'brandon':t);return c;}catch(_){return null;}}
 function syncContinueBtn(){const b=document.getElementById('continueBtn');if(!b)return;const c=loadChamp();
  b.style.display=c?'block':'none';if(c)b.textContent='CONTINUE '+(c.mode==='track'?'TRACK CHAMPIONSHIP':c.mode==='points'?'POINTS CHAMPIONSHIP':'WORLD CHAMPIONSHIP');}
 function gradedOrder(entrants,table){return [...entrants].sort((a,b)=>(driverGrade(a)-driverGrade(b))||(((table==='qual'?champ.qual:champ.points)[a]||0)-((table==='qual'?champ.qual:champ.points)[b]||0))||(a-b));}
