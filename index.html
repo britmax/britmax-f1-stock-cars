@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.103</div>
+<div id="buildStamp" draggable="false">.104</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.103 — Smallfield grey/silver catch fencing, original car';
+const BUILD='V8SR demo build 2026-12-28.104 — lite posed spectator crowds all tracks, original car';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -1046,6 +1046,80 @@ function buildWorld(){
  flagMat=new THREE.MeshBasicMaterial({color:0x1d9e42,side:THREE.DoubleSide});
  flagMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.5),flagMat);flagMesh.position.set(-1.56,5.41,0);podium.add(flagMesh);
  podium.rotation.y=pp.angle+Math.PI;world.add(podium);
+
+ /* .104 lite posed spectators (Gemini design briefed, Brit-Max
+    checked: Gemini proportions/tri maths/LOD loop rejected).
+    Richard supplied Sketchfab '4000 posed people' by Denys
+    Almaral — Buy Royalty Free, ~2000 tris/person, 940MB, exact
+    asset NOT copied. Original low-poly people instead: instanced
+    head/hair/torso/arms/legs (7 draw calls per crowd group,
+    ~84 tris seated / ~72 standing), varied poses, skin, hair and
+    clothing colours, seated in stands/bleachers, standing on
+    banks. Per-group cap 320 sampled spots, phone-safe, no shadow
+    casting. Person local front is +z; spot ry faces the track,
+    spot y is seat surface (seated) or ground (standing). */
+ const posedCrowd=(parent,spots)=>{
+  if(!spots.length)return;
+  if(spots.length>320){const step=spots.length/320,kept=[];
+   for(let i=0;i<320;i++)kept.push(spots[Math.floor(i*step)]);spots=kept;}
+  const N=spots.length,dummy=new THREE.Object3D(),col=new THREE.Color();
+  dummy.rotation.order='YXZ';
+  const part=(geo)=>{const m=new THREE.InstancedMesh(geo,
+   new THREE.MeshStandardMaterial({roughness:.92,metalness:0}),N);
+   m.instanceMatrix.setUsage(THREE.StaticDrawUsage);parent.add(m);return m;};
+  const armGeo=new THREE.BoxGeometry(.11,.52,.11);armGeo.translate(0,-.26,0);
+  const heads=part(new THREE.BoxGeometry(.26,.32,.26));
+  const hairs=part(new THREE.BoxGeometry(.29,.17,.29));
+  const torsos=part(new THREE.BoxGeometry(.45,.58,.27));
+  const armL=part(armGeo),armR=part(armGeo);
+  const legA=part(new THREE.BoxGeometry(.42,.16,.5));
+  const legB=part(new THREE.BoxGeometry(.4,.44,.15));
+  const skins=[0xf1c27d,0xe0ac69,0xc68642,0x8d5524,0xffdbac,0x6f4423];
+  const hairCols=[0x1c1410,0x3a2618,0x6b4423,0xa67c3d,0xd9c08a,0xb5522a,0x9a9a9a,0xe8e8e8];
+  const trousers=[0x23283a,0x2e3a4a,0x3a3a3a,0x4a3a2c,0x5a2e35,0x2c4a3e];
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const place=(mesh,i,spot,ox,oy,oz,rx,rz,colour,sc)=>{
+   const c=Math.cos(spot.ry),sn=Math.sin(spot.ry);
+   dummy.position.set(spot.x+(ox*c+oz*sn)*sc,spot.y+oy*sc,
+    spot.z+(-ox*sn+oz*c)*sc);
+   dummy.rotation.set(rx||0,spot.ry+(spot.headYaw||0),rz||0);
+   dummy.scale.setScalar(sc);dummy.updateMatrix();
+   mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,col.set(colour));};
+  spots.forEach((spot,i)=>{
+   const sc=(Math.random()<.08?.74:.92+Math.random()*.14);
+   spot.headYaw=(Math.random()-.5)*.7;
+   const skin=pick(skins),hair=pick(hairCols),trouser=pick(trousers);
+   const shirt=new THREE.Color().setHSL(Math.random(),.38+Math.random()*.34,
+    .3+Math.random()*.3).getHex();
+   const armCol=Math.random()<.3?skin:shirt;
+   const pose=Math.random();
+   let lrx=-.18,lrz=.14,rrx=-.18,rrz=-.14; // arms down
+   if(pose<.16){lrx=0;lrz=-2.75;rrx=0;rrz=2.75;} // both up cheering
+   else if(pose<.3){rrx=0;rrz=2.8;} // one arm waving
+   else if(pose<.46){lrx=-1.25;lrz=.35;rrx=-1.25;rrz=-.35;} // clapping forward
+   else if(pose<.58){lrx=-.85;lrz=.3;rrx=-.85;rrz=-.3;} // phone / programme
+   if(spot.stand){
+    place(legA,i,spot,0,.41,0,0,0,trouser,sc);
+    dummy.scale.set(.86*sc,5.13*sc,.4*sc);dummy.updateMatrix();
+    legA.setMatrixAt(i,dummy.matrix);
+    place(legB,i,spot,0,-2,0,0,0,trouser,.001); // hidden second leg part
+    place(torsos,i,spot,0,1.1,0,0,0,shirt,sc);
+    place(heads,i,spot,0,1.58,0,(Math.random()-.5)*.16,0,skin,sc);
+    place(hairs,i,spot,0,1.7,-.035,0,0,hair,sc);
+    place(armL,i,spot,-.29,1.34,0,lrx,lrz,armCol,sc);
+    place(armR,i,spot,.29,1.34,0,rrx,rrz,armCol,sc);
+   }else{
+    place(legA,i,spot,0,.09,.27,0,0,trouser,sc); // thighs forward
+    place(legB,i,spot,0,-.16,.47,0,0,trouser,sc); // shins down
+    place(torsos,i,spot,0,.44,0,0,0,shirt,sc);
+    place(heads,i,spot,0,.94,0,(Math.random()-.5)*.16,0,skin,sc);
+    place(hairs,i,spot,0,1.06,-.035,0,0,hair,sc);
+    place(armL,i,spot,-.29,.66,0,lrx,lrz,armCol,sc);
+    place(armR,i,spot,.29,.66,0,rrx,rrz,armCol,sc);
+   }});
+  [heads,hairs,torsos,armL,armR,legA,legB].forEach(m=>{
+   m.instanceMatrix.needsUpdate=true;
+   if(m.instanceColor)m.instanceColor.needsUpdate=true;});};
  const standW=Math.min(96,STRAIGHT*1.15); // .62: no overhang on short straights
  /* .75 grandstand (Brit-Max): Sketchfab 'Grandstand' by vitomuschitiello
     checked 30 Dec 2026 — 542 tris, no CC/free-download licence shown,
@@ -1066,16 +1140,16 @@ function buildWorld(){
   const roof=box(gw+3,.65,15,0x525a66,0,12.9,side*.4);roof.rotation.x=side*.07;
   roof.castShadow=roof.receiveShadow=true;g.add(roof);
   const fascia=box(gw,.95,.3,0xc9a227,0,12.15,side*-6.9);g.add(fascia);
-  for(let i=0;i<300;i++){const t=Math.floor(Math.random()*8);
-   g.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),
-    -(gw/2-3)+Math.random()*(gw-6),2.65+t*1.05,side*(-5.05+t*1.42)));}
+  {const spots=[];for(let i=0;i<300;i++){const t=Math.floor(Math.random()*8);
+   spots.push({x:-(gw/2-3)+Math.random()*(gw-6),y:2.26+t*1.05,
+    z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
  if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
- for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
+ {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
  if(TRACK.id==='aldershot'){ // .94 wooden bleachers, no grandstand
  /* Gemini briefed x2; first patch wrong axes/front colliding with
     boards+floods/trackName/THREE.mat/360 loose meshes rejected,
@@ -1116,33 +1190,25 @@ function buildWorld(){
   for(let x=-41;x<=41;x+=6.85)g.add(box(.09,1.5,.09,frame,x,8.1,5.35));
   [-1,1].forEach(e=>{const sideRail=box(.1,.1,13.5,frame,e*(len/2-.2),5.6,-.75);
    sideRail.rotation.x=-.49;g.add(sideRail);});
-  const crowdN=300,dummy=new THREE.Object3D(),col=new THREE.Color();
-  const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
-   new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
-  for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*rows);
+  const spots=[];for(let i=0;i<300;i++){const t=Math.floor(Math.random()*rows);
    let x=-(len/2-2)+Math.random()*(len-4);
    if(Math.abs(x)<2.2)x+=x<0?-2.4:2.4;
-   dummy.rotation.set(0,0,0);
-   dummy.position.set(x,1.63+t*.95,-6+t*1.5+.05);
-   dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
-   crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
-  crowd.instanceMatrix.needsUpdate=true;
-  if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
-  g.add(crowd);world.add(g);};
+   spots.push({x,y:1.15+t*.95,z:-6+t*1.5+.05,ry:Math.PI});}
+  posedCrowd(g,spots);world.add(g);};
  woodBleachers(1);woodBleachers(-1);}
  if(TRACK.id==='hednesford'){ // second covered grandstand, opposite straight (grass-bank bowl venue)
   const stand2=box(Math.min(84,standW),12,9,0x353b42,0,6,RADIUS+HALF_W+24);stand2.castShadow=true;stand2.receiveShadow=true;world.add(stand2);
   const roof2=box(Math.min(84,standW)+4,1,12,0x525a66,0,12.4,RADIUS+HALF_W+24);roof2.castShadow=true;world.add(roof2);
-  for(let i=0;i<160;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*8,RADIUS+HALF_W+19.2));}
+  {const spots=[];for(let i=0;i<160;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*8,z:RADIUS+HALF_W+19.2,ry:Math.PI});posedCrowd(world,spots);}}
  if(TRACK.id==='brandon'){ // smaller uncovered stand opposite the covered grandstand
   const bw=Math.min(64,standW*.75),bz=RADIUS+HALF_W+25;
   const back=box(bw,7.5,7,0x2e333a,0,3.75,bz);back.castShadow=true;back.receiveShadow=true;world.add(back);
   for(let t=0;t<4;t++){const step=box(bw,.7,1.7,t%2?0x454c55:0x59616b,0,1+t*1.35,bz-4.4+t*1.5);
    step.castShadow=true;step.receiveShadow=true;world.add(step);}
   const fascia=box(bw,.9,.3,0xf2c200,0,7.1,bz-3.65);world.add(fascia);
-  for(let i=0;i<180;i++){const t=Math.floor(Math.random()*4);
-   world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),
-    -(bw/2-3)+Math.random()*(bw-6),1.75+t*1.35,bz-4.4+t*1.5));}
+  {const spots=[];for(let i=0;i<180;i++){const t=Math.floor(Math.random()*4);
+   spots.push({x:-(bw/2-3)+Math.random()*(bw-6),y:1.35+t*1.35,
+    z:bz-4.4+t*1.5,ry:Math.PI});}posedCrowd(world,spots);}
   const gFascia=box(standW,1,.3,0xf2c200,0,12.1,-RADIUS-HALF_W-19.35);world.add(gFascia);}
  if(TRACK.id==='stadium'){ // .76 original enclosed stadium bowl around the oval
   // Four tiered stands (front faces clear of boards/floods/TV cam),
@@ -1157,16 +1223,9 @@ function buildWorld(){
     wall.receiveShadow=true;g.add(wall);});
    const roof=box(len+4,.7,25,0x46505c,0,19.8,1);roof.rotation.x=-.10;g.add(roof);
    const fascia=box(len,1,.3,0xc9a227,0,18.1,-9.3);g.add(fascia);
-   const dummy=new THREE.Object3D(),col=new THREE.Color();
-   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
-    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
-   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*12);
-    dummy.position.set(-(len/2-3)+Math.random()*(len-6),3.55+t*1.08,-7.6+t*1.45);
-    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
-    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
-   crowd.instanceMatrix.needsUpdate=true;
-   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
-   g.add(crowd);world.add(g);};
+   const spots=[];for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*12);
+    spots.push({x:-(len/2-3)+Math.random()*(len-6),y:3.15+t*1.08,z:-7.6+t*1.45,ry:Math.PI});}
+   posedCrowd(g,spots);world.add(g);};
   stadiumStand(204,0,RADIUS+HALF_W+26.75,0,520);        // home straight
   stadiumStand(204,0,-RADIUS-HALF_W-26.75,Math.PI,520); // back straight
   stadiumStand(148,HALF_STRAIGHT+RADIUS+HALF_W+26.75,0,Math.PI/2,360);  // east end
@@ -1197,16 +1256,9 @@ function buildWorld(){
      post.castShadow=true;g.add(post);}
     const canopy=box(len+3,.5,16,0x46505c,0,12.6,-.4);canopy.rotation.x=.08;
     canopy.castShadow=true;g.add(canopy);}
-   const dummy=new THREE.Object3D(),col=new THREE.Color();
-   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
-    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
-   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*8);
-    dummy.position.set(-(len/2-3)+Math.random()*(len-6),3.1+t*1.05,-6+t*1.55);
-    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
-    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
-   crowd.instanceMatrix.needsUpdate=true;
-   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
-   g.add(crowd);world.add(g);};
+   const spots=[];for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*8);
+    spots.push({x:-(len/2-3)+Math.random()*(len-6),y:2.7+t*1.05,z:-6+t*1.55,ry:Math.PI});}
+   posedCrowd(g,spots);world.add(g);};
   const sideZ=RADIUS+HALF_W+24,endX=HALF_STRAIGHT+RADIUS+HALF_W+24;
   bbStand(104,-endX,0,-Math.PI/2,420,true);   // home-plate grandstand, roofed
   bbStand(96,-10,sideZ,0,340,false);          // foul-line stand, home straight
@@ -1280,16 +1332,9 @@ function buildWorld(){
      post.castShadow=true;g.add(post);}
     const canopy=box(len+3,.55,18,0x46505c,0,15,-.2);canopy.rotation.x=.09;
     canopy.castShadow=true;g.add(canopy);}
-   const dummy=new THREE.Object3D(),col=new THREE.Color();
-   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
-    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
-   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*10);
-    dummy.position.set(-(len/2-3)+Math.random()*(len-6),3.55+t*1.08,-6+t*1.5);
-    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
-    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
-   crowd.instanceMatrix.needsUpdate=true;
-   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
-   g.add(crowd);world.add(g);};
+   const spots=[];for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*10);
+    spots.push({x:-(len/2-3)+Math.random()*(len-6),y:3.15+t*1.08,z:-6+t*1.5,ry:Math.PI});}
+   posedCrowd(g,spots);world.add(g);};
   const sideZ=RADIUS+HALF_W+24,endX=HALF_STRAIGHT+RADIUS+HALF_W+24;
   atStand(150,0,sideZ,0,520,true);            // home straight, roofed
   atStand(150,0,-sideZ,Math.PI,520,true);     // back straight, roofed
@@ -1391,15 +1436,9 @@ function buildWorld(){
     bases.setColorAt(i,col);backs.setColorAt(i,col);});
    [bases,backs].forEach(m=>{m.instanceMatrix.needsUpdate=true;
     if(m.instanceColor)m.instanceColor.needsUpdate=true;g.add(m);});
-   const crowdN=420,crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
-    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
-   for(let i=0;i<crowdN;i++){const st=seats[Math.floor(Math.random()*seats.length)];
-    dummy.rotation.set(0,0,0);dummy.position.set(st.x,st.y+.95,st.z+.02);
-    dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
-    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
-   crowd.instanceMatrix.needsUpdate=true;
-   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
-   g.add(crowd);world.add(g);};
+   const spots=[];for(let i=0;i<420;i++){const st=seats[Math.floor(Math.random()*seats.length)];
+    spots.push({x:st.x,y:st.y+.1,z:st.z+.02,ry:Math.PI});}
+   posedCrowd(g,spots);world.add(g);};
   bleachers(1);bleachers(-1);
   // Field infield: grass stripes, dirt patches, mud puddles,
   // clear of the centre tow truck. No inner wall/fence.
@@ -1445,16 +1484,9 @@ function buildWorld(){
     const pressBox=box(84,3.4,7.5,0x2e333a,0,22.2,10.2);pressBox.castShadow=true;g.add(pressBox);
     const pressRoof=box(88,.6,10,0x46505c,0,24.3,8.6);pressRoof.rotation.x=.06;
     pressRoof.castShadow=true;g.add(pressRoof);}
-   const crowdN=760,dummy=new THREE.Object3D(),col=new THREE.Color();
-   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
-    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
-   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
-    dummy.position.set(-(len/2-3)+Math.random()*(len-6),4.15+t*1.08,-6+t*1.42);
-    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
-    crowd.setColorAt(i,col.setHSL(Math.random()<.45?0:Math.random(),0.38,0.42));}
-   crowd.instanceMatrix.needsUpdate=true;
-   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
-   g.add(crowd);world.add(g);};
+   const crowdN=760,spots=[];for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
+    spots.push({x:-(len/2-3)+Math.random()*(len-6),y:3.75+t*1.08,z:-6+t*1.42,ry:Math.PI});}
+   posedCrowd(g,spots);world.add(g);};
   mcStand(1,true);   // home straight, press box
   mcStand(-1,false); // back straight
   // Scaled Canadian football field 104x36m: 80m playing field,
@@ -1535,15 +1567,9 @@ function buildWorld(){
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(76,2.1),
      new THREE.MeshStandardMaterial({map:signTex,roughness:.6}));
     sign.position.set(0,2.1,-7.45);sign.rotation.y=Math.PI;g.add(sign);}
-   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
-    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
-   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
-    dummy.position.set(-(len/2-3)+Math.random()*(len-6),3.95+t*1.08,-5.6+t*1.38);
-    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
-    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
-   crowd.instanceMatrix.needsUpdate=true;
-   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
-   g.add(crowd);world.add(g);};
+   const spots=[];for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
+    spots.push({x:-(len/2-3)+Math.random()*(len-6),y:3.55+t*1.08,z:-5.6+t*1.38,ry:Math.PI});}
+   posedCrowd(g,spots);world.add(g);};
   elkoStand(1,150,10,700,true);   // main grandstand beyond outer track
   elkoStand(-1,110,7,420,false);  // bleachers opposite
   // Lite pit/office buildings beyond the east end (outer ends x~120).
@@ -1595,16 +1621,9 @@ function buildWorld(){
     const sign=new THREE.Mesh(new THREE.PlaneGeometry(64,2.0),
      new THREE.MeshStandardMaterial({map:signTex,roughness:.6}));
     sign.position.set(0,1.7,-7.65);sign.rotation.y=Math.PI;g.add(sign);}
-   const dummy=new THREE.Object3D(),col=new THREE.Color();
-   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
-    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
-   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
-    dummy.position.set(-(len/2-3)+Math.random()*(len-6),3.75+t*1.02,-6+t*1.4);
-    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
-    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
-   crowd.instanceMatrix.needsUpdate=true;
-   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
-   g.add(crowd);world.add(g);};
+   const spots=[];for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
+    spots.push({x:-(len/2-3)+Math.random()*(len-6),y:3.35+t*1.02,z:-6+t*1.4,ry:Math.PI});}
+   posedCrowd(g,spots);world.add(g);};
   sodStand(1,120,9,560,true);   // home straight, roofed + sign
   sodStand(-1,96,7,380,false);  // back straight, open
   // Rugby pitch 104x40m: mowing stripes, in-goal areas, markings,
@@ -1651,9 +1670,10 @@ function buildWorld(){
   const bank=(side,h,colour)=>{const len=Math.min(120,STRAIGHT*1.5);
    for(let i=0;i<4;i++){const step=box(len,.9+i*.35,3.2,colour,0,.45+i*(h/4),
     side*(RADIUS+HALF_W+17+i*3.1));step.castShadow=step.receiveShadow=true;world.add(step);}
-   for(let i=0;i<160;i++){const t=Math.floor(Math.random()*4);
-    world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),.3,.44).getHex(),
-     -(len/2-3)+Math.random()*(len-6),1.4+t*(h/4),side*(RADIUS+HALF_W+17+t*3.1)));}};
+   const spots=[];for(let i=0;i<160;i++){const t=Math.floor(Math.random()*4);
+    spots.push({x:-(len/2-3)+Math.random()*(len-6),y:1+t*(h/4),
+     z:side*(RADIUS+HALF_W+17+t*3.1),ry:side>0?Math.PI:0,stand:true});}
+   posedCrowd(world,spots);};
   const wallRing=(colour,height,off)=>{const N=220,pos=[],idx=[];
    for(let i=0;i<=N;i++){const tp=trackPoint(i/N*LAP,HALF_W+off);
     pos.push(tp.px,tp.y,tp.pz,tp.px,tp.y+height,tp.pz);}
