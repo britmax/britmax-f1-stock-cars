@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.89</div>
+<div id="buildStamp" draggable="false">.90</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.89 — The MudBowl dirt field, Jersey barriers, catch fencing, bleachers';
+const BUILD='V8SR demo build 2026-12-28.90 — McMahon Stadium dirt oval, Canadian football infield';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -433,7 +433,23 @@ const TRACKS={
     (Number 7 type) + catch fencing above, field infield, bleachers
     both straights. CCW, no inner wall/fence. */
  mudbowl:{id:'mudbowl',name:'The MudBowl',surface:'shale',halfStraight:(330-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
-  desc:'Dirt field oval (330m), concrete Jersey barriers with catch fencing, bleachers, counter-clockwise, no inner wall.'}};
+  desc:'Dirt field oval (330m), concrete Jersey barriers with catch fencing, bleachers, counter-clockwise, no inner wall.'},
+ /* .90 McMahon Stadium (Gemini briefed; its self-corrected lap
+    maths, inverted corner-clearance reasoning, duplicate floodlight
+    towers, unfilled crowd instances and incomplete goal posts
+    rejected, director constants integrated). Richard supplied
+    Sketchfab 'McMahon Stadium Calgary' by luminou_CS (14.9k tris,
+    Buy Royalty Free, NoAI tag, no CC/free download): exact model
+    NOT downloaded/copied/converted. Original lite McMahon-inspired
+    venue: two long side grandstands, open ends, press box, dirt/
+    loose shale 380m exact, R31, straights 92.61m each, flat;
+    grade-pack back row 174.8m behind leader leaves 205.2m clear.
+    Scaled Canadian football infield 104x36m (80m playing field +
+    12m end zones; real 137x59.4m will not fit): corners (52,18)
+    sit 18.9m from bend centres, inside 22.5m inner bend radius.
+    CCW, no inner wall, Armco/sponsors/floods/tow truck kept. */
+ mcmahon:{id:'mcmahon',name:'McMahon Stadium',surface:'shale',halfStraight:(380-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:0,grip:5.25,yawGrip:3.06,aiCurve:23,aiStraight:37,
+  desc:'Dirt / loose shale oval (380m) around a Canadian football field, two grandstands, open ends, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
@@ -893,7 +909,7 @@ function buildWorld(){
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
@@ -1182,6 +1198,74 @@ function buildWorld(){
    const puddle=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.05,24),
     new THREE.MeshStandardMaterial({color:0x2e2418,roughness:.18,metalness:.35}));
    puddle.position.set(x,.05,z);puddle.receiveShadow=true;world.add(puddle);});}
+ if(TRACK.id==='mcmahon'){ // .90 lite original McMahon-inspired stadium, open ends
+  // Two long side grandstands only — ends left open. Fronts
+  // |z|=56.3 clear of sponsor boards (43.7) and flood poles (48.5).
+  const signTex=(()=>{const cv=document.createElement('canvas');cv.width=1536;cv.height=192;
+   const g=cv.getContext('2d');g.fillStyle='#7a1f24';g.fillRect(0,0,1536,192);
+   g.strokeStyle='#f2e8d5';g.lineWidth=8;g.strokeRect(12,12,1512,168);
+   g.fillStyle='#ffffff';g.font='900 118px Arial';g.textAlign='center';g.textBaseline='middle';
+   g.fillText('McMAHON STADIUM',768,100);
+   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+  const mcStand=(side,press)=>{
+   const len=168,tiers=14,g=new THREE.Group();
+   g.position.set(0,0,side*(RADIUS+HALF_W+24));g.rotation.y=side>0?0:Math.PI;
+   const front=box(len,3.4,.8,0x2e333a,0,1.7,-7.2);front.receiveShadow=true;g.add(front);
+   for(let t=0;t<tiers;t++){const tier=box(len,1.05,1.62,t%3===0?0x8c2f35:(t%3===1?0x59636f:0x454c55),
+     0,3.2+t*1.08,-6+t*1.42);tier.receiveShadow=true;g.add(tier);}
+   const back=box(len,19,.6,0x272c33,0,9.5,13.4);back.receiveShadow=true;g.add(back);
+   [-1,1].forEach(e=>{const wall=box(.8,16,21,0x30363f,e*(len/2-.4),8,3);
+    wall.castShadow=true;wall.receiveShadow=true;g.add(wall);});
+   const fascia=box(len,1.1,.3,0x7a1f24,0,16.9,-7.4);g.add(fascia);
+   const sign=new THREE.Mesh(new THREE.PlaneGeometry(72,1.9),
+    new THREE.MeshStandardMaterial({map:signTex,roughness:.6}));
+   sign.position.set(0,2.0,-7.65);sign.rotation.y=Math.PI;g.add(sign);
+   if(press){ // press box + upper-deck hint, main stand only
+    const deck=box(84,2.2,7,0x3a4048,0,19.6,9.5);deck.castShadow=true;g.add(deck);
+    const glass=new THREE.Mesh(new THREE.BoxGeometry(76,2.6,.25),
+     new THREE.MeshStandardMaterial({color:0x9fc4d8,roughness:.15,metalness:.35}));
+    glass.position.set(0,22.2,6.1);g.add(glass);
+    const pressBox=box(84,3.4,7.5,0x2e333a,0,22.2,10.2);pressBox.castShadow=true;g.add(pressBox);
+    const pressRoof=box(88,.6,10,0x46505c,0,24.3,8.6);pressRoof.rotation.x=.06;
+    pressRoof.castShadow=true;g.add(pressRoof);}
+   const crowdN=760,dummy=new THREE.Object3D(),col=new THREE.Color();
+   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
+    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
+   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
+    dummy.position.set(-(len/2-3)+Math.random()*(len-6),4.15+t*1.08,-6+t*1.42);
+    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
+    crowd.setColorAt(i,col.setHSL(Math.random()<.45?0:Math.random(),0.38,0.42));}
+   crowd.instanceMatrix.needsUpdate=true;
+   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
+   g.add(crowd);world.add(g);};
+  mcStand(1,true);   // home straight, press box
+  mcStand(-1,false); // back straight
+  // Scaled Canadian football field 104x36m: 80m playing field,
+  // 12m red end zones, yard lines, hash marks, goal posts on the
+  // goal lines. Corners clear of the inner bend (see TRACKS note).
+  for(let i=0;i<13;i++){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(8,36),
+    new THREE.MeshStandardMaterial({color:i%2?0x40682e:0x477434,roughness:.95}));
+   stripe.rotation.x=-Math.PI/2;stripe.position.set(-48+i*8,.015,0);
+   stripe.receiveShadow=true;world.add(stripe);}
+  [-1,1].forEach(e=>{const ez=new THREE.Mesh(new THREE.PlaneGeometry(12,36),
+    new THREE.MeshStandardMaterial({color:0x8c2f35,roughness:.95}));
+   ez.rotation.x=-Math.PI/2;ez.position.set(e*46,.025,0);
+   ez.receiveShadow=true;world.add(ez);});
+  const lineMat=new THREE.MeshStandardMaterial({color:0xe8e8e2,roughness:.85});
+  const fieldLine=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.03,d),lineMat);
+   m.position.set(x,.04,z);m.receiveShadow=true;world.add(m);};
+  fieldLine(104,.35,0,17.8);fieldLine(104,.35,0,-17.8);
+  fieldLine(.35,36,51.8,0);fieldLine(.35,36,-51.8,0);
+  for(let i=0;i<=10;i++)fieldLine(i===5?.5:.32,36,-40+i*8,0); // yard lines, centre heavier
+  for(let x=-36;x<=36;x+=4)if(x%8!==0){fieldLine(.28,1.6,x,4.7);fieldLine(.28,1.6,x,-4.7);} // hash marks
+  [-1,1].forEach(e=>{ // Canadian goal posts on the goal lines, wide uprights
+   const postMat=new THREE.MeshStandardMaterial({color:0xf2c200,roughness:.4,metalness:.3});
+   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,3.1,10),postMat);
+   stem.position.set(e*40,1.55,0);stem.castShadow=true;world.add(stem);
+   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,5.6,10),postMat);
+   bar.rotation.x=Math.PI/2;bar.position.set(e*40,3.1,0);bar.castShadow=true;world.add(bar);
+   [-2.8,2.8].forEach(z=>{const up=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,4.6,10),postMat);
+    up.position.set(e*40,5.4,z);up.castShadow=true;world.add(up);});});}
  /* .77 tow truck (Brit-Max): Sketchfab 'Classic American Tow Truck
     1970s' by artbonvic checked 30 Dec 2026 — 52,140 tris, paid Fab
     package, no CC/free-download licence shown, so exact model NOT
