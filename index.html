@@ -177,7 +177,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.90</div>
+<div id="buildStamp" draggable="false">.91</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -247,7 +247,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.90 — McMahon Stadium dirt oval, Canadian football infield';
+const BUILD='V8SR demo build 2026-12-28.91 — Elko Speedway inner oval, outer track visual only';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -449,7 +449,25 @@ const TRACKS={
     sit 18.9m from bend centres, inside 22.5m inner bend radius.
     CCW, no inner wall, Armco/sponsors/floods/tow truck kept. */
  mcmahon:{id:'mcmahon',name:'McMahon Stadium',surface:'shale',halfStraight:(380-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:0,grip:5.25,yawGrip:3.06,aiCurve:23,aiStraight:37,
-  desc:'Dirt / loose shale oval (380m) around a Canadian football field, two grandstands, open ends, counter-clockwise, no inner wall.'}};
+  desc:'Dirt / loose shale oval (380m) around a Canadian football field, two grandstands, open ends, counter-clockwise, no inner wall.'},
+ /* .91 Elko Speedway (Gemini briefed; its surface:'asphalt' breaking
+    dropdown groups, invented mat/id/pt.x anchors, duplicate boards/
+    Armco posts and stands at z=65 inside the outer ribbon rejected,
+    director constants integrated). Richard supplied Sketchfab 'Elko
+    Speedway' by Chris Beyett (CC Attribution, 388.3k tris drone
+    photogrammetry — too heavy exact): exact asset NOT downloaded/
+    copied/converted. Factual Elko Speedway, Elko New Market MN:
+    outer 3/8mi (603m) asphalt oval, inner flat 1/4mi (402.3m)
+    asphalt infield track used by Bandoleros, drive-in theatre
+    outside Turn 1. Richard: inner track is the actual race track.
+    Playable inner modelled 400m exact (402.3 capped inside 300-400
+    rule), R30, straights 105.75m each, flat tarmac; grade-pack
+    back row 174.8m behind leader leaves 225.2m clear. Outer 3/8mi
+    track visual only as tarmac ribbon lateral HALF_W+15..+29
+    (straight z 53.5..67.5) with edge lines and low outer wall;
+    grandstands beyond it. CCW, no inner wall. */
+ elko:{id:'elko',name:'Elko Speedway',surface:'tarmac',halfStraight:(400-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
+  desc:'Flat inner tarmac oval (modelled 400m) inside the outer 3/8-mile track, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null;
 function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  HALF_STRAIGHT=TRACK.halfStraight;RADIUS=TRACK.radius;HALF_W=TRACK.halfW;
@@ -909,7 +927,7 @@ function buildWorld(){
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='coventry')grandstand(1); // home straight
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  for(let i=0;i<420;i++)world.add(box(.6,.8,.41,new THREE.Color().setHSL(Math.random(),0.32,0.44).getHex(),-(standW/2-3)+Math.random()*(standW-6),2+Math.random()*9,-RADIUS-HALF_W-19.2));}
@@ -1266,6 +1284,91 @@ function buildWorld(){
    bar.rotation.x=Math.PI/2;bar.position.set(e*40,3.1,0);bar.castShadow=true;world.add(bar);
    [-2.8,2.8].forEach(z=>{const up=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,4.6,10),postMat);
     up.position.set(e*40,5.4,z);up.castShadow=true;world.add(up);});});}
+
+ if(TRACK.id==='elko'){ // .91 lite original Elko: inner playable, outer visual only
+  // Outer 3/8mi visual tarmac ribbon beyond boards (+4.2) and flood
+  // towers (+9): straight z 53.5..67.5, ends x to about 120.4.
+  const outerTex=tarmacTexture();
+  const outer=ribbon(HALF_W+15,HALF_W+29,
+   new THREE.MeshStandardMaterial({map:outerTex,bumpMap:outerTex,bumpScale:.015,roughness:.78}),.01);
+  outer.receiveShadow=true;world.add(outer);
+  const lineMat2=new THREE.MeshStandardMaterial({color:0xe8e8e2,roughness:.85});
+  [HALF_W+15,HALF_W+28.55].forEach(off=>{
+   const ln=ribbon(off,off+.45,lineMat2,.03);ln.receiveShadow=true;world.add(ln);});
+  // Low outer wall + posts around the visual outer track.
+  const dummy=new THREE.Object3D(),col=new THREE.Color(),wallN=120;
+  const wall=new THREE.InstancedMesh(new THREE.BoxGeometry(3.6,.95,.35),
+   new THREE.MeshStandardMaterial({roughness:.8}),wallN);
+  wall.castShadow=true;wall.receiveShadow=true;
+  const posts=new THREE.InstancedMesh(new THREE.BoxGeometry(.16,2.6,.16),
+   new THREE.MeshStandardMaterial({color:0x3a4048,roughness:.45,metalness:.7}),60);
+  for(let i=0;i<wallN;i++){const tp=trackPoint(i/wallN*LAP,HALF_W+29.7);
+   dummy.position.set(tp.px,tp.y+.48,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+   dummy.updateMatrix();wall.setMatrixAt(i,dummy.matrix);
+   wall.setColorAt(i,col.set(i%8<2?0x9e2a30:0xd8d8d2));}
+  for(let i=0;i<60;i++){const tp=trackPoint(i/60*LAP,HALF_W+30.15);
+   dummy.position.set(tp.px,tp.y+1.3,tp.pz);dummy.rotation.set(0,0,0);
+   dummy.updateMatrix();posts.setMatrixAt(i,dummy.matrix);}
+  wall.instanceMatrix.needsUpdate=true;posts.instanceMatrix.needsUpdate=true;
+  if(wall.instanceColor)wall.instanceColor.needsUpdate=true;
+  world.add(wall);world.add(posts);
+  const elkoSign=(txt,bg,fg)=>{const cv=document.createElement('canvas');
+   cv.width=1536;cv.height=192;const g=cv.getContext('2d');
+   g.fillStyle=bg;g.fillRect(0,0,1536,192);g.strokeStyle=fg;g.lineWidth=8;
+   g.strokeRect(12,12,1512,168);g.fillStyle=fg;g.font='900 118px Arial';
+   g.textAlign='center';g.textBaseline='middle';g.fillText(txt,768,100);
+   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;};
+  const signTex=elkoSign('ELKO SPEEDWAY','#14213d','#ffffff');
+  const elkoStand=(side,len,tiers,crowdN,main)=>{
+   const g=new THREE.Group();
+   g.position.set(0,0,side*(RADIUS+HALF_W+38));g.rotation.y=side>0?0:Math.PI;
+   const front=box(len,3,.8,0x2e333a,0,1.5,-7);front.receiveShadow=true;g.add(front);
+   for(let t=0;t<tiers;t++){const tier=box(len,1.05,1.55,t%3===0?0x8c2f35:(t%3===1?0x59636f:0x454c55),
+     0,3+t*1.08,-5.6+t*1.38);tier.receiveShadow=true;g.add(tier);}
+   const back=box(len,3+tiers*1.08,.6,0x272c33,0,(3+tiers*1.08)/2,8.2);
+   back.receiveShadow=true;g.add(back);
+   [-1,1].forEach(e=>{const w=box(.8,3+tiers*1.08,15.5,0x30363f,e*(len/2-.4),(3+tiers*1.08)/2,.5);
+    w.castShadow=true;g.add(w);});
+   if(main){for(let i=0;i<7;i++){const post=box(.42,16,.42,0x22262c,-len/2+5+i*(len-10)/6,8,-6.4);
+     post.castShadow=true;g.add(post);}
+    const roof=box(len+3,.6,17,0x46505c,0,16.2,.4);roof.rotation.x=.07;
+    roof.castShadow=true;g.add(roof);
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(76,2.1),
+     new THREE.MeshStandardMaterial({map:signTex,roughness:.6}));
+    sign.position.set(0,2.1,-7.45);sign.rotation.y=Math.PI;g.add(sign);}
+   const crowd=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.8,.41),
+    new THREE.MeshStandardMaterial({roughness:.9}),crowdN);
+   for(let i=0;i<crowdN;i++){const t=Math.floor(Math.random()*tiers);
+    dummy.position.set(-(len/2-3)+Math.random()*(len-6),3.95+t*1.08,-5.6+t*1.38);
+    dummy.rotation.set(0,0,0);dummy.updateMatrix();crowd.setMatrixAt(i,dummy.matrix);
+    crowd.setColorAt(i,col.setHSL(Math.random(),0.32,0.44));}
+   crowd.instanceMatrix.needsUpdate=true;
+   if(crowd.instanceColor)crowd.instanceColor.needsUpdate=true;
+   g.add(crowd);world.add(g);};
+  elkoStand(1,150,10,700,true);   // main grandstand beyond outer track
+  elkoStand(-1,110,7,420,false);  // bleachers opposite
+  // Lite pit/office buildings beyond the east end (outer ends x~120).
+  [[132,26,34,12],[132,-28,28,10]].forEach(([x,z,w,d])=>{
+   const b=box(d,7,w,0x4a5058,x,3.5,z);b.castShadow=true;b.receiveShadow=true;world.add(b);
+   const r=box(d+2,.7,w+2,0x2e333a,x,7.35,z);r.castShadow=true;world.add(r);
+   const glass=new THREE.Mesh(new THREE.BoxGeometry(.25,1.6,w-6),
+    new THREE.MeshStandardMaterial({color:0x9fc4d8,roughness:.15,metalness:.35}));
+   glass.position.set(x-d/2-.15,4.6,z);world.add(glass);});
+  // Drive-in screen outside Turn 1 (factual Elko feature), west end.
+  const screenG=new THREE.Group();screenG.position.set(-134,0,40);screenG.rotation.y=.62;
+  [-9,9].forEach(x=>{const post=box(.7,10,.7,0x3a4048,x,5,0);post.castShadow=true;screenG.add(post);});
+  const screen=box(28,13,.6,0xe8e8e2,0,13,0);screen.castShadow=true;screenG.add(screen);
+  const screenSign=new THREE.Mesh(new THREE.PlaneGeometry(24,2),
+   new THREE.MeshStandardMaterial({map:elkoSign('ELKO DRIVE-IN','#14213d','#f2c200'),roughness:.6}));
+  screenSign.position.set(0,8.2,.35);screenG.add(screenSign);world.add(screenG);
+  // Scoreboard beyond the south-east outer bend.
+  const scoreG=new THREE.Group();scoreG.position.set(126,0,-52);scoreG.rotation.y=-.7;
+  [-6,6].forEach(x=>scoreG.add(box(.6,9,.6,0x3a4048,x,4.5,0)));
+  const score=box(18,8,.6,0x14213d,0,12,0);score.castShadow=true;scoreG.add(score);
+  const scoreSign=new THREE.Mesh(new THREE.PlaneGeometry(16,2),
+   new THREE.MeshStandardMaterial({map:signTex,roughness:.6}));
+  scoreSign.position.set(0,14.2,.35);scoreG.add(scoreSign);world.add(scoreG);}
+
  /* .77 tow truck (Brit-Max): Sketchfab 'Classic American Tow Truck
     1970s' by artbonvic checked 30 Dec 2026 — 52,140 tris, paid Fab
     package, no CC/free-download licence shown, so exact model NOT
