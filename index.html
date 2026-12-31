@@ -294,7 +294,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.120</div>
+<div id="buildStamp" draggable="false">.121</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -390,7 +390,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.120 — lite collage car + Baarlo 1000m asphalt';
+const BUILD='V8SR demo build 2026-12-28.121 — BritMax Speedbowl';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -734,7 +734,12 @@ const TRACKS={
     390 shale; Marion modelled 340 tarmac; Oberton modelled 370
     shale; Shulker8 Fairgrounds modelled 350 tarmac oval with
     figure-8 as visual infield paint only; Wythe modelled 380
-    banked shale. CCW, no inner wall, tanker on shale. */
+    banked shale. CCW, no inner wall, tanker on shale.
+    .121 Shulker8 renamed/rebranded BritMax Speedbowl (Richard;
+    Gemini briefed, its wrong BUILD format and vague championship
+    addition rejected, director constants integrated): id
+    'britmaxspeedbowl', saved 'shulker8' migrates, track geometry
+    and dressing preserved, BritMax sponsor signage added. */
  /* .120 Baarlo correction (Richard explicit exception to the
     300-400m rule): 1000m asphalt, Armco fencing, small stand on
     the home straight. Radius 55 + straights 327.2m = LAP exactly
@@ -757,8 +762,8 @@ const TRACKS={
   desc:'Tarmac oval (modelled 340m), viewing banks and catch fencing, counter-clockwise, no inner wall.'},
  oberton:{id:'oberton',name:'Oberton',surface:'shale',halfStraight:(370-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:23,aiStraight:36,
   desc:'Shale oval (modelled 370m), grass banks and catch fencing, counter-clockwise, no inner wall.'},
- shulker8:{id:'shulker8',name:'Shulker8 Fairgrounds',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:0,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
-  desc:'Fairgrounds tarmac oval (modelled 350m), figure-8 painted on the infield, counter-clockwise, no inner wall.'},
+ britmaxspeedbowl:{id:'britmaxspeedbowl',name:'BritMax Speedbowl',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:0,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
+  desc:'BritMax Speedbowl tarmac oval (modelled 350m), home of BritMax Productions and BritMax Super Sports, figure-8 painted on the infield, counter-clockwise, no inner wall.'},
  wythe:{id:'wythe',name:'Wythe Raceway',surface:'shale',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.16,grip:5.35,yawGrip:3.12,aiCurve:24,aiStraight:37,
   desc:'Banked shale oval (modelled 380m), grass banks and catch fencing, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null,START_S=0;
@@ -1418,7 +1423,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='shulker8'&&TRACK.id!=='wythe'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'){
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2207,11 +2212,12 @@ function buildWorld(){
   if(id==='oberton'){bank(1,3.8,0x4d6338);bank(-1,3.8,0x4d6338);
    catchFence(0x2e333a,'rgba(180,190,200,0.95)');
    sign('OBERTON','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,52);}
-  if(id==='shulker8'){bank(1,3.2,0x51683c);bank(-1,3.2,0x51683c);
+  if(id==='britmaxspeedbowl'){bank(1,3.2,0x51683c);bank(-1,3.2,0x51683c);
    catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    [-.32,.32].forEach(a=>{const strip=box(86,.04,7,0x2b2e33,0,.02,0);
     strip.rotation.y=a;strip.receiveShadow=true;world.add(strip);});
-   sign('SHULKER8 FAIRGROUNDS','#5a1f24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,72);}
+   sign('BRITMAX SPEEDBOWL','#0a0a0a','#d4af37',0,7,RADIUS+HALF_W+15,Math.PI,72);
+   sign('BRITMAX SUPER SPORTS','#101820','#ffffff',0,7,-RADIUS-HALF_W-15,0,72);}
   if(id==='wythe'){bank(1,4.2,0x4d6338);bank(-1,4.2,0x4d6338);
    catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    sign('WYTHE RACEWAY','#12355e','#ffffff',0,8,RADIUS+HALF_W+16,Math.PI,60);}
@@ -2999,6 +3005,7 @@ let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace;delete creator.carType; // .83/.101 scrapped features purged
 if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
 if(creator.track==='wimbledon')creator.track='stadium'; // .113 old Wimbledon removed, Stadium Bowl renamed Wimbledon
+if(creator.track==='shulker8')creator.track='britmaxspeedbowl'; // .121 Shulker8 renamed BritMax Speedbowl
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
 function markShellSwatch(){document.querySelectorAll('#shellSwatches button').forEach(b=>b.classList.toggle('on',b.dataset.colour===creator.body.toLowerCase()));}
@@ -3151,7 +3158,9 @@ function loadChamp(){try{const c=JSON.parse(localStorage.getItem(CHAMP_KEY)||'nu
  if(c.track==='coventry')c.track='brandon';if(c.creator&&c.creator.track==='coventry')c.creator.track='brandon';
  if(Array.isArray(c.calendar))c.calendar=c.calendar.map(t=>t==='coventry'?'brandon':t);
  if(c.track==='wimbledon')c.track='stadium';if(c.creator&&c.creator.track==='wimbledon')c.creator.track='stadium';
- if(Array.isArray(c.calendar))c.calendar=c.calendar.map(t=>t==='wimbledon'?'stadium':t);return c;}catch(_){return null;}}
+ if(Array.isArray(c.calendar))c.calendar=c.calendar.map(t=>t==='wimbledon'?'stadium':t);
+ if(c.track==='shulker8')c.track='britmaxspeedbowl';if(c.creator&&c.creator.track==='shulker8')c.creator.track='britmaxspeedbowl';
+ if(Array.isArray(c.calendar))c.calendar=c.calendar.map(t=>t==='shulker8'?'britmaxspeedbowl':t);return c;}catch(_){return null;}}
 function syncContinueBtn(){const b=document.getElementById('continueBtn');if(!b)return;const c=loadChamp();
  b.style.display=c?'block':'none';if(c)b.textContent='CONTINUE '+(c.mode==='track'?'TRACK CHAMPIONSHIP':c.mode==='points'?'POINTS CHAMPIONSHIP':'WORLD CHAMPIONSHIP');}
 function gradedOrder(entrants,table){return [...entrants].sort((a,b)=>(driverGrade(a)-driverGrade(b))||(((table==='qual'?champ.qual:champ.points)[a]||0)-((table==='qual'?champ.qual:champ.points)[b]||0))||(a-b));}
@@ -4289,7 +4298,7 @@ function applySlots(){if(!cars.length)return;cars.forEach(c=>{c.remote=null;c.re
   car.total=-car.formOffset;car.s=((START_S+car.total)%LAP+LAP)%LAP;car.lap=Math.floor(car.total/LAP);
   car.x=car.lane=car.formLane=r.slot%2?2.6:-2.6;car.psi=0;car.v=5.5;
   car.remote=r.peerId;car.remoteName=r.name;car.netTarget=null;});}
-function startLocal(track){champ=null;if(track&&builtTrackId!==track){setTrack(track);buildWorld();const ct=$('cTrack');if(ct)ct.value=track;}
+function startLocal(track){champ=null;if(track==='shulker8')track='britmaxspeedbowl';if(track&&builtTrackId!==track){setTrack(track);buildWorld();const ct=$('cTrack');if(ct)ct.value=track;}
  document.getElementById('menu').style.display='none';setupRace();applySlots();}
 function applyState(d){const car=cars.find(c=>c.remote===d.peerId);if(car)car.netTarget={total:d.total,x:d.x,psi:d.psi,v:d.v,at:performance.now()};}
 function hostData(c,d){if(!d)return;
