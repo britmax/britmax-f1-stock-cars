@@ -294,7 +294,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.116</div>
+<div id="buildStamp" draggable="false">.117</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -389,7 +389,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.116 — Sod All Top standing terrace + hospitality suite';
+const BUILD='V8SR demo build 2026-12-28.117 — Sheffield yellow brick infield curb';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
    pointerdown fires before touchstart, so preventing touchstart/touchmove
    defaults kills selection/callout + compatibility mouse events without
@@ -445,7 +445,7 @@ const TRACKS={
     Lite, shale, CCW, no inner wall. */
  sheffield:{id:'sheffield',name:'Sheffield',surface:'shale',halfStraight:47.4587,radius:27,halfW:8,bank:0,grip:5.2,yawGrip:3.05,aiCurve:21,aiStraight:36,
   dShape:{h:47.4587145333,rEast:33,rWest:21},lap:361,
-  desc:'Loose shale D-shaped oval (361m), wide east bend, tight west bend, counter-clockwise, no inner wall.'},
+  desc:'Loose shale D-shaped oval (361m), wide east bend, tight west bend, yellow brick curb marking the infield, counter-clockwise, no inner wall.'},
  northampton:{id:'northampton',name:'Northampton',surface:'shale',halfStraight:(396-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
   desc:'Loose shale oval (396m), red and white solid fence with catch fencing above, uncovered grandstand on back straight, counter-clockwise, no inner wall.'},
  /* .65 Brandon, renamed .106 Coventry Bees Super Speedway
@@ -2001,6 +2001,30 @@ function buildWorld(){
    new THREE.MeshStandardMaterial({map:shaleTexture(.4,false),roughness:.95}),-.01);
    r.receiveShadow=true;world.add(r);};
   if(id==='sheffield'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   /* .117 Sheffield yellow brick/concrete curb (Richard; Gemini
+      briefed, its 722-at-0.5m count/spacing mismatch, centre-on-edge
+      placement, invented id/pushed anchors and message spam
+      rejected — director constants integrated). Continuous inner
+      edge of the D-shape: each segment 0.44m long x 0.22m wide
+      (house-brick width) x 0.055m high, centre -HALF_W-0.11 so the
+      outer face aligns with the shale edge and the whole curb sits
+      on the infield side. 789 segments at 361/789=0.4576m pitch,
+      0.0176m mortar gaps; instanced, ~9.5k tris, one draw call. */
+   const curbCount=789,curbPitch=LAP/curbCount;
+   const curb=new THREE.InstancedMesh(new THREE.BoxGeometry(.44,.055,.22),
+    new THREE.MeshStandardMaterial({roughness:.82,metalness:.02}),curbCount);
+   curb.castShadow=true;curb.receiveShadow=true;
+   for(let i=0;i<curbCount;i++){const tp=trackPoint((i+.5)*curbPitch,-HALF_W-.11);
+    const np=trackPoint((i+1.5)*curbPitch,-HALF_W-.11);
+    const segLen=Math.max(.12,Math.hypot(np.px-tp.px,np.pz-tp.pz)-.018);
+    dummy.position.set(tp.px,tp.y+.023,tp.pz);
+    dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+    dummy.scale.set(segLen/.44,1,1);dummy.updateMatrix(); // cut bricks on bends, mortar gap kept
+    curb.setMatrixAt(i,dummy.matrix);
+    curb.setColorAt(i,col.set([0xd9a91f,0xe5bd35,0xc9961c,0xe8c95a][(i*7)%4]));}
+   curb.instanceMatrix.needsUpdate=true;
+   if(curb.instanceColor)curb.instanceColor.needsUpdate=true;
+   world.add(curb);
    sign('OWLERTON STADIUM','#12355e','#ffffff',0,15,-RADIUS-HALF_W-24,0,64);}
   if(id==='taunton'){wallRing(0x59636f,1.1,.72);
    sign('SMEATHARPE STADIUM','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
@@ -3145,10 +3169,10 @@ function aiTargetSpeed(c,dt){let top=(trackPoint(c.s+26,0).curve?TRACK.aiCurve+.
    if(o===player&&ds<5.5)allowed=Math.min(allowed,Math.max(0,o.v-2.2));
    top=Math.min(top,allowed);
    if(phase==='racing'){const passOffset = (o === player ? 1.8 : 1.2) * (dx >= 0 ? -1 : 1);
-    c.lane=clamp(c.lane + passOffset * dt * 0.55, (TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6, 5.6);}} // .70 dt-scaled; .102 Aldershot lane floor clear of solid tyres
+    c.lane=clamp(c.lane + passOffset * dt * 0.55, TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6, 5.6);}} // .70 dt-scaled; .102 Aldershot lane floor clear of solid tyres
   else if(Math.abs(ds)<6.0&&Math.abs(dx)>=2.6&&Math.abs(dx)<4.8){
    top=Math.min(top,o.v+1.5);
-   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*dt*0.8,(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6,5.6);}} // .70 dt-scaled; .102 Aldershot lane floor
+   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*dt*0.8,TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6,5.6);}} // .70 dt-scaled; .102 Aldershot lane floor
  return Math.max(0,top);}
 function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.hitT>0)c.hitT-=dt;const hit=c.hitT>0; // .70 hit AI stays disturbed, cannot instantly recover and re-hit
@@ -3158,6 +3182,8 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  c.x=clamp(c.x+c.latV*dt,igAI===false?minXAI:Math.min(minXAI,c.x+.35),HALF_W-.9);
  if(igAI!==false&&c.x<=minXAI&&c.latV<0)c.latV*=-.2;
  c.latV*=Math.exp(-(hit?1.0:2.0)*dt); // .114 displacement persists, matches player slide decay
+ if(TRACK.id==='sheffield'&&phase==='racing'&&!hit&&c.x<-6.15)
+  c.latV+=Math.min(1.15,(-6.15-c.x)*1.6)*dt; // .117 AI steers off yellow curb; shoved cars still cross/recover, no wall
  if(c.spin>0){c.spin-=dt;if(Math.abs(c.omega)<.41)c.spin=0;
   c.targetV=0;c.gear=1;c.rpm=engineRpm(c);advance(c,dt);return;}
  const top0=aiTargetSpeed(c,dt),top=hit?Math.min(top0,c.v+1):top0;c.targetV=top;
@@ -3170,7 +3196,7 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(phase==='formation')c.lane=c.formSlot%2?2.6:-2.6;
  else if(phase==='racing'&&flag==='green'){let frontCar=false;
   for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
-  if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.8,5.8);}} // .102 Aldershot wander floor
+  if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.8,5.8);}} // .102 Aldershot wander floor
  c.psi=hit?lerp(c.psi,0,dt*.55) // .114 heading recovers at player-like rate, not instantly
   :lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),Math.abs(c.omega)<.41?1-Math.pow(.01,dt):dt*.6); // countersteer recovery
  c.gear=1;c.rpm=engineRpm(c);advance(c,dt);}
@@ -3362,7 +3388,43 @@ function aldershotTyresSolid(dt){ // .107 shared Aldershot + Kings Lynn
    else{moveCarWorld(c,p.rx*push,p.rz*push);
     if(c.latV<0)c.latV*=-.2;c.hitT=Math.max(c.hitT||0,.5);}}}
  projectPlayer();}
-function contactPlayer(dt){contact(dt||1/60);aldershotTyresSolid(dt||1/60);projectPlayer();}
+/* .117 Sheffield yellow brick curb bump/scrub (Richard; Gemini
+   design checked above). Wheel-based, not a wall: a wheel centre
+   (lon +-1.45, lat +-0.95) entering the curb band
+   [-HALF_W-0.22,-HALF_W] gives one tiny suspension heave/roll
+   impulse, a capped left-side drag yaw and a small speed scrub;
+   while a wheel stays in the band a gentle scrub rate applies.
+   No positional push-out, no inward-velocity removal, no trap —
+   cars cross onto the infield and recross freely (0.35s cooldown
+   stops chatter). Remote cars skipped, owner-authoritative. */
+function sheffieldCurb(dt){
+ if(!TRACK||TRACK.id!=='sheffield')return;
+ const lo=-HALF_W-.22,hi=-HALF_W;
+ for(const c of cars){if(c.remote)continue;
+  const psi=c===player?player.psi:c.psi;
+  const cosP=Math.cos(psi),sinP=Math.sin(psi);
+  let onCurb=false;
+  for(const lon of[1.45,-1.45])for(const lat of[-.95,.95]){
+   const wx=c.x+lat*cosP-lon*sinP;
+   if(wx>=lo&&wx<=hi){onCurb=true;break;}}
+  c.curbCool=Math.max(0,(c.curbCool||0)-dt);
+  const speed=Math.abs(c===player?player.v:c.v);
+  if(onCurb&&speed>2){
+   const scrub=Math.exp(-.07*dt); // gentle rate while riding the bricks
+   if(c===player){player.vx*=scrub;player.vz*=scrub;player.v=Math.hypot(player.vx,player.vz);}
+   else c.v*=scrub;
+   if(!c.onCurb&&c.curbCool<=0){
+    c.curbCool=.35;
+    const k=clamp(speed/24,.25,1);
+    if(c.susp){c.susp.heaveV+=.22*k;c.susp.rollV+=.10*k;} // tiny bump, left wheels
+    if(c===player){const f=.994-.004*k;player.vx*=f;player.vz*=f;
+     player.v=Math.hypot(player.vx,player.vz);
+     player.yawRate=clamp(player.yawRate+.012*k,-2.4,2.4); // left-side drag
+     if(speed>7)SFX.thud(.55*k);}
+    else{c.v*=.994-.004*k;c.omega=clamp(c.omega+.012*k,-2.4,2.4);
+     if(c.latV<0)c.latV*=.92;}}} // crossing scrub, never reversed/trapped
+  c.onCurb=onCurb;}}
+function contactPlayer(dt){contact(dt||1/60);aldershotTyresSolid(dt||1/60);sheffieldCurb(dt||1/60);projectPlayer();}
 /* --- Multiple cameras + replay (Gemini-built, Brit-Max checked/fixed) --- */
 /* .56 Chase Close/Far (Gemini-built, Brit-Max checked): single Chase
    split into Close (tighter/lower) and Far (pack view); other views
