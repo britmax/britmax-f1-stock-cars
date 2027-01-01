@@ -299,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.133</div>
+<div id="buildStamp" draggable="false">.134</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -397,7 +397,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.133 — Original CC car default: “Brisca F1 Stockcar (work in progress)” by richtrueman, Creative Commons Attribution';
+const BUILD='V8SR demo build 2026-12-28.134 — Number 7 run-down wooden bleachers all around, battle-scarred concrete barricade fencing (original lite; Sketchfab reference had no licence/download)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -479,7 +479,7 @@ const TRACKS={
     downloaded/copied here; barriers are original procedural code.
     CCW, no inner wall. */
  number7:{id:'number7',name:'Number 7',surface:'tarmac',halfStraight:(364-2*Math.PI*29)/4,radius:29,halfW:8.25,bank:0,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:38,
-  desc:'Fictional public-road tarmac oval (364m), concrete barriers, counter-clockwise, no inner wall.'},
+  desc:'Fictional public-road tarmac oval (364m), battle-scarred concrete barricade fencing, run-down wooden bleachers all around, counter-clockwise, no inner wall.'},
  /* .113 renamed Wimbledon, old Wimbledon entry removed (Gemini briefed;
     internal id 'stadium' kept so bowl features and saved selections survive,
     saved 'wimbledon' migrates to 'stadium'). .76 Stadium Bowl (Gemini briefed; its lap maths 2*halfStraight,
@@ -1043,8 +1043,61 @@ function trackConcreteTexture(){
  img.src=CONCRETE_TRACK_IMG;
  return t;
 }
-function concreteTexture(){ // .74 weathered concrete for Number 7 barriers (original procedural)
- const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+function concreteTexture(battle=false){ // .74 weathered concrete; .134 Number 7 battle-scarred variant (original procedural)
+ const cv=document.createElement('canvas');cv.width=battle?512:256;cv.height=256;const g=cv.getContext('2d');
+ if(battle){ /* .134 Richard: worn, weathered, battle scarred. Sketchfab
+   'Concrete Barricade' by Joe-Wall checked: no licence, not
+   downloadable, 56,678 tris — exact asset NOT copied, original
+   lite texture/geometry in that type only. */
+  let seed=134;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  g.fillStyle='#8f9291';g.fillRect(0,0,512,256);
+  for(let i=0;i<16000;i++){g.fillStyle=['#7d8280','#9fa3a1','#6e7371','#b0b3ae','#5f6663','#a89f92'][i%6];
+   g.fillRect(rnd()*512,rnd()*256,2,2);}
+  for(let i=0;i<8;i++){ // faded red/white paint remnants, heavily chipped
+   g.fillStyle=i%2?'rgba(226,222,210,0.42)':'rgba(150,42,36,0.40)';
+   g.fillRect(i*64,18,64,42);
+   for(let k=0;k<90;k++){g.fillStyle='rgba(143,146,145,0.85)';
+    g.fillRect(i*64+rnd()*64,18+rnd()*42,2+rnd()*7,2+rnd()*5);}}
+  g.font='900 92px Arial';g.textAlign='center';g.fillStyle='rgba(238,234,220,0.20)';
+  g.fillText('7',256,158); // faded stencil, mostly worn away
+  for(let i=0;i<500;i++){g.fillStyle='rgba(143,146,145,0.8)';
+   g.fillRect(205+rnd()*105,78+rnd()*86,2+rnd()*6,2+rnd()*5);}
+  for(let i=0;i<34;i++){ // rust weeps from bolts/joints
+   const x=rnd()*512,y=30+rnd()*90;g.fillStyle='rgba(112,58,30,'+(0.16+rnd()*0.3)+')';
+   g.fillRect(x,y,2+rnd()*5,45+rnd()*130);
+   g.fillStyle='rgba(70,38,22,0.55)';g.beginPath();g.arc(x+2,y,3+rnd()*4,0,Math.PI*2);g.fill();}
+  for(let i=0;i<26;i++){ // weather stains
+   g.fillStyle='rgba(62,64,60,'+(0.10+rnd()*0.24)+')';
+   g.fillRect(rnd()*512,rnd()*70,3+rnd()*8,100+rnd()*150);}
+  g.lineCap='round';
+  for(let i=0;i<22;i++){ // tyre scuffs at bumper height
+   g.strokeStyle='rgba(24,22,20,'+(0.28+rnd()*0.42)+')';g.lineWidth=5+rnd()*13;
+   const x=rnd()*512,y=118+rnd()*92;g.beginPath();g.moveTo(x,y);
+   g.quadraticCurveTo(x+45+rnd()*90,y-14+rnd()*28,x+95+rnd()*150,y-8+rnd()*20);g.stroke();}
+  for(let i=0;i<15;i++){ // impact star cracks with pale chipped centres
+   const x=30+rnd()*452,y=55+rnd()*150;
+   g.fillStyle='rgba(198,200,194,0.75)';g.beginPath();
+   g.arc(x,y,4+rnd()*9,0,Math.PI*2);g.fill();
+   g.strokeStyle='rgba(42,43,42,0.72)';g.lineWidth=1.4;
+   for(let k=0;k<8;k++){const a=k/8*Math.PI*2+rnd()*.5;g.beginPath();g.moveTo(x,y);
+    g.lineTo(x+Math.cos(a)*(22+rnd()*55),y+Math.sin(a)*(16+rnd()*42));g.stroke();}}
+  for(let i=0;i<30;i++){let x=rnd()*512,y=rnd()*120; // long cracks
+   g.strokeStyle='rgba(48,50,49,0.62)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);
+   for(let k=0;k<7;k++){x+=(rnd()-.5)*34;y+=13+rnd()*24;g.lineTo(x,y);}g.stroke();}
+  for(let i=0;i<70;i++){ // exposed aggregate / spalls
+   g.fillStyle=['rgba(92,88,80,0.65)','rgba(176,172,160,0.6)','rgba(70,72,68,0.6)'][i%3];
+   g.beginPath();g.ellipse(rnd()*512,40+rnd()*200,3+rnd()*13,2+rnd()*7,rnd()*3,0,Math.PI*2);g.fill();}
+  for(let i=0;i<46;i++){ // moss and grime at base
+   g.fillStyle='rgba(66,84,48,'+(0.18+rnd()*0.34)+')';
+   g.beginPath();g.ellipse(rnd()*512,218+rnd()*34,10+rnd()*34,5+rnd()*13,0,0,Math.PI*2);g.fill();}
+  g.fillStyle='rgba(48,46,40,0.42)';g.fillRect(0,228,512,28);
+  g.fillStyle='rgba(255,255,255,0.10)';g.fillRect(0,0,512,5);
+  const bt=new THREE.CanvasTexture(cv);
+  bt.wrapS=bt.wrapT=THREE.RepeatWrapping;bt.repeat.set(1,1);
+  bt.colorSpace=THREE.SRGBColorSpace;
+  bt.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  return bt;}
+
  g.fillStyle='#9aa0a3';g.fillRect(0,0,256,256);
  for(let i=0;i<9000;i++){
   g.fillStyle=['#878d90','#a8adb0','#7c8285','#b4b8ba','#6f7477'][i%5];
@@ -1313,18 +1366,32 @@ function buildWorld(){
   prof.lineTo(0.14,0.92);prof.lineTo(-0.14,0.92);prof.lineTo(-0.20,0.42);prof.closePath();
   const bGeo=new THREE.ExtrudeGeometry(prof,{steps:1,depth:segLen,bevelEnabled:false});
   bGeo.translate(0,0,-segLen/2);bGeo.rotateY(Math.PI/2); // length along local X
-  const bTex=concreteTexture();
+  const bTex=concreteTexture(TRACK.id==='number7'); // .134 battle-scarred Number 7 only; MudBowl unchanged
   const barriers=new THREE.InstancedMesh(bGeo,new THREE.MeshStandardMaterial({
    map:bTex,bumpMap:bTex,bumpScale:0.02,roughness:0.92,metalness:0.02}),count);
   barriers.castShadow=true;barriers.receiveShadow=true;
   for(let i=0;i<count;i++){const tp=trackPoint((i+0.5)*spacing,HALF_W+0.94); // inner face HALF_W+0.62, outside fence clamp +0.56
-   dummy.position.set(tp.px,tp.y,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+   const battle=TRACK.id==='number7',h1=((i*37)%13)/12,h2=((i*53)%11)/10;
+   dummy.position.set(tp.px,tp.y+(battle?-0.015*h1:0),tp.pz);
+   dummy.rotation.set(battle?(h1-.5)*0.022:0,tp.angle+Math.PI/2+(battle?(h2-.5)*0.02:0),battle?(h2-.5)*0.018:0);
    dummy.updateMatrix();barriers.setMatrixAt(i,dummy.matrix);
-   const v=0.88+((i*37)%10)*0.025; // per-segment concrete variation, every 7th warm-tinted
-   barriers.setColorAt(i,i%7===6?col.setRGB(v,v*0.92,v*0.72):col.setRGB(v,v,v*1.01));}
+   const v=battle?0.72+h1*0.34:0.88+((i*37)%10)*0.025; // .134 scarred segments vary hard; MudBowl as before
+   barriers.setColorAt(i,battle?(i%9===4?col.setRGB(v,v*0.86,v*0.68):i%11===7?col.setRGB(v*0.82,v*0.9,v*0.8):col.setRGB(v,v*0.99,v*0.96)):(i%7===6?col.setRGB(v,v*0.92,v*0.72):col.setRGB(v,v,v*1.01)));}
   barriers.instanceMatrix.needsUpdate=true;
   if(barriers.instanceColor)barriers.instanceColor.needsUpdate=true;
   world.add(barriers);
+  if(TRACK.id==='number7'){ // .134 rusty connector plates, some bent/missing
+   const plates=new THREE.InstancedMesh(new THREE.BoxGeometry(.34,.2,.05),
+    new THREE.MeshStandardMaterial({color:0x6e3d24,roughness:.82,metalness:.35}),count);
+   plates.castShadow=true;let pn=0;
+   for(let i=0;i<count;i++){if(i%7===3)continue; // missing plate
+    const tp=trackPoint(i*spacing,HALF_W+0.60);
+    dummy.position.set(tp.px,tp.y+0.72,tp.pz);
+    dummy.rotation.set(((i*29)%7-3)*0.03,tp.angle+Math.PI/2,((i*41)%7-3)*0.05);
+    dummy.scale.setScalar(1);dummy.updateMatrix();plates.setMatrixAt(pn++,dummy.matrix);
+    const v=.65+((i*31)%10)*.05;plates.setColorAt(pn-1,col.setRGB(v,v*.72,v*.5));}
+   plates.count=pn;plates.instanceMatrix.needsUpdate=true;
+   if(plates.instanceColor)plates.instanceColor.needsUpdate=true;world.add(plates);}
   if(TRACK.id==='number7'){ // centre road dashes, Number 7 only (not MudBowl dirt)
   const dashCount=Math.floor(LAP/6);
   const dashes=new THREE.InstancedMesh(new THREE.BoxGeometry(2.4,0.03,0.18),
@@ -1578,7 +1645,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'){
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'){ // .134 no grandstand, bleachers all around
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -1628,6 +1695,114 @@ function buildWorld(){
    spots.push({x,y:1.15+t*.95,z:-6+t*1.5+.05,ry:Math.PI});}
   posedCrowd(g,spots);world.add(g);};
  woodBleachers(1);woodBleachers(-1);}
+ if(TRACK.id==='number7'){ /* .134 Richard: wooden bleachers ALL
+   around, as run down as possible. Gemini briefed; its front
+   lateral +1.8 (through boards/floods/tow), 2.4m toy height,
+   146-segment count and 3-draw-call crowd claim rejected,
+   director constants integrated. Ring front lateral HALF_W+15.5
+   clear of boards +4.2, flood poles +9, outside tow +11.5;
+   7 rows stepping outward to +24.3, instanced planks/posts/
+   rails/weeds/rubble (5 draw calls) + sparse posed crowd.
+   Broken/missing/sagging/patched planks, leaning posts, whole
+   collapsed bays, rusty bent rails, weeds and rubble. */
+  let seed=13407;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  const bays=Math.round(LAP/6),bayLen=LAP/bays,rows=7;
+  const collapsed=new Set();for(let i=0;i<bays;i++)if(i%13===7||i%29===18)collapsed.add(i);
+  const dummy=new THREE.Object3D(),col=new THREE.Color();dummy.rotation.order='YXZ';
+  const woodTex=(()=>{const cv=document.createElement('canvas');cv.width=256;cv.height=64;
+   const g=cv.getContext('2d');g.fillStyle='#7a6a55';g.fillRect(0,0,256,64);
+   for(let i=0;i<90;i++){g.strokeStyle=i%3?'rgba(62,50,38,0.5)':'rgba(168,152,128,0.45)';
+    g.lineWidth=1+rnd()*2;const y=rnd()*64;g.beginPath();g.moveTo(0,y);
+    g.bezierCurveTo(70,y+(rnd()-.5)*7,180,y+(rnd()-.5)*7,256,y+(rnd()-.5)*5);g.stroke();}
+   for(let i=0;i<12;i++){const x=rnd()*256,y=rnd()*64;
+    g.strokeStyle='rgba(48,38,28,0.75)';g.beginPath();g.ellipse(x,y,4+rnd()*7,2+rnd()*3,0,0,Math.PI*2);g.stroke();}
+   for(let i=0;i<500;i++){g.fillStyle=rnd()<.5?'rgba(40,34,26,0.35)':'rgba(190,176,150,0.28)';
+    g.fillRect(rnd()*256,rnd()*64,2,1);}
+   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;
+   t.colorSpace=THREE.SRGBColorSpace;return t;})();
+  const plankMat=new THREE.MeshStandardMaterial({map:woodTex,roughness:.94,metalness:0});
+  const maxPlanks=bays*rows*3;
+  const planks=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),plankMat,maxPlanks);
+  planks.castShadow=true;planks.receiveShadow=true;let pn=0;
+  const woodCols=[0x8a7a63,0x77664f,0x99876b,0x66573f,0xa08b6d,0x5d5040,0xb09a76,0x746552];
+  const paintCols=[0x7a3a34,0x3f5a68,0x4c6348,0x8a7a3a]; // faded paint remnants
+  const addPlank=(s,lat,y,thick,depth,sag,lean)=>{
+   const tp=trackPoint(s,lat),tp2=trackPoint(s+bayLen,lat);
+   const len=Math.hypot(tp2.px-tp.px,tp2.pz-tp.pz)*0.985;
+   dummy.position.set(tp.px,tp.y+y,tp.pz);
+   dummy.rotation.set(lean,tp.angle+Math.PI/2,sag);
+   dummy.scale.set(len,thick,depth);dummy.updateMatrix();
+   planks.setMatrixAt(pn,dummy.matrix);
+   const c=rnd()<0.10?paintCols[Math.floor(rnd()*paintCols.length)]:woodCols[Math.floor(rnd()*woodCols.length)];
+   const v=.72+rnd()*.42;col.set(c).multiplyScalar(v);planks.setColorAt(pn,col);pn++;};
+  for(let b=0;b<bays;b++){const s=(b+.5)*bayLen,dead=collapsed.has(b);
+   for(let r=0;r<rows;r++){
+    const lat=HALF_W+16.1+r*1.32,y=1.05+r*0.92;
+    const missP=dead?(r>2?0.92:0.45):0.05+r*0.018;
+    if(rnd()>missP)addPlank(s,lat,y,.13,.58,(rnd()-.5)*(dead?.16:.07),(rnd()-.5)*.05); // seat
+    if(rnd()>missP+.04)addPlank(s,lat-.52,y-.46,.11,.72,(rnd()-.5)*.06,(rnd()-.5)*.04); // foot board
+    if(rnd()>missP+.10)addPlank(s,lat+.42,y+.42,.11,.30,(rnd()-.5)*.09,(rnd()-.5)*.10); // back plank
+   }}
+  planks.count=pn;planks.instanceMatrix.needsUpdate=true;
+  if(planks.instanceColor)planks.instanceColor.needsUpdate=true;world.add(planks);
+  const posts=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
+   new THREE.MeshStandardMaterial({map:woodTex,color:0x8a7c68,roughness:.95}),bays*5);
+  posts.castShadow=true;posts.receiveShadow=true;let qn=0;
+  for(let b=0;b<bays;b++){const s=b*bayLen,dead=collapsed.has(b);
+   [[HALF_W+15.7,1.5],[HALF_W+19.6,4.1],[HALF_W+23.9,6.9]].forEach(([lat,h])=>{
+    if(rnd()<0.06)return;const tp=trackPoint(s,lat);
+    dummy.position.set(tp.px,tp.y+h/2-(dead?.35:0),tp.pz);
+    dummy.rotation.set((rnd()-.5)*(dead?.22:.09),tp.angle+Math.PI/2,(rnd()-.5)*(dead?.25:.10));
+    dummy.scale.set(.20,h,.20);dummy.updateMatrix();posts.setMatrixAt(qn,dummy.matrix);
+    const v=.62+rnd()*.4;posts.setColorAt(qn,col.setRGB(v,v*.92,v*.8));qn++;});
+   // diagonal brace, many missing
+   if(rnd()>0.42){const tp=trackPoint(s,HALF_W+19.8);
+    dummy.position.set(tp.px,tp.y+2.7,tp.pz);
+    dummy.rotation.set(.72+(rnd()-.5)*.18,tp.angle+Math.PI/2,(rnd()-.5)*.12);
+    dummy.scale.set(.15,7.6,.15);dummy.updateMatrix();posts.setMatrixAt(qn,dummy.matrix);
+    const v=.6+rnd()*.35;posts.setColorAt(qn,col.setRGB(v,v*.9,v*.78));qn++;}}
+  posts.count=qn;posts.instanceMatrix.needsUpdate=true;
+  if(posts.instanceColor)posts.instanceColor.needsUpdate=true;world.add(posts);
+  const rails=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
+   new THREE.MeshStandardMaterial({color:0x74503a,roughness:.78,metalness:.45}),bays*3);
+  rails.castShadow=true;let rn=0;
+  for(let b=0;b<bays;b++){const s=(b+.5)*bayLen;
+   [[HALF_W+15.55,2.05],[HALF_W+15.55,1.45],[HALF_W+24.45,7.65]].forEach(([lat,y])=>{
+    if(rnd()<0.20)return; // bent away / missing rail lengths
+    const tp=trackPoint(s,lat),tp2=trackPoint(s+bayLen,lat);
+    const len=Math.hypot(tp2.px-tp.px,tp2.pz-tp.pz)*0.99;
+    dummy.position.set(tp.px,tp.y+y+(rnd()-.5)*.14,tp.pz);
+    dummy.rotation.set((rnd()-.5)*.10,tp.angle+Math.PI/2,(rnd()-.5)*.13);
+    dummy.scale.set(len,.07,.07);dummy.updateMatrix();rails.setMatrixAt(rn,dummy.matrix);
+    const v=.6+rnd()*.55;rails.setColorAt(rn,col.setRGB(v,v*.68,v*.48));rn++;});}
+  rails.count=rn;rails.instanceMatrix.needsUpdate=true;
+  if(rails.instanceColor)rails.instanceColor.needsUpdate=true;world.add(rails);
+  const weeds=new THREE.InstancedMesh(new THREE.ConeGeometry(.32,.85,6),
+   new THREE.MeshStandardMaterial({color:0x4c6038,roughness:.95}),260);
+  let wn=0;for(let i=0;i<260;i++){const s=rnd()*LAP,lat=HALF_W+14.8+rnd()*10.5;
+   const tp=trackPoint(s,lat);dummy.position.set(tp.px,tp.y+.32,tp.pz);
+   dummy.rotation.set((rnd()-.5)*.45,rnd()*Math.PI,(rnd()-.5)*.45);
+   dummy.scale.set(.7+rnd()*1.3,.6+rnd()*1.5,.7+rnd()*1.3);dummy.updateMatrix();
+   weeds.setMatrixAt(wn,dummy.matrix);
+   const v=.65+rnd()*.6;weeds.setColorAt(wn,col.setRGB(v*.75,v,v*.55));wn++;}
+  weeds.count=wn;weeds.instanceMatrix.needsUpdate=true;
+  if(weeds.instanceColor)weeds.instanceColor.needsUpdate=true;world.add(weeds);
+  const rubble=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),
+   new THREE.MeshStandardMaterial({color:0x7d7a72,roughness:.96}),180);
+  let un=0;for(let i=0;i<180;i++){const s=rnd()*LAP,lat=HALF_W+14.6+rnd()*10.8;
+   const tp=trackPoint(s,lat);dummy.position.set(tp.px,tp.y+.10,tp.pz);
+   dummy.rotation.set(rnd()*.7,rnd()*Math.PI,rnd()*.7);
+   dummy.scale.set(.25+rnd()*.9,.14+rnd()*.35,.2+rnd()*.7);dummy.updateMatrix();
+   rubble.setMatrixAt(un,dummy.matrix);
+   const v=.55+rnd()*.55;rubble.setColorAt(un,col.setRGB(v,v*.97,v*.9));un++;}
+  rubble.count=un;rubble.instanceMatrix.needsUpdate=true;rubble.receiveShadow=true;
+  if(rubble.instanceColor)rubble.instanceColor.needsUpdate=true;world.add(rubble);
+  const spots=[]; // sparse crowd, none in collapsed bays
+  for(let i=0;i<190;i++){const b=Math.floor(rnd()*bays);if(collapsed.has(b))continue;
+   const r=1+Math.floor(rnd()*5),s=(b+rnd())*bayLen,lat=HALF_W+16.1+r*1.32;
+   const tp=trackPoint(s,lat);
+   spots.push({x:tp.px,y:tp.y+1.12+r*0.92,z:tp.pz,ry:Math.atan2(-tp.rx,-tp.rz)});}
+  posedCrowd(world,spots);}
  if(TRACK.id==='hednesford'){ // second covered grandstand, opposite straight (grass-bank bowl venue)
   const stand2=box(Math.min(84,standW),12,9,0x353b42,0,6,RADIUS+HALF_W+24);stand2.castShadow=true;stand2.receiveShadow=true;world.add(stand2);
   const roof2=box(Math.min(84,standW)+4,1,12,0x525a66,0,12.4,RADIUS+HALF_W+24);roof2.castShadow=true;world.add(roof2);
