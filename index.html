@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.149</div>
+<div id="buildStamp" draggable="false">.150</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -409,7 +409,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.149 — Mallory Park no grandstand, high home-straight embankment, footbridge over start/finish to paddocks, many more floodlight towers (Gemini design briefed, its truncated snippet/wrong fence laterals/fewer standard towers/16 SpotLights rejected, director constants integrated)';
+const BUILD='V8SR demo build 2026-12-28.150 — Mallory Park infield pit lane/pit row visible entry/exit inaccessible invisible wall, back-straight Armco and infamous large pond (Gemini design briefed, its pre-start pit/centreline tapers/wall inside lane/Armco through run-off/pond inside run-off rejected, director constants integrated)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -843,7 +843,7 @@ const TRACKS={
     dShape governs the racing line. x extents -303.0..358.0. */
  mallorypark:{id:'mallorypark',name:'Mallory Park',surface:'tarmac',halfStraight:208.0069401696,radius:150,halfW:9,bank:.03,grip:6.45,yawGrip:3.42,aiCurve:36,aiStraight:40,
   dShape:{h:208.0069401696,rEast:150,rWest:95},lap:1609,
-  desc:'Egg-shaped mile tarmac oval (1609m), wide grass run-offs and stacked tyre walls on the straights, gravel traps and tyre walls on the corners, high embankment and footbridge over start/finish on home straight, no grandstand, counter-clockwise, no inner wall.'},
+  desc:'Egg-shaped mile tarmac oval (1609m), wide grass run-offs and stacked tyre walls on the straights, gravel traps and tyre walls on the corners, high embankment and footbridge over start/finish on home straight, infield pit lane and pit row (entry/exit visible, inaccessible), large pond behind Armco on back straight, no grandstand, counter-clockwise, no inner wall.'},
  tring:{id:'tring',name:'Tring',surface:'shale',halfStraight:(315-2*Math.PI*24)/4,radius:24,halfW:8,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:21,aiStraight:34,
   desc:'Compact shale oval (modelled 315m), grass banks, counter-clockwise, no inner wall.'},
  wembley:{id:'wembley',name:'Wembley',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
@@ -1020,6 +1020,13 @@ function malloryCornerFactor(s){if(!TRACK||TRACK.id!=='mallorypark')return 0;
  const bend=(b0,b1)=>ss((d-(b0-35))/70)*ss(((b1+35)-d)/70);
  return Math.max(bend(T,T+cEast),bend(2*T+cEast,LAP));}
 function malloryWallFace(s){return HALF_W+18+6*malloryCornerFactor(s);}
+/* .150 Mallory pit invisible wall (Richard: pit row visible,
+   entry/exit seen but inaccessible behind invisible wall).
+   Centre clamp -8.7 (car side at pit-wall line -10) only
+   s70..360 home straight; release slide, no trap, infield
+   open elsewhere. */
+function malloryPitWallAt(s){if(!TRACK||TRACK.id!=='mallorypark')return false;
+ const d=((s%LAP)+LAP)%LAP;return d>=70&&d<=360?-8.7:false;}
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x6b7f92);scene.fog=new THREE.Fog(0x6b7f92,220,520);
@@ -1340,7 +1347,7 @@ function buildWorld(){
   scene.remove(worldGroup);}
  const world=new THREE.Group();worldGroup=world;builtTrackId=TRACK.id;scene.add(world);
  const groundW=Math.max(420,2*(HALF_STRAIGHT+RADIUS+HALF_W+42)),
-  groundD=Math.max(300,2*(RADIUS+HALF_W+42)); /* .120 ground covers 1000m Baarlo */
+  groundD=Math.max(TRACK.id==='mallorypark'?560:300,2*(RADIUS+HALF_W+42)); /* .120 ground covers 1000m Baarlo */
  const groundTex=groundTexture('#485934','#384726');
  groundTex.repeat.set(48*groundW/420,34*groundD/300);
  const groundGeo=new THREE.PlaneGeometry(groundW,groundD,TRACK.hill?64:1,1);
@@ -3011,6 +3018,110 @@ function buildWorld(){
       wi++;});}
     wall.count=wi;wall.instanceMatrix.needsUpdate=true;
     if(wall.instanceColor)wall.instanceColor.needsUpdate=true;world.add(wall);}
+   /* .150 pit lane + pond (Richard; Gemini design briefed, its
+      s60..170 pre-start pit, tapers to centreline, pit wall
+      inside lane, Armco lat+12 through run-off and pond inside
+      run-off rejected — director constants integrated).
+      Pit asphalt s70..360, entry taper 70..95, main lane
+      lat -17..-10.6, exit taper 330..360; low pit wall lat
+      -10.1 s95..330; garages lat -24 avoiding bridge paddock
+      s190..245; invisible wall physics malloryPitWallAt. */
+   {const pitTex=tarmacTexture(1/9,false,1/9),pos=[],uv=[],idx=[],N=58;
+    const inner=s=>s<95?-10.6-6.4*(s-70)/25:s>330?-17+6.4*(s-330)/30:-17;
+    for(let i=0;i<=N;i++){const s=70+i/N*290,a=trackPoint(s,inner(s)),b=trackPoint(s,-10.6);
+     pos.push(a.px,a.y+.015,a.pz,b.px,b.y+.015,b.pz);uv.push(s/9,inner(s)/9,s/9,-10.6/9);}
+    for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:pitTex,roughness:.9}));
+    m.receiveShadow=true;world.add(m);
+    // white pit lines + box markings
+    const lineMat=new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.8});
+    [[-11.1,95,330],[-16.5,95,330]].forEach(([lat,s0,s1])=>{
+     const lp=[],li=[],M=24;
+     for(let i=0;i<=M;i++){const s=s0+i/M*(s1-s0),a=trackPoint(s,lat-.12),b=trackPoint(s,lat+.12);
+      lp.push(a.px,a.y+.03,a.pz,b.px,b.y+.03,b.pz);}
+     for(let i=0;i<M;i++){const a=i*2;li.push(a,a+1,a+2,a+1,a+3,a+2);}
+     const lg=new THREE.BufferGeometry();
+     lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));lg.setIndex(li);lg.computeVertexNormals();
+     world.add(new THREE.Mesh(lg,lineMat));});
+    for(let s=105;s<=325;s+=20){const tp=trackPoint(s,-13.8);
+     const mark=box(.25,.02,5.4,0xf2c200,tp.px,tp.y+.035,tp.pz);mark.rotation.y=tp.angle;world.add(mark);}
+    // low pit wall with entry/exit gaps
+    const wallSegs=47,wall=new THREE.InstancedMesh(new THREE.BoxGeometry(5,.85,.45),
+     new THREE.MeshStandardMaterial({color:0xb8bcc0,roughness:.85}),wallSegs);
+    wall.castShadow=true;wall.receiveShadow=true;
+    for(let i=0;i<wallSegs;i++){const tp=trackPoint(97.5+i*5,-10.1);
+     dummy.position.set(tp.px,tp.y+.42,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+     dummy.scale.setScalar(1);dummy.updateMatrix();wall.setMatrixAt(i,dummy.matrix);}
+    wall.instanceMatrix.needsUpdate=true;world.add(wall);
+    // garages / pit row, gap for footbridge paddock
+    const garageCols=[0x2456a6,0xb03028,0xe8e4da,0x2e6b4f,0xf2c200,0x33363b];
+    let gi=0;
+    for(let s=108;s<=322;s+=17.5){if(s>188&&s<248)continue;
+     const tp=trackPoint(s,-24),grp=new THREE.Group();
+     grp.position.set(tp.px,tp.y,tp.pz);grp.rotation.y=tp.angle-Math.PI/2;
+     const body=box(15,4.6,7,garageCols[gi%6],0,2.3,0);body.castShadow=true;grp.add(body);
+     grp.add(box(15.6,.3,7.6,0x2e333a,0,4.75,0));
+     grp.add(box(11,3.2,.18,0x191b1e,0,1.7,3.6));
+     grp.add(box(15,.7,.18,0xf2f2ea,0,4.05,3.62));
+     const canopy=box(13,.18,4.6,garageCols[(gi+2)%6],0,3.35,5.6);canopy.castShadow=true;grp.add(canopy);
+     [[-6,3.7],[6,3.7],[-6,7.4],[6,7.4]].forEach(([x,z])=>grp.add(box(.16,3.35,.16,0x8a939e,x,1.67,z)));
+     world.add(grp);gi++;}
+    const spots=[];
+    for(let i=0;i<64;i++){const s=100+Math.random()*225;if(s>190&&s<246)continue;
+     const tp=trackPoint(s,-18.6-Math.random()*1.6);
+     spots.push({x:tp.px,y:tp.y,z:tp.pz,ry:tp.angle+Math.PI/2,stand:true});}
+    posedCrowd(world,spots);
+    // entry/exit cones + signs
+    const cones=new THREE.InstancedMesh(new THREE.ConeGeometry(.32,.75,8),
+     new THREE.MeshStandardMaterial({color:0xe86a17,roughness:.8}),16);
+    let ci=0;[72,80,88,96,324,334,344,354].forEach(s=>{[-10.4,-15.5].forEach(lat=>{
+     const tp=trackPoint(s,lat);dummy.position.set(tp.px,tp.y+.37,tp.pz);
+     dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();
+     cones.setMatrixAt(ci++,dummy.matrix);});});
+    cones.instanceMatrix.needsUpdate=true;world.add(cones);
+    const ps=trackPoint(82,-19);sign('PIT ENTRY','#111111','#f2c200',ps.px,ps.y+3.4,ps.pz,ps.angle+Math.PI/2,26);
+    const px=trackPoint(345,-19);sign('PIT EXIT','#111111','#f2c200',px.px,px.y+3.4,px.pz,px.angle+Math.PI/2,24);}
+   /* .150 back-straight Armco + infamous pond: Armco lat+36
+      s950..1310 behind tyre wall/catch fence, pond ellipse
+      centre s1130 lat+80, 270x72m, reeds and trees. */
+   {const armco=new THREE.InstancedMesh(new THREE.BoxGeometry(6,.62,.16),
+     new THREE.MeshStandardMaterial({color:0x9aa4ac,roughness:.45,metalness:.65}),60);
+    armco.castShadow=true;
+    for(let i=0;i<60;i++){const tp=trackPoint(953+i*6,36);
+     dummy.position.set(tp.px,tp.y+.62,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+     dummy.scale.setScalar(1);dummy.updateMatrix();armco.setMatrixAt(i,dummy.matrix);}
+    armco.instanceMatrix.needsUpdate=true;world.add(armco);
+    const posts=new THREE.InstancedMesh(new THREE.BoxGeometry(.22,.95,.22),
+     new THREE.MeshStandardMaterial({color:0x6b7078,roughness:.6,metalness:.4}),61);
+    for(let i=0;i<61;i++){const tp=trackPoint(950+i*6,36.35);
+     dummy.position.set(tp.px,tp.y+.47,tp.pz);dummy.rotation.set(0,tp.angle,0);
+     dummy.scale.setScalar(1);dummy.updateMatrix();posts.setMatrixAt(i,dummy.matrix);}
+    posts.instanceMatrix.needsUpdate=true;world.add(posts);
+    const pc=trackPoint(1130,80),pond=new THREE.Group();
+    pond.position.set(pc.px,pc.y,pc.pz);pond.rotation.y=pc.angle-Math.PI/2;
+    const bank=new THREE.Mesh(new THREE.CircleGeometry(1,48),
+     new THREE.MeshStandardMaterial({color:0x5d6b3a,roughness:1}));
+    bank.rotation.x=-Math.PI/2;bank.scale.set(142,40,1);bank.position.y=-.04;bank.receiveShadow=true;pond.add(bank);
+    const water=new THREE.Mesh(new THREE.CircleGeometry(1,48),
+     new THREE.MeshStandardMaterial({color:0x1d4e63,roughness:.18,metalness:.35}));
+    water.rotation.x=-Math.PI/2;water.scale.set(135,34,1);water.position.y=.02;water.receiveShadow=true;pond.add(water);
+    const reeds=new THREE.InstancedMesh(new THREE.ConeGeometry(.55,2.6,6),
+     new THREE.MeshStandardMaterial({color:0x6b7d35,roughness:1,flatShading:true}),180);
+    for(let i=0;i<180;i++){const a=i/180*Math.PI*2,r=.92+((i*37)%10)*.012;
+     dummy.position.set(Math.cos(a)*135*r,1.1,Math.sin(a)*34*r);
+     dummy.rotation.set(((i*13)%10-5)*.02,0,((i*17)%10-5)*.02);
+     dummy.scale.setScalar(.8+((i*29)%10)*.07);dummy.updateMatrix();reeds.setMatrixAt(i,dummy.matrix);}
+    reeds.instanceMatrix.needsUpdate=true;pond.add(reeds);
+    for(let i=0;i<26;i++){const a=i/26*Math.PI*2,x=Math.cos(a)*148,z=Math.sin(a)*43;
+     if(z<0&&Math.abs(x)<120)continue; // keep track-side view open
+     const trunk=box(.5,4.5,.5,0x4a3826,x,2.25,z);pond.add(trunk);
+     const crown=new THREE.Mesh(new THREE.ConeGeometry(3.4,8,7),
+      new THREE.MeshStandardMaterial({color:i%2?0x2e4d2a:0x3d6034,roughness:1,flatShading:true}));
+     crown.position.set(x,8,z);crown.castShadow=true;pond.add(crown);}
+    world.add(pond);}
    catchFence(0x2e6b4f,'rgba(190,230,205,0.95)',0,null,HALF_W+25.5);}
   if(id==='tring'){bank(1,3.2,0x4d6338);bank(-1,3.2,0x4d6338);
    catchFence(0x3a4048,'rgba(205,214,221,0.95)');
@@ -4130,7 +4241,7 @@ function gamepadInput(){if(!inputAllowed('pad'))return{steer:0,gas:0,brake:0};
   brake:Math.max(gp.buttons[6]?.value||0,gp.buttons[2]?.pressed?1:0)};}
 function engineRpm(c){return clamp(1000+Math.abs(c.v)/42*5800,1000,6800);} // single throttle: revs follow speed, no gear steps
 function advance(c,dt){const ds=c.v*Math.cos(c.psi)*dt;c.s+=ds;c.total+=ds;c.x+=c.v*Math.sin(c.psi)*dt;
- const ig=infieldGuardAt(c.s),minX=ig===false?-HALF_W-11:ig;
+ const ig=infieldGuardAt(c.s),pw=malloryPitWallAt(c.s),minX=pw!==false?pw:ig===false?-HALF_W-11:ig;
  // Fence slide/release (Gemini spec, checked): position clamp + deflect nose
  // inward only. NO speed multiplication per frame — that held cars on plate.
  if(c.x>HALF_W-.9){c.x=HALF_W-.9;if(c.psi>0)c.psi*=-.15;if(c.latV>2.5){c.v*=Math.exp(-.10);c.latV*=.2;}} // .114 slide/release, no fence trap
@@ -4170,6 +4281,13 @@ function fencePlayer(p){ // steel plate outside; segmented infield guard on two 
   if(inward>0){player.vx+=p.rx*inward;player.vz+=p.rz*inward;
    if(inward>1.2)SFX.clang(inward);
    if(inward>3){player.yawRate*=.85;msg('Inner Armco! Slide along it, steer away.');}}
+  projectPlayer();return;}
+ const pw=malloryPitWallAt(player.s); // .150 invisible pit wall
+ if(pw!==false&&player.x<pw){const push=pw-player.x;
+  player.px+=p.rx*push;player.pz+=p.rz*push;
+  const inward=-(player.vx*p.rx+player.vz*p.rz);
+  if(inward>0){player.vx+=p.rx*inward;player.vz+=p.rz*inward;
+   if(inward>3){player.yawRate*=.9;msg('Pit lane closed — invisible wall.');}}
   projectPlayer();return;}
  const ig=infieldGuardAt(player.s);
  if(ig!==false&&player.x<ig){const push=Math.min(.45,ig-player.x);
@@ -4305,8 +4423,8 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.hitT>0)c.hitT-=dt;const hit=c.hitT>0; // .70 hit AI stays disturbed, cannot instantly recover and re-hit
  c.psi-=c.omega*dt;c.omega*=Math.exp(-(hit?1.7:2.2)*dt); // .136 AI yaw damping matches player impact decay
  if(Math.abs(c.psi)>.45)c.v*=Math.exp(-1.8*dt); // sideways scrub
- const igAI=infieldGuardAt(c.s),minXAI=TRACK.innerArmco?-HALF_W+.9:igAI===false?-HALF_W-11:igAI;
- c.x=clamp(c.x+c.latV*dt,(TRACK.innerArmco||igAI===false)?minXAI:Math.min(minXAI,c.x+.35),HALF_W-.9);
+ const igAI=infieldGuardAt(c.s),pwAI=malloryPitWallAt(c.s),minXAI=pwAI!==false?pwAI:TRACK.innerArmco?-HALF_W+.9:igAI===false?-HALF_W-11:igAI;
+ c.x=clamp(c.x+c.latV*dt,(TRACK.innerArmco||igAI===false||pwAI!==false)?minXAI:Math.min(minXAI,c.x+.35),HALF_W-.9);
  if((TRACK.innerArmco||igAI!==false)&&c.x<=minXAI&&c.latV<0)c.latV*=-.2;
  c.latV*=Math.exp(-(hit?1.0:2.0)*dt); // .114 displacement persists, matches player slide decay
  if(TRACK.id==='sheffield'&&phase==='racing'&&!hit&&c.x<-6.15)
@@ -4342,7 +4460,7 @@ function moveCarWorld(c,dx,dz){ // returns unapplied lateral metres (fence clamp
  if(c===player){c.px+=dx;c.pz+=dz;return 0;}
  const p=trackPoint(c.s,0),dTotal=dx*p.tx+dz*p.tz,dLat=dx*p.rx+dz*p.rz;
  c.total+=dTotal;const wantX=c.x+dLat;
- const igMC=infieldGuardAt(c.s),minXMC=TRACK.innerArmco?-HALF_W+.9:igMC===false?-HALF_W-11:igMC;
+ const igMC=infieldGuardAt(c.s),pwMC=malloryPitWallAt(c.s),minXMC=pwMC!==false?pwMC:TRACK.innerArmco?-HALF_W+.9:igMC===false?-HALF_W-11:igMC;
  c.x=clamp(wantX,(TRACK.innerArmco||igMC===false)?minXMC:Math.min(minXMC,c.x+.35),HALF_W-.9);syncS(c);
  return wantX-c.x;} // >0 means fence stopped outward move
 function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0); // .41 heading != velocity
