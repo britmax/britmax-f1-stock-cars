@@ -322,7 +322,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <details class="menuSection">
 <summary>Settings</summary>
 <div class="settingsGrid">
-<button id="assistBtn">PACE ASSIST: ON</button><button id="controllerBtn">CONTROLLER: AUTO</button>
+<button id="assistBtn">PACE ASSIST: OFF</button><button id="controllerBtn">CONTROLLER: AUTO</button>
 <button id="soundBtn">SOUND: 70%</button><button id="steerBtn">STEER: BUTTONS</button>
 <button id="tiltCalBtn" style="display:none">CALIBRATE TILT</button>
 </div>
@@ -409,7 +409,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.154 — Sheffield post-and-wire fence: former railroad rail posts, thick wire strands, mesh, muddy banners replacing white rail; flat D preserved (Gemini briefed; its ribbon wires/sign banners rejected, director constants integrated)';
+const BUILD='V8SR demo build 2026-12-28.155 — Sheffield horizontal wires removed altogether (railroad rail posts, mesh, muddy banners, catch fence remain); no game takeover: pace assist OFF by default and only nudges while you hold the accelerator, a stationary car is never driven or steered by the game (Gemini briefed; its invented anchors rejected, director constants integrated)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -467,7 +467,7 @@ const TRACKS={
     Lite, shale, CCW, no inner wall. */
  sheffield:{id:'sheffield',name:'Sheffield',surface:'shale',halfStraight:47.4587,radius:27,halfW:8,bank:0,grip:5.2,yawGrip:3.05,aiCurve:21,aiStraight:36,
   dShape:{h:47.4587145333,rEast:33,rWest:21},lap:361,
-  desc:'Flat loose shale D-shaped oval (361m), NOT banked, wide east bend, tight west bend, yellow brick curb, post-and-wire fence of former railroad rail posts with thick wires, mesh and muddy banners, buildings behind back straight, counter-clockwise, no inner wall.'},
+  desc:'Flat loose shale D-shaped oval (361m), NOT banked, wide east bend, tight west bend, yellow brick curb, fence of former railroad rail posts with mesh and muddy banners (horizontal wires removed), buildings behind back straight, counter-clockwise, no inner wall.'},
  northampton:{id:'northampton',name:'Northampton',surface:'shale',halfStraight:(396-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
   desc:'Loose shale oval (396m), red and white solid fence with catch fencing above, uncovered grandstand on back straight, counter-clockwise, no inner wall.'},
  /* .65 Brandon, renamed .106 Coventry Bees Super Speedway
@@ -2778,12 +2778,12 @@ function buildWorld(){
    r.receiveShadow=true;world.add(r);};
   if(id==='sheffield'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    /* .154 Richard photo: post-and-wire fence, posts are former
-      railroad rail pieces, thick metal wire, mesh, muddy banners.
-      Flat D preserved. Gemini briefed; ribbon wires/sign banners/
-      modified catchFence rejected, director constants integrated.
-      Rail-profile posts (flange/web/head) lateral HALF_W+.82,
-      inner face ~+.71 clear of clamp +.56; wires segmented
-      cylinders; lower chainlink behind wires; catch fence above
+      railroad rail pieces, mesh, muddy banners. Flat D preserved.
+      .155 Richard: horizontal wires came out of the fence in the
+      wrong direction — removed altogether for now (wires + top
+      pipe deleted, not re-aimed). Rail-profile posts
+      (flange/web/head) lateral HALF_W+.82, inner face ~+.71 clear
+      of clamp +.56; lower chainlink mesh; catch fence above
       retained. White rail/concrete wall/white posts removed. */
    {const dummy=new THREE.Object3D(),col=new THREE.Color(),postN=96,spacing=LAP/postN;
     const rust=new THREE.MeshStandardMaterial({roughness:.88,metalness:.45});
@@ -2801,18 +2801,8 @@ function buildWorld(){
      const v=.3+((i*41)%10)*.035;web.setColorAt(i,col.setRGB(v,v*.52,v*.3));
      dummy.position.set(tp.px-tp.rx*.1,tp.y+1.02,tp.pz-tp.rz*.1);dummy.updateMatrix();head.setMatrixAt(i,dummy.matrix);
      head.setColorAt(i,col.setRGB(v*1.15,v*.62,v*.36));}
-    const wireMat=new THREE.MeshStandardMaterial({color:0x4c4238,roughness:.5,metalness:.75});
-    const wires=new THREE.InstancedMesh(new THREE.CylinderGeometry(.023,.023,spacing+.05,6),wireMat,postN*3);
-    const pipe=new THREE.InstancedMesh(new THREE.CylinderGeometry(.042,.042,spacing+.05,8),
-     new THREE.MeshStandardMaterial({color:0x8a7a68,roughness:.55,metalness:.6}),postN);
-    wires.castShadow=pipe.castShadow=true;
-    for(let i=0;i<postN;i++){const tp=trackPoint((i+.5)*spacing,HALF_W+.8);
-     [.55,1.05,1.55].forEach((wy,k)=>{dummy.position.set(tp.px,tp.y+wy,tp.pz);
-      dummy.rotation.set(0,tp.angle,Math.PI/2);dummy.scale.set(1,1,1);dummy.updateMatrix();
-      wires.setMatrixAt(i*3+k,dummy.matrix);});
-     dummy.position.set(tp.px,tp.y+1.98,tp.pz);dummy.rotation.set(0,tp.angle,Math.PI/2);
-     dummy.updateMatrix();pipe.setMatrixAt(i,dummy.matrix);}
-    // lower chainlink mesh behind wires y .12-1.92
+    // .155 horizontal wires + top pipe removed altogether (Richard)
+    // lower chainlink mesh y .12-1.92
     const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');
     g.clearRect(0,0,128,128);g.strokeStyle='rgba(120,110,95,0.95)';g.lineWidth=4;
     for(let k=-128;k<=256;k+=28){g.beginPath();g.moveTo(k,0);g.lineTo(k+128,128);g.stroke();
@@ -2843,7 +2833,7 @@ function buildWorld(){
       dummy.rotation.set(((i*31)%5-2)*.02,tp.angle+Math.PI/2,((i*47)%5-2)*.025);
       dummy.scale.set(1,1,1);dummy.updateMatrix();banners.setMatrixAt(i,dummy.matrix);}
      banners.instanceMatrix.needsUpdate=true;world.add(banners);});
-    [flange,web,head,wires,pipe].forEach(m=>{m.instanceMatrix.needsUpdate=true;
+    [flange,web,head].forEach(m=>{m.instanceMatrix.needsUpdate=true;
      if(m.instanceColor)m.instanceColor.needsUpdate=true;world.add(m);});}
    const apron=ribbon(-HALF_W-2.4,-HALF_W-.22,
     new THREE.MeshStandardMaterial({color:0x9a968c,roughness:.9}),.012);
@@ -3827,7 +3817,7 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;return g;}
 
 let TOTAL_LAPS=16,FIELD=20;const NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215,228,239,247,255,263,271,284,296,303,315,329,337,345,353,361,374,382,390,398,406,418,426,434,442,455,463,477,515];
-let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
+let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=false,assistPause=0;
 const keys={};
 
 /* --- Sound FX (Gemini-built, Brit-Max checked/fixed: volume load order,
@@ -4303,7 +4293,7 @@ function setupRace(cfg){
  finishSeq++;player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';
  try{applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}
  camSnap=true;camYawSm=null;phaseTimer=42;formationT=0;formStartGap=formEndGap=formGap=PACK_ROW_GAP;formMin=18;lastFormSec=-1;
- setFlag('green','FORMATION — ROLLING START');msg((currentRace.title||'Race')+' — '+TOTAL_LAPS+' laps'+(currentRace.grid==='closed'?', closed grid':'')+'. Rolling start, pace assist gentle (T toggles).');}
+ setFlag('green','FORMATION — ROLLING START');const ab=document.getElementById('assistBtn');if(ab)ab.textContent='PACE ASSIST: '+(assistEnabled?'ON':'OFF');msg((currentRace.title||'Race')+' — '+TOTAL_LAPS+' laps'+(currentRace.grid==='closed'?', closed grid':'')+'. Rolling start, pace assist '+(assistEnabled?'on — only while you hold the accelerator':'off')+' (T toggles). Your car is never driven for you.');}
 let currentStatus='FORMATION';
 function setFlag(f,label){flag=f;
  if(f==='yellow')currentStatus='YELLOW';
@@ -4401,6 +4391,11 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();
  if(KEYMAP[k]&&inputAllowed('keyboard')){setLastInput('keyboard');keys[KEYMAP[k]]=true;e.preventDefault();}
  if(k==='t')toggleAssist();if(k==='m')SFX.cycle();});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(KEYMAP[k])keys[KEYMAP[k]]=false;});
+/* .155 stuck-key guard: losing focus/hiding the tab clears every
+   held key, so the car cannot keep driving itself on refocus. */
+const clearHeldKeys=()=>{keys.up=false;keys.down=false;keys.left=false;keys.right=false;keys.hand=false;};
+addEventListener('blur',clearHeldKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearHeldKeys();});
 document.querySelectorAll('.touch button').forEach(b=>{const k=b.dataset.k,held=new Set();
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(!inputAllowed('touch'))return;setLastInput('touch');
   try{b.setPointerCapture(e.pointerId);}catch(_){}
@@ -4511,11 +4506,13 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
    yawTarget+=-player.steerSm*gas*.06; // .136 gentler power oversteer
   if(hand&&spd>2&&fSpeed>0)yawTarget+=-player.steerSm*.32; // .136 handbrake flick, catchable               // handbrake flick
   const slotLane=player.formLane??(player.slot%2?formLaneHalf():-formLaneHalf());
-  const offSlot=Math.abs(player.x-slotLane)>2.2||player.x<-HALF_W+1.2;
-  if(phase==='formation'&&Math.abs(steerIn)<.05&&assistPause<=0&&(assistEnabled||offSlot)&&fSpeed>-.2){
-   // Lane recovery (Gemini sign was inverted; checked: x>slot needs yaw+ = left).
-   // Safety recovery runs even with pace assist OFF when off slot/infield, so
-   // green never strands the player on the infield. Steering input overrides.
+  if(phase==='formation'&&assistEnabled&&gas>.05&&brake<.05&&fSpeed>2&&Math.abs(steerIn)<.05&&assistPause<=0){
+   // .155 NO TAKEOVER (Richard): lane recovery is opt-in pace assist
+   // only, and only while the player holds the accelerator and is
+   // already moving. The old offSlot bypass steered the car even
+   // with assist OFF; a stationary/no-throttle car is never steered
+   // by the game. Off slot/infield: green is held and the player
+   // steers back (or resets) — no teleport, no lost place.
    const tp0=trackPoint(player.s,0),tp1=trackPoint(player.s+8,0);
    yawTarget+=wrapAngle(tp1.angle-tp0.angle)/8*Math.max(0,fSpeed) // steer round bend with track
     +clamp((player.x-slotLane)*.30+player.psi*.8,-.85,.85);}
@@ -4542,8 +4539,9 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   const revDrive=-brake*8.0*Math.max(0,1-Math.max(0,-fSpeed)/9.5);
   if(phase==='formation'){
    accel=fSpeed>.6?drive-brakePower*0.9:fSpeed<-.6?revDrive+gas*16:drive+revDrive;
-   if(assistEnabled&&assistPause<=0&&gas<.05&&brake<.05&&fSpeed>=-.6)
-    accel+=.41+clamp((formationTarget(player)-fSpeed)*3,-6,6);
+   if(assistEnabled&&assistPause<=0&&gas>.05&&brake<.05&&fSpeed>2){
+    const paceDiff=formationTarget(player)-fSpeed; // .155 positive nudge only, never game braking
+    if(paceDiff>0)accel+=Math.min(2.5,paceDiff*1.2);}
   }
   else if(flag==='yellow'&&phase==='racing'){accel=throttleTaper*4-brakePower;if(fSpeed>2.24)accel-=10;}
   else accel=fSpeed>.6?drive-brakePower:fSpeed<-.6?revDrive+gas*16:drive+revDrive;
@@ -5159,7 +5157,7 @@ function restartRace(){hideResetBar();if(paused)togglePause();setupRace(currentR
 function hideResetBar(){document.getElementById('resetBar').classList.remove('on');}
 function toggleAssist(){assistEnabled=!assistEnabled;assistPause=0;
  document.getElementById('assistBtn').textContent='PACE ASSIST: '+(assistEnabled?'ON':'OFF');
- msg('Pace assist '+(assistEnabled?'ON — gentle nudge only, your pedals always win':'OFF — full manual')); }
+ msg('Pace assist '+(assistEnabled?'ON — only nudges while you hold the accelerator; never drives a stationary car':'OFF — full manual, the game never drives your car')); }
 function wireReset(){document.getElementById('controllerBtn').onclick=cycleController;
  document.getElementById('cController').onchange=e=>setControllerType(e.target.value);
  syncControllerUI();document.getElementById('assistBtn').onclick=toggleAssist;document.getElementById('resetBtn').onclick=()=>{
