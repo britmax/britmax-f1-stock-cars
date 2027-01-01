@@ -299,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.130</div>
+<div id="buildStamp" draggable="false">.131</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -396,7 +396,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.130 — BriSCA F1 low-poly tilted double wing (Total Craft style reference only, no licence/download; original lite model)';
+const BUILD='V8SR demo build 2026-12-28.131 — Swaffham blue and silver-white Armco with small rust patches';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -695,7 +695,7 @@ const TRACKS={
  newtongrange:{id:'newtongrange',name:'Newtongrange',surface:'tarmac',halfStraight:(340-2*Math.PI*27)/4,radius:27,halfW:8,bank:0,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
   desc:'Historic tarmac oval (modelled 340m) around the Victoria Park pitch, counter-clockwise, no inner wall.'},
  swaffham:{id:'swaffham',name:'Swaffham Raceway',surface:'tarmac',halfStraight:(338-2*Math.PI*27)/4,radius:27,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:37,
-  desc:'Fast tarmac oval (338m), mesh fencing, grass viewing, counter-clockwise, no inner wall.'},
+  desc:'Fast tarmac oval (338m), blue and silver-white Armco with small rust patches, mesh fencing, grass viewing, disused dog ring, counter-clockwise, no inner wall.'},
  barford:{id:'barford',name:'Barford Raceway',surface:'tarmac',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:7.75,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
   desc:'Rural tarmac oval (modelled 300m), high grass banks, counter-clockwise, no inner wall.'},
  nuttscorner:{id:'nuttscorner',name:'Nutts Corner',surface:'tarmac',halfStraight:(360-2*Math.PI*29)/4,radius:29,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
@@ -1062,8 +1062,33 @@ function concreteTexture(){ // .74 weathered concrete for Number 7 barriers (ori
  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  return t;
 }
-function armcoTexture(brandon=false,northampton=false){
- const cv=document.createElement('canvas');cv.width=256;cv.height=256;const g=cv.getContext('2d');
+function armcoTexture(brandon=false,northampton=false,swaffham=false){
+ const cv=document.createElement('canvas');cv.width=swaffham?1024:256;cv.height=256;const g=cv.getContext('2d');
+ if(swaffham){ /* .131 Richard: blue and silver-white Armco, small rust patches.
+    1024px canvas = 8 alternating panels over a 14m repeat (UV scaled in
+    builder), so panels stay 1.75m and rust does not repeat every panel. */
+  for(let i=0;i<8;i++){g.fillStyle=i%2?'#d7dde3':'#1d4f91';g.fillRect(i*128,0,128,256);}
+  for(let i=0;i<900;i++){g.fillStyle=i%2?'rgba(255,255,255,0.07)':'rgba(0,0,0,0.10)';
+   g.fillRect(Math.random()*1024,0,1.5+Math.random()*3,256);}
+  [30,86,150,214].forEach(y=>{g.fillStyle='rgba(255,255,255,0.13)';g.fillRect(0,y,1024,7);
+   g.fillStyle='rgba(0,0,0,0.16)';g.fillRect(0,y+22,1024,9);});
+  for(let i=0;i<=8;i++){const x=i*128;g.fillStyle='rgba(0,0,0,0.35)';g.fillRect(x-3,0,7,256);
+   g.fillStyle='rgba(255,255,255,0.28)';g.fillRect(x+4,0,3,256);
+   for(let y=40;y<256;y+=58){g.fillStyle='#1f2226';g.beginPath();g.arc(x+12,y,4,0,Math.PI*2);g.fill();
+    g.fillStyle='#aab2bc';g.beginPath();g.arc(x+12,y-1,2,0,Math.PI*2);g.fill();}}
+  /* Small rust patches: deterministic spots, mostly low/near seams+bolts,
+     irregular layered ellipses + short drip, sparse across the 14m repeat. */
+  let seed=131;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  for(let i=0;i<16;i++){const seam=Math.floor(rnd()*8)*128,cx=seam+8+rnd()*112,
+    cy=120+rnd()*125,w=7+rnd()*20,h=4+rnd()*11;
+   for(let k=0;k<7;k++){g.fillStyle=['rgba(122,58,28,0.55)','rgba(160,82,36,0.45)','rgba(84,40,22,0.5)'][k%3];
+    g.beginPath();g.ellipse(cx+(rnd()-.5)*w,cy+(rnd()-.5)*h,w*(.25+rnd()*.4),h*(.25+rnd()*.4),rnd()*.8,0,Math.PI*2);g.fill();}
+   g.fillStyle='rgba(122,58,28,0.28)';g.fillRect(cx-1.5,cy,3,10+rnd()*26);}
+  for(let i=0;i<90;i++){g.fillStyle='rgba(65,50,35,'+(0.2+Math.random()*0.4)+')';
+   g.fillRect(Math.random()*1024,210+Math.random()*46,3+Math.random()*8,2+Math.random()*6);}
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
  if(northampton){g.fillStyle='#c1272d';g.fillRect(0,0,128,256);g.fillStyle='#f2f2ea';g.fillRect(128,0,128,256);}
  else if(brandon){g.fillStyle='#111214';g.fillRect(0,0,128,256);g.fillStyle='#f2c200';g.fillRect(128,0,128,256);}
  else{g.fillStyle='#858d96';g.fillRect(0,0,256,256);}
@@ -1330,14 +1355,15 @@ function buildWorld(){
    const a=i*rows+r,b=(i+1)*rows+r,c=i*rows+r+1,d=(i+1)*rows+r+1;
    idx.push(a,c,b,b,c,d);
   }
+  if(TRACK.id==='swaffham')for(let i=0;i<uv.length;i+=2)uv[i]*=0.25; // .131 14m texture repeat
   const armcoGeo=new THREE.BufferGeometry();
   armcoGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   armcoGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   armcoGeo.setIndex(idx);
   armcoGeo.computeVertexNormals();
-  const brandonArmco=TRACK.id==='brandon',northamptonArmco=TRACK.id==='northampton',standlakeWall=TRACK.id==='standlake',paintedArmco=brandonArmco||northamptonArmco; // .108 Northampton red/white; .128 Standlake black solid wall
+  const brandonArmco=TRACK.id==='brandon',northamptonArmco=TRACK.id==='northampton',swaffhamArmco=TRACK.id==='swaffham',standlakeWall=TRACK.id==='standlake',paintedArmco=brandonArmco||northamptonArmco||swaffhamArmco; // .108 Northampton red/white; .128 Standlake black; .131 Swaffham blue/silver-white+rust
   const armcoMesh=new THREE.Mesh(armcoGeo,new THREE.MeshStandardMaterial({
-   map:armcoTexture(brandonArmco,northamptonArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:0.85,roughness:paintedArmco?0.55:standlakeWall?0.72:0.45,side:THREE.DoubleSide})); // .128 black solid wall face
+   map:armcoTexture(brandonArmco,northamptonArmco,swaffhamArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:0.85,roughness:paintedArmco?0.55:standlakeWall?0.72:0.45,side:THREE.DoubleSide})); // .128 black solid wall face
   armcoMesh.castShadow=true;armcoMesh.receiveShadow=true;world.add(armcoMesh);
   const postCount=Math.floor(LAP/4);
   const postInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.18,1.15,0.18),
@@ -1350,7 +1376,7 @@ function buildWorld(){
    dummy.rotation.y=tp.angle+Math.PI/2;
    dummy.updateMatrix();
    postInst.setMatrixAt(i,dummy.matrix);
-   if(paintedArmco)postInst.setColorAt(i,new THREE.Color(northamptonArmco?(i%2?0xf2f2ea:0xc1272d):(i%2?0xf2c200:0x111214)));
+   if(paintedArmco)postInst.setColorAt(i,new THREE.Color(swaffhamArmco?(i%2?0xd7dde3:0x1d4f91):northamptonArmco?(i%2?0xf2f2ea:0xc1272d):(i%2?0xf2c200:0x111214)));
   }
   postInst.instanceMatrix.needsUpdate=true;
   if(paintedArmco&&postInst.instanceColor)postInst.instanceColor.needsUpdate=true;
@@ -1370,7 +1396,7 @@ function buildWorld(){
    dummy.updateMatrix();spacerInst.setMatrixAt(i,dummy.matrix);
    const fp=trackPoint((i/postCount)*LAP,HALF_W+0.92);
    dummy.position.set(fp.px,fp.y+0.57,fp.pz);dummy.updateMatrix();flangeInst.setMatrixAt(i,dummy.matrix);
-   if(paintedArmco)flangeInst.setColorAt(i,new THREE.Color(northamptonArmco?(i%2?0xf2f2ea:0xc1272d):(i%2?0xf2c200:0x111214)));
+   if(paintedArmco)flangeInst.setColorAt(i,new THREE.Color(swaffhamArmco?(i%2?0xd7dde3:0x1d4f91):northamptonArmco?(i%2?0xf2f2ea:0xc1272d):(i%2?0xf2c200:0x111214)));
    [0.44,0.88].forEach((by,k)=>{
     const bp=trackPoint((i/postCount)*LAP,HALF_W+0.58);
     dummy.position.set(bp.px,bp.y+by,bp.pz);dummy.updateMatrix();
@@ -1389,12 +1415,13 @@ function buildWorld(){
    capUv.push(s/3.5,0,s/3.5,1);
   }
   for(let i=0;i<N;i++){const a=i*2;capIdx.push(a,a+2,a+1,a+1,a+2,a+3);}
+  if(swaffhamArmco)for(let i=0;i<capUv.length;i+=2)capUv[i]*=0.25; // .131 match beam repeat
   const capGeo=new THREE.BufferGeometry();
   capGeo.setAttribute('position',new THREE.Float32BufferAttribute(capPos,3));
   capGeo.setAttribute('uv',new THREE.Float32BufferAttribute(capUv,2));
   capGeo.setIndex(capIdx);capGeo.computeVertexNormals();
   const capMesh=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({
-   map:armcoTexture(brandonArmco,northamptonArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:0.88,roughness:standlakeWall?0.72:0.38,side:THREE.DoubleSide}));
+   map:armcoTexture(brandonArmco,northamptonArmco,swaffhamArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:0.88,roughness:standlakeWall?0.72:0.38,side:THREE.DoubleSide}));
   capMesh.castShadow=true;world.add(capMesh);
   if(TRACK.innerArmco){ // .127 Angmering Armco wall INSIDE track, face at -HALF_W-0.56 (mirrors outer fence)
    const iN=Math.max(360,Math.round(LAP/2.2)),iRows=6,iPos=[],iUv=[],iIdx=[];
