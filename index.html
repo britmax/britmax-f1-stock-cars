@@ -299,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.128</div>
+<div id="buildStamp" draggable="false">.129</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -365,7 +365,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <details class="menuSection" open>
 <summary>Car</summary>
 <div id="creator">
-<label class="field fieldWide"><span>Car</span><select id="cCarStyle"><option value="original">Original car</option><option value="lite">Lite collage car — low poly</option></select></label>
+<label class="field fieldWide"><span>Car</span><select id="cCarStyle"><option value="vintage">Vintage racing car — for giggles</option><option value="original">Original car</option><option value="lite">Lite collage car — low poly</option></select></label>
 <label class="field fieldWide"><span>Grade wing</span><select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver (points champion)</option><option value="5">Gold (world champion)</option></select></label>
 <label class="field"><span>Shell / body — any colour, matt</span><input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label class="field"><span>Accent</span><input id="cAccent" type="color" value="#f4d35e"></label>
@@ -396,7 +396,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.128 — Standlake concrete, grey mesh, black wall';
+const BUILD='V8SR demo build 2026-12-28.129 — vintage racing car (inspired by SpatialNeglect @jeandiz, CC BY; original lite model)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -3005,6 +3005,132 @@ function makeLiteCar(colour,num,grade,opts={}){
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
  g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;
  g.userData.wingColour=wingColour;g.userData.carStyle='lite';g.userData.livery=livery;return g;}
+
+/* .129 vintage racing car (Gemini-built design, Brit-Max directed/checked:
+   Gemini proportion/spoke/merge/wheelPivot faults rejected, director
+   constants integrated). Richard sent Sketchfab "Vintage Racing Car" by
+   SpatialNeglect (@jeandiz), CC Attribution, 86k triangles — licence
+   permits use with credit, but exact file not used: 86k x 20 cars is too
+   heavy for phones. Original lite procedural 1920s GP car inspired in
+   spirit only; no geometry/textures copied. No roof wing: grade colour
+   on tail fin, number roundels and bonnet stripe. Same footprint,
+   performance and contact as every other car. */
+
+let _vintageSpokeTex=null;
+function vintageSpokeTexture(){if(_vintageSpokeTex)return _vintageSpokeTex;
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+ g.clearRect(0,0,256,256);g.strokeStyle='#c7ccd4';g.lineWidth=13;
+ g.beginPath();g.arc(128,128,112,0,Math.PI*2);g.stroke();
+ g.lineWidth=7;for(let i=0;i<12;i++){const a=i*Math.PI/6;
+  g.beginPath();g.moveTo(128,128);g.lineTo(128+Math.cos(a)*108,128+Math.sin(a)*108);g.stroke();}
+ g.fillStyle='#8a9099';g.beginPath();g.arc(128,128,26,0,Math.PI*2);g.fill();
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ _vintageSpokeTex=tex;return tex;}
+function makeVintageCar(colour,num,grade,opts={}){
+ const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e;
+ const g=new THREE.Group();
+ const cache=makeVintageCar.cache||(makeVintageCar.cache={geo:{},mat:{},tex:{}});
+ const M=(c,r=.85,m=.1)=>cache.mat[c+'/'+r+'/'+m]||(cache.mat[c+'/'+r+'/'+m]=
+  new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}));
+ const STEEL=0x565b61,CHROME=0xc7ccd4,DARK=0x14161a,LEATHER=0x4a2e1b;
+ const add=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);
+  m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
+ const B=(w,h,d,c,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const k='b'+w+','+h+','+d;
+  return add(cache.geo[k]||(cache.geo[k]=new THREE.BoxGeometry(w,h,d)),M(c),x,y,z,rx,ry,rz);};
+ const bar=(x1,y1,z1,x2,y2,z2,rad,c)=>{const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),
+  d=b.clone().sub(a),len=d.length(),k='c'+rad+','+len.toFixed(3);
+  const m=add(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(rad,rad,len,7)),M(c,.45,.8));
+  m.position.copy(a).add(b).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;};
+ const cylZ=(rTop,rBot,len,c,x,y,z,sx=1)=>{const k='z'+rTop+','+rBot+','+len;
+  const m=add(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(rTop,rBot,len,12)),M(c),x,y,z,Math.PI/2);
+  m.scale.x=sx;return m;};
+ /* chassis + cockpit tub, long bonnet, boat tail (front +Z) */
+ B(.95,.45,1.70,colour,0,.48,-.25);
+ B(.78,.10,.95,DARK,0,.72,-.30); /* cockpit opening */
+ cylZ(.34,.47,1.75,colour,0,.58,1.28,.84); /* bonnet tapers to grille */
+ cylZ(.46,.07,1.55,colour,0,.52,-1.62,.86); /* boat tail to a point */
+ B(.80,.98,.12,CHROME,0,.58,2.22); /* upright radiator shell */
+ B(.62,.80,.05,DARK,0,.56,2.29); /* grille core */
+ B(.16,.05,.10,CHROME,0,1.10,2.20); /* radiator cap */
+ B(.14,.03,1.65,wingColour,0,.99,1.30,-.07); /* grade stripe on bonnet */
+ B(.86,.04,.09,LEATHER,0,.94,.82,-.05); /* bonnet strap */
+ [-.48,.48].forEach(x=>{bar(x,.62,2.05,x*1.15,.78,2.12,.02,STEEL);
+  const lamp=add(cache.geo.vlamp||(cache.geo.vlamp=new THREE.SphereGeometry(.10,10,8)),M(CHROME,.25,.9),x*1.15,.80,2.14);});
+ /* windscreen, steering wheel, driver */
+ const glass=add(cache.geo.vglass||(cache.geo.vglass=new THREE.BoxGeometry(.72,.32,.03)),
+  cache.mat.vglass||(cache.mat.vglass=new THREE.MeshStandardMaterial({color:0x9fd4e8,transparent:true,opacity:.45,roughness:.15,metalness:.1})),
+  0,.92,.22,-.22);
+ const sw=add(cache.geo.vsw||(cache.geo.vsw=new THREE.TorusGeometry(.23,.028,7,18)),M(DARK,.7),0,.88,.02,-.9);
+ bar(0,.72,.18,0,.86,.04,.025,STEEL);
+ B(.62,.52,.38,LEATHER,0,.78,-.42); /* torso */
+ B(.80,.20,.32,LEATHER,0,1.00,-.42); /* shoulders */
+ [-.34,.34].forEach(x=>bar(x,.98,-.40,x*.45,.86,.00,.07,LEATHER)); /* arms to wheel */
+ const helmet=add(cache.geo.vhelm||(cache.geo.vhelm=new THREE.SphereGeometry(.24,12,10)),M(accent,.55),0,1.24,-.42);
+ B(.38,.11,.08,DARK,0,1.27,-.20); /* goggles */
+ B(.30,.16,.06,0xd9a37e,0,1.10,-.21); /* face */
+ /* grade tail fin + headrest, fuel cap */
+ B(.05,.42,.95,wingColour,0,.92,-1.28,-.10);
+ cylZ(.20,.26,.55,wingColour,0,.82,-.78,.8);
+ const cap=add(cache.geo.vcap||(cache.geo.vcap=new THREE.CylinderGeometry(.07,.07,.06,10)),M(CHROME,.3,.9),0,.84,-1.55);
+ /* external exhaust, right side inside wheel line */
+ bar(.58,.42,-1.15,.58,.42,1.18,.055,CHROME);
+ [.35,.70,1.05].forEach(z=>bar(.34,.52,z,.58,.42,z,.035,CHROME));
+ bar(.58,.42,-1.15,.58,.50,-1.42,.06,DARK);
+ /* exposed axles + leaf springs */
+ bar(-.88,.46,1.55,.88,.46,1.55,.04,STEEL);
+ bar(-.88,.54,-1.45,.88,.54,-1.45,.045,STEEL);
+ [-.45,.45].forEach(x=>{B(.09,.05,.95,STEEL,x,.34,1.55);B(.09,.05,.95,STEEL,x,.40,-1.45);
+  bar(x,.40,1.15,x,.58,.75,.03,STEEL);bar(x,.46,-1.05,x,.60,-.70,.03,STEEL);});
+ /* number roundels: grade background, correct both sides, rear plate */
+ const numKey='vn/'+num+'/'+wingColour;
+ const numTex=cache.tex[numKey]||(cache.tex[numKey]=numberTexture(num,'#'+new THREE.Color(wingColour).getHexString()));
+ const numMat=new THREE.MeshStandardMaterial({map:numTex,roughness:.9,metalness:0});
+ const roundel=cache.geo.vround||(cache.geo.vround=new THREE.PlaneGeometry(.68,.62));
+ [[-.485,-Math.PI/2],[.485,Math.PI/2]].forEach(([x,rot])=>{
+  const pl=new THREE.Mesh(roundel,numMat);pl.position.set(x,.52,-.42);pl.rotation.y=rot;g.add(pl);});
+ B(.66,.66,.06,wingColour,0,.62,-2.18);
+ const rear=new THREE.Mesh(roundel,numMat);rear.position.set(0,.62,-2.22);rear.rotation.y=Math.PI;g.add(rear);
+ /* thin spoked wheels: steer pivot + spin group, spokes in YZ plane */
+ const wheels=[],wheelPivots=[];
+ [[-.88,1.55,.46,.22,1],[.88,1.55,.46,.22,1],[-.88,-1.45,.54,.26,0],[.88,-1.45,.54,.26,0]]
+ .forEach(([x,z,r,w,front])=>{
+  const steerPivot=new THREE.Group();steerPivot.position.set(x,r,z);g.add(steerPivot);
+  const spinGroup=new THREE.Group();steerPivot.add(spinGroup);
+  const tk='vt'+r+','+w;
+  const tyre=new THREE.Mesh(cache.geo[tk]||(cache.geo[tk]=new THREE.CylinderGeometry(r,r,w,16)),
+   cache.mat.vtyre||(cache.mat.vtyre=new THREE.MeshStandardMaterial({map:tyreTreadTexture(),roughness:.96,metalness:0})));
+  tyre.rotation.z=Math.PI/2;tyre.castShadow=true;spinGroup.add(tyre);
+  const dk='vd'+r;
+  const disc=new THREE.Mesh(cache.geo[dk]||(cache.geo[dk]=new THREE.CircleGeometry(r*.80,18)),
+   cache.mat.vspoke||(cache.mat.vspoke=new THREE.MeshStandardMaterial({map:vintageSpokeTexture(),
+    transparent:true,alphaTest:.35,roughness:.4,metalness:.7,side:THREE.DoubleSide})));
+  disc.position.x=Math.sign(x)*(w/2-.005);disc.rotation.y=Math.sign(x)*Math.PI/2;spinGroup.add(disc);
+  const hub=new THREE.Mesh(cache.geo['vh'+r]||(cache.geo['vh'+r]=new THREE.CylinderGeometry(r*.17,r*.17,w+.06,10)),M(CHROME,.3,.9));
+  hub.rotation.z=Math.PI/2;spinGroup.add(hub);
+  wheelPivots.push({steer:steerPivot,spin:spinGroup,r,front});wheels.push(spinGroup);});
+ /* merge static untextured direct meshes by material (lite budget) */
+ {const buckets=new Map();
+  for(const child of [...g.children]){if(!(child instanceof THREE.Mesh)||child===glass||
+   Array.isArray(child.material)||!child.geometry.attributes||child.material.map)continue;
+   child.updateMatrix();const geo=child.geometry.clone().applyMatrix4(child.matrix);
+   let b=buckets.get(child.material);
+   if(!b){b={pos:[],norm:[],uv:[],idx:[],off:0};buckets.set(child.material,b);}
+   b.pos.push(...geo.attributes.position.array);b.norm.push(...geo.attributes.normal.array);
+   if(geo.attributes.uv)b.uv.push(...geo.attributes.uv.array);
+   const idx=geo.index?geo.index.array:[...Array(geo.attributes.position.count).keys()];
+   for(const i of idx)b.idx.push(i+b.off);b.off+=geo.attributes.position.count;g.remove(child);}
+  for(const [material,b] of buckets){const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));
+   geo.setAttribute('normal',new THREE.Float32BufferAttribute(b.norm,3));
+   if(b.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
+   geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);
+   msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
+ g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
+ g.userData={wheels,wheelPivots,colour,grade,wingColour,carStyle:'vintage'};
+ return g;}
+
 let TOTAL_LAPS=16,FIELD=20;const NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215,228,239,247,255,263,271,284,296,303,315,329,337,345,353,361,374,382,390,398,406,418,426,434,442,455,463,477,515];
 let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=true,assistPause=0;
 const keys={};
@@ -3176,11 +3302,12 @@ function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_
  document.getElementById('cSteerSens').oninput=e=>setSteerSens(parseFloat(e.target.value));
  syncSteerUI();draw();})();
 const CREATOR_KEY='v8sr_creator_v1';
-let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none',carStyle:'original'};
+let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none',carStyle:'vintage'};
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace;delete creator.carType; // .83/.101 scrapped features purged
 if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
 if(creator.track==='wimbledon')creator.track='stadium'; // .113 old Wimbledon removed, Stadium Bowl renamed Wimbledon
 if(creator.track==='shulker8')creator.track='britmaxspeedbowl'; // .121 Shulker8 renamed BritMax Speedbowl
+try{if(!localStorage.getItem('v8sr_vintage129')){creator.carStyle='vintage';localStorage.setItem('v8sr_vintage129','1');}}catch(_){} // .129 vintage car instead, once; selector can switch back
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
 function markShellSwatch(){document.querySelectorAll('#shellSwatches button').forEach(b=>b.classList.toggle('on',b.dataset.colour===creator.body.toLowerCase()));}
@@ -3199,14 +3326,14 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
     buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);if(pt)pt.value=creator.track;};}}
  if(ptGo&&!ptGo.dataset.wired){ptGo.dataset.wired='1';ptGo.onclick=()=>{if(champ){document.getElementById('menu').style.display='none';restartRace();msg('Championship track is set by the calendar — current race restarted.');return;}if(pt){creator.track=pt.value;saveCreator();setTrack(creator.track);buildWorld();if(ct)ct.value=creator.track;}document.getElementById('menu').style.display='none';setupRace();msg('Track: '+TRACK.name+' — rolling start.');};}
  g.value=creator.grade;document.getElementById('cBody').value=creator.body;markShellSwatch();
- const cs=document.getElementById('cCarStyle');if(cs)cs.value=creator.carStyle==='lite'?'lite':'original';
+ const cs=document.getElementById('cCarStyle');if(cs)cs.value=['lite','vintage'].includes(creator.carStyle)?creator.carStyle:'original';
  const ca=document.getElementById('cAccent');if(ca&&creator.accent)ca.value=creator.accent;
  document.getElementById('cNum').value=creator.num;document.getElementById('cLivery').value=creator.livery;
  const cl=document.getElementById('cLivery');
  if(cs&&cl&&!cs.dataset.wired){cs.dataset.wired='1';
   cs.onchange=()=>{creator.carStyle=cs.value;
    if(cs.value==='lite'&&!LITE_LIVERIES.includes(cl.value))cl.value='collage';
-   if(cs.value==='original'&&LITE_LIVERIES.includes(cl.value))cl.value='stripes';
+   if(cs.value!=='lite'&&LITE_LIVERIES.includes(cl.value))cl.value='stripes';
    creator.livery=cl.value;saveCreator();};
   cl.onchange=()=>{if(LITE_LIVERIES.includes(cl.value))cs.value='lite';
    creator.carStyle=cs.value;creator.livery=cl.value;saveCreator();};}
@@ -3216,7 +3343,7 @@ function readCreatorUI(){creator={track:document.getElementById('cTrack').value,
  accent:document.getElementById('cAccent').value,
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
  livery:document.getElementById('cLivery').value,
- carStyle:document.getElementById('cCarStyle').value==='lite'?'lite':'original'};
+ carStyle:['lite','vintage'].includes(document.getElementById('cCarStyle').value)?document.getElementById('cCarStyle').value:'original'};
  if(LITE_LIVERIES.includes(creator.livery))creator.carStyle='lite';
  saveCreator();setTrack(creator.track);}
 
@@ -3229,7 +3356,7 @@ const liteTintCache=new Map();
 function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return false;
  const box=new THREE.Box3().setFromObject(src),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
  const scale=4.35/Math.max(size.z,.001); // front +Z, wing -Z; wheelbase ~2.9m
- cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied||mesh.userData.carStyle==='lite')return; /* .120 lite car separate: GLB swap must not mesh over it */
+ cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied||mesh.userData.carStyle==='lite'||mesh.userData.carStyle==='vintage')return; /* .120/.129 separate cars: GLB swap must not mesh over them */
   const lite=src.clone(true);lite.name='liteCar';
   const yScale=scale; // .101 original lite car height
   lite.scale.set(scale,yScale,scale);
@@ -3467,7 +3594,12 @@ function setupRace(cfg){
  entrants.forEach((di,slot)=>{const grade=grades[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
   let mesh;
-  if(creator.carStyle==='lite'){ /* .120 lite field: player choices + AI variants */
+  if(creator.carStyle==='vintage'){ /* .129 vintage field: player + AI, grade on fin/roundels */
+   mesh=di===0?makeVintageCar(colour,creator.num,grade,{
+     accent:parseInt(creator.accent.slice(1),16)})
+    :makeVintageCar(colour,driverNum(di),grade,{
+     accent:new THREE.Color().setHSL(((di*47+180)%360)/360,.75,.55).getHex()});}
+  else if(creator.carStyle==='lite'){ /* .120 lite field: player choices + AI variants */
    const aiAccent=new THREE.Color().setHSL(((di*47+180)%360)/360,.75,.55).getHex();
    mesh=di===0?makeLiteCar(colour,creator.num,grade,{
      accent:parseInt(creator.accent.slice(1),16),livery:creator.livery,seed:creator.num*131+7})
@@ -4488,7 +4620,7 @@ function cleanInfo(d){d=d||{};const hex=(v,f)=>/^#[0-9a-fA-F]{6}$/.test(v||'')?v
   grade:clamp(Math.round(+d.grade)||0,0,5),num:clamp(Math.round(+d.num)||7,1,999),
   body:hex(d.body,'#d7263d'),accent:hex(d.accent,'#f4d35e'),
   livery:LIVERIES.includes(d.livery)?d.livery:'none',
-  carStyle:d.carStyle==='lite'?'lite':'original'};}
+  carStyle:['lite','vintage'].includes(d.carStyle)?d.carStyle:'original'};}
 function myInfo(){/* read DOM directly: readCreatorUI() would setTrack()
    to my selected track even when joining a host on another track */
  return cleanInfo({name:nameEl.value,grade:+$('cGrade').value,num:+$('cNum').value,
@@ -4527,11 +4659,13 @@ function applySlots(){if(!cars.length)return false;
   const key=[r.carStyle,r.body,r.accent,r.num,r.grade,r.livery].join('|');
   if(car.mesh.userData.mpKey!==key){
    const colour=parseInt(r.body.slice(1),16),accent=parseInt(r.accent.slice(1),16);
-   const mesh=r.carStyle==='lite'
+   const mesh=r.carStyle==='vintage'
+    ?makeVintageCar(colour,r.num,r.grade,{accent})
+    :r.carStyle==='lite'
     ?makeLiteCar(colour,r.num,r.grade,{accent,livery:r.livery,seed:r.num*131+r.slot})
     :makeCar(colour,r.num,r.grade,{accent,livery:r.livery});
    mesh.userData.mpKey=key;scene.remove(car.mesh);car.mesh=mesh;scene.add(mesh);
-   if(r.carStyle!=='lite')rebuiltOriginal=true;}});
+   if(r.carStyle==='original')rebuiltOriginal=true;}});
  if(rebuiltOriginal){try{applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}}
  return true;}
 function startLocal(track){champ=null;if(track==='shulker8')track='britmaxspeedbowl';
