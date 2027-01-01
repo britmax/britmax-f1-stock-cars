@@ -299,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.129</div>
+<div id="buildStamp" draggable="false">.130</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -365,7 +365,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <details class="menuSection" open>
 <summary>Car</summary>
 <div id="creator">
-<label class="field fieldWide"><span>Car</span><select id="cCarStyle"><option value="vintage">Vintage racing car — for giggles</option><option value="original">Original car</option><option value="lite">Lite collage car — low poly</option></select></label>
+<label class="field fieldWide"><span>Car</span><select id="cCarStyle"><option value="brisca">BriSCA F1 low-poly — tilted double wing</option><option value="vintage">Vintage racing car — for giggles</option><option value="original">Original car</option><option value="lite">Lite collage car — low poly</option></select></label>
 <label class="field fieldWide"><span>Grade wing</span><select id="cGrade"><option value="0">White</option><option value="1">Yellow</option><option value="2">Blue</option><option value="3">Red</option><option value="4">Silver (points champion)</option><option value="5">Gold (world champion)</option></select></label>
 <label class="field"><span>Shell / body — any colour, matt</span><input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label class="field"><span>Accent</span><input id="cAccent" type="color" value="#f4d35e"></label>
@@ -396,7 +396,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.129 — vintage racing car (inspired by SpatialNeglect @jeandiz, CC BY; original lite model)';
+const BUILD='V8SR demo build 2026-12-28.130 — BriSCA F1 low-poly tilted double wing (Total Craft style reference only, no licence/download; original lite model)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -3128,7 +3128,151 @@ function makeVintageCar(colour,num,grade,opts={}){
    geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);
    msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
- g.userData={wheels,wheelPivots,colour,grade,wingColour,carStyle:'vintage'};
+ g.userData={wheels,wheelPivots,colour,grade,wingColour,carStyle:'brisca'};
+ return g;}
+
+/* .130 BriSCA F1 low-poly tilted double wing (Gemini-built design,
+   Brit-Max directed/checked: Gemini roof-grade colour, Matrix4
+   translation-overwrite, oversized cage/bonnet, small wing/numbers and
+   plain wheels rejected; director constants integrated). Richard sent
+   Sketchfab "BriSCA F1 British Stock Car v2 - Low Poly" by Total Craft
+   (@total_craft): page shows no CC licence and no free download (prior
+   check 13.9k tris, no CC/free/download), so exact file/geometry/
+   textures NOT copied. Original lite procedural car in that low-poly
+   tilted-double-wing spirit only. Grade colour on wing, roof body
+   colour, numbers both sides never mirrored, metallic wheels steer/
+   spin, matt shell, same footprint/performance/contact. */
+function makeBriscaV2Car(colour,num,grade,opts={}){
+ const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'stripes';
+ const g=new THREE.Group();
+ const cache=makeBriscaV2Car.cache||(makeBriscaV2Car.cache={geo:{},mat:{},tex:{}});
+ const M=(c,r=.85,m)=>{const mm=m===undefined?(r<.6?.8:.15):m;
+  return cache.mat[c+'/'+r+'/'+mm]||(cache.mat[c+'/'+r+'/'+mm]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:mm}));};
+ const P=c=>cache.mat['p'+c]||(cache.mat['p'+c]=new THREE.MeshStandardMaterial({color:c,roughness:.92,metalness:0})); /* matt shell */
+ const B=(w,h,d,c,x=0,y=0,z=0,rx=0,ry=0,rz=0,r=.85)=>{const k=w+','+h+','+d;
+  const m=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.BoxGeometry(w,h,d)),(c===colour||c===wingColour)?P(c):M(c,r));
+  m.position.set(x,y,z);m.rotation.set(rx,ry,rz);g.add(m);return m;};
+ const bar=(x1,y1,z1,x2,y2,z2,rad,c)=>{const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2),
+  d=b.clone().sub(a),len=d.length(),k='c'+rad+','+len.toFixed(3);
+  const m=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(rad,rad,len,7)),M(c,.45,.85));
+  m.position.copy(a).add(b).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m);return m;};
+ const STEEL=0x565b61,ALU=0xb9bfc7,DARK=0x111318;
+ /* chunky flat low-poly panels: front engine, central cab, integrated rear */
+ B(.98,.30,3.80,colour,0,.42,-.05);B(.86,.20,1.15,colour,0,.33,1.58,-.14);
+ B(1.24,.56,1.30,colour,0,.68,-1.41);B(1.00,.18,.98,colour,0,1.01,-1.56,-.20);
+ B(1.00,.30,.94,colour,0,.83,.56,.12);B(.90,.24,1.02,colour,0,.68,1.41,.18);
+ B(.74,.18,.72,colour,0,.54,1.95,.14);B(.20,.05,1.90,accent,0,.86,1.15,.15);
+ B(.72,.44,.12,DARK,0,.46,2.18);B(.54,.22,.58,DARK,0,1.00,.85);B(.60,.07,.64,STEEL,0,1.13,.85);
+ [-.59,.59].forEach(x=>B(.08,.62,3.30,colour,x,.57,-.20));
+ const sideTexKey='b2/'+num+'/'+colour+'/'+accent+'/'+livery;
+ const sideTex=cache.tex[sideTexKey]||(cache.tex[sideTexKey]=sideTexture(num,'#'+new THREE.Color(colour).getHexString(),'#'+new THREE.Color(accent).getHexString(),livery));
+ const sideMat=new THREE.MeshStandardMaterial({map:sideTex,roughness:.92,metalness:0});
+ [[-.635,-Math.PI/2],[.635,Math.PI/2]].forEach(([x,rot])=>{
+  const pl=new THREE.Mesh(cache.geo['b2side']||(cache.geo['b2side']=new THREE.PlaneGeometry(3.05,.62)),sideMat);
+  pl.position.set(x,.57,-.20);pl.rotation.y=rot;g.add(pl);}); /* number correct both sides */
+ B(1.06,.09,1.28,colour,0,1.48,-.45); /* roof body colour; grade on wing */
+ [-.48,.48].forEach(x=>{bar(x,.70,.10,x,1.52,-.02,.055,STEEL);bar(x,.70,-1.00,x,1.52,-.95,.055,STEEL);
+  bar(x,.75,.05,x,1.48,-.60,.04,STEEL);bar(x,.75,-.95,x,1.48,-.41,.04,STEEL);});
+ bar(-.48,1.50,-.02,.48,1.50,-.02,.055,STEEL);bar(-.48,1.50,-.95,.48,1.50,-.95,.055,STEEL);
+ bar(0,1.52,.05,0,1.52,-.95,.05,STEEL);
+ [-.48,.48].forEach(x=>{bar(x,1.52,.05,0,1.52,-.45,.045,STEEL);bar(x,1.52,-.95,0,1.52,-.45,.045,STEEL);}); /* 5-point cage */
+ const meshMat=cache.mat.b2mesh||(cache.mat.b2mesh=new THREE.MeshStandardMaterial({color:0x2b2f36,wireframe:true,transparent:true,opacity:.85,roughness:.5,metalness:.7}));
+ const screen=new THREE.Mesh(cache.geo['b2screen']||(cache.geo['b2screen']=new THREE.PlaneGeometry(.90,.80,9,6)),meshMat);
+ screen.position.set(0,1.14,.06);screen.rotation.x=-.18;g.add(screen);
+ [-.51,.51].forEach(x=>{const sm=new THREE.Mesh(cache.geo['b2sidescreen']||(cache.geo['b2sidescreen']=new THREE.PlaneGeometry(1.05,.74,8,5)),meshMat);
+  sm.position.set(x,1.14,-.45);sm.rotation.y=Math.PI/2;g.add(sm);});
+ [-.59,.59].forEach(x=>B(.08,.92,.72,colour,x,1.02,-1.05,.25));
+ B(.60,.74,.15,DARK,0,.94,-.82);B(.60,.15,.58,DARK,0,.62,-.56);B(.50,.58,.42,0x24304a,0,.92,-.56);
+ const helmet=new THREE.Mesh(cache.geo['b2helm']||(cache.geo['b2helm']=new THREE.SphereGeometry(.23,12,10)),P(accent));
+ helmet.position.set(0,1.18,-.56);g.add(helmet); /* inside cab, clear of roof */
+ const sw=new THREE.Mesh(cache.geo['b2sw']||(cache.geo['b2sw']=new THREE.TorusGeometry(.24,.035,7,18)),M(DARK,.7));
+ sw.position.set(0,.98,-.05);sw.rotation.x=-.56;g.add(sw);
+ /* ladder chassis, aluminium panels, bumpers, nerf rails, fenders */
+ [-.52,.52].forEach(x=>bar(x,.30,-1.9,x,.30,2.1,.055,STEEL));
+ [-1.8,-.9,0,.9,1.8].forEach(z=>bar(-.52,.30,z,.52,.30,z,.045,STEEL));
+ B(.76,.04,.98,ALU,0,.93,1.15,.15);
+ [-.67,.67].forEach(x=>B(.04,.44,.74,ALU,x,.93,-1.56));
+ [-1.20,1.20].forEach(x=>B(.09,.06,1.65,colour,x,.64,-.90));
+ B(2.41,.19,.10,STEEL,0,.41,2.41);B(2.41,.10,.09,STEEL,0,.71,2.41);
+ B(2.41,.19,.10,STEEL,0,.41,-2.41);B(2.41,.10,.09,STEEL,0,.71,-2.33);
+ [-1.10,-.56,0,.56,1.10].forEach(x=>{bar(x,.32,2.41,x,.75,2.41,.045,STEEL);bar(x,.32,-2.41,x,.75,-2.33,.045,STEEL);});
+ [-.95,.95].forEach(x=>{bar(x,.71,2.41,x*.56,.73,1.60,.045,STEEL);bar(x,.41,2.41,x*.56,.41,1.60,.045,STEEL);
+  bar(x,.71,-2.33,x*.56,.73,-1.70,.045,STEEL);bar(x,.41,-2.41,x*.56,.41,-1.70,.045,STEEL);});
+ bar(-.92,.41,1.45,.92,.41,1.45,.065,STEEL);bar(-.90,.48,-1.45,.90,.48,-1.45,.075,STEEL);
+ [-1.24,1.24].forEach(x=>{B(.08,.17,2.90,STEEL,x,.41,-.50);bar(x,.75,.95,x,.75,-1.95,.045,STEEL);
+  [-1.95,-1.0,0,.95].forEach(z=>bar(x,.41,z,x,.75,z,.04,STEEL));
+  bar(x,.45,-1.95,x*.60,.48,-1.60,.045,STEEL);bar(x,.45,.95,x*.62,.48,.70,.045,STEEL);});
+ B(1.34,.84,.13,colour,0,.68,-1.98);[-.68,.68].forEach(x=>B(.11,.84,.52,colour,x,.68,-1.80));
+ bar(.58,.70,1.0,.82,.30,.45,.04,STEEL);bar(.60,.62,.7,.82,.30,.45,.04,STEEL);
+ const exh=new THREE.Mesh(cache.geo['b2exh']||(cache.geo['b2exh']=new THREE.CylinderGeometry(.07,.07,1.9,10)),M(ALU,.3));
+ exh.rotation.x=Math.PI/2;exh.position.set(.82,.28,-.20);g.add(exh);
+ const muff=new THREE.Mesh(cache.geo['b2muff']||(cache.geo['b2muff']=new THREE.CylinderGeometry(.13,.13,.75,12)),M(ALU,.41));
+ muff.rotation.x=Math.PI/2;muff.position.set(.82,.28,-.80);g.add(muff);
+ /* metallic steel wheels: steer pivot + spin group */
+ const wheels=[],wheelPivots=[];
+ [[-.92,1.45,.44,.40,1],[.92,1.45,.44,.40,1],[-.90,-1.45,.52,.62,0],[.90,-1.45,.52,.62,0]]
+ .forEach(([x,z,r,w,front])=>{
+  const steerPivot=new THREE.Group();steerPivot.position.set(x,r,z);g.add(steerPivot);
+  const spinGroup=new THREE.Group();steerPivot.add(spinGroup);
+  const k='b2w'+r+','+w;
+  const wm=cache.mat.b2wheelSet||(cache.mat.b2wheelSet={
+   tread:new THREE.MeshStandardMaterial({map:tyreTreadTexture(),bumpMap:tyreTreadTexture(),bumpScale:.04,roughness:.96,metalness:0}),
+   side:new THREE.MeshStandardMaterial({map:tyreSidewallTexture(),roughness:.94,metalness:0}),
+   face:new THREE.MeshStandardMaterial({map:wheelFaceTexture(),roughness:.34,metalness:.88,envMap:wheelEnvTexture(),envMapIntensity:1.35,side:THREE.DoubleSide}),
+   lip:new THREE.MeshStandardMaterial({color:0xc7ccd4,roughness:.26,metalness:.94,envMap:wheelEnvTexture(),envMapIntensity:1.5}),
+   barrel:new THREE.MeshStandardMaterial({color:0x6a717b,roughness:.42,metalness:.9,envMap:wheelEnvTexture(),envMapIntensity:1.1,side:THREE.DoubleSide})});
+  const tyre=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(r,r,w,24)),[wm.tread,wm.side,wm.side]);
+  tyre.rotation.z=Math.PI/2;spinGroup.add(tyre);
+  const barrel=new THREE.Mesh(cache.geo['b2barrel'+k]||(cache.geo['b2barrel'+k]=new THREE.CylinderGeometry(r*.63,r*.63,w*.94,20,1,true)),wm.barrel);
+  barrel.rotation.z=Math.PI/2;spinGroup.add(barrel);
+  const face=new THREE.Mesh(cache.geo['b2face'+k]||(cache.geo['b2face'+k]=new THREE.CircleGeometry(r*.63,24)),wm.face);
+  face.rotation.y=Math.sign(x)*Math.PI/2;face.position.x=Math.sign(x)*(w/2-.035);spinGroup.add(face);
+  const lip=new THREE.Mesh(cache.geo['b2lip'+k]||(cache.geo['b2lip'+k]=new THREE.TorusGeometry(r*.63,.022,8,24)),wm.lip);
+  lip.rotation.y=Math.PI/2;lip.position.x=Math.sign(x)*(w/2-.004);spinGroup.add(lip);
+  wheelPivots.push({steer:steerPivot,spin:spinGroup,r,front});wheels.push(spinGroup);});
+ /* TILTED DOUBLE WING: main plane + second tilted element, grade colour,
+    big number side plates, clear of roof (roof top y=1.525) */
+ const wingTexKey='b2w_'+num+'_'+wingColour;
+ const wingTex=cache.tex[wingTexKey]||(cache.tex[wingTexKey]=numberTexture(num,'#'+new THREE.Color(wingColour).getHexString()));
+ const wingMat=new THREE.MeshStandardMaterial({map:wingTex,roughness:.92,metalness:0});
+ const wing=new THREE.Group();wing.position.set(0,2.24,-.92);wing.rotation.x=.46;g.add(wing);
+ const main=new THREE.Mesh(cache.geo['b2wp']||(cache.geo['b2wp']=new THREE.BoxGeometry(2.56,.07,1.55)),P(wingColour));
+ main.position.set(0,-.18,.28);wing.add(main);
+ const second=new THREE.Mesh(cache.geo['b2wp2']||(cache.geo['b2wp2']=new THREE.BoxGeometry(2.56,.06,1.05)),P(wingColour));
+ second.position.set(0,.30,-.52);second.rotation.x=.38;wing.add(second); /* tilted second element */
+ const lip2=new THREE.Mesh(cache.geo['b2wlip']||(cache.geo['b2wlip']=new THREE.BoxGeometry(2.56,.11,.20)),P(accent));
+ lip2.position.set(0,-.13,1.02);wing.add(lip2);
+ const flap=new THREE.Mesh(cache.geo['b2wflap']||(cache.geo['b2wflap']=new THREE.BoxGeometry(2.56,.06,.42)),P(accent));
+ flap.position.set(0,.52,-.92);flap.rotation.x=.55;wing.add(flap);
+ [[-1.315,-Math.PI/2],[1.315,Math.PI/2]].forEach(([x,rot])=>{
+  const plate=new THREE.Mesh(cache.geo['b2wpl']||(cache.geo['b2wpl']=new THREE.BoxGeometry(.07,1.15,2.35)),P(wingColour));
+  plate.position.set(x*.97,.05,-.05);wing.add(plate);
+  const pl=new THREE.Mesh(cache.geo['b2wplane']||(cache.geo['b2wplane']=new THREE.PlaneGeometry(2.35,1.15)),wingMat);
+  pl.position.set(x,.05,-.05);pl.rotation.y=rot;wing.add(pl);}); /* wing number correct both sides */
+ [-1.28,1.28].forEach(x=>{const rail=new THREE.Mesh(cache.geo['b2wrail']||(cache.geo['b2wrail']=new THREE.BoxGeometry(.11,.07,2.25)),P(accent));
+  rail.position.set(x,.58,-.05);wing.add(rail);});
+ bar(.48,1.50,-.05,.72,1.56,.12,.045,STEEL);bar(-.48,1.50,-.05,-.72,1.56,.12,.045,STEEL);
+ bar(.48,1.50,-.95,-.72,2.34,-1.48,.045,STEEL);bar(-.48,1.50,-.95,.72,2.34,-1.48,.045,STEEL);
+ /* merge static untextured direct meshes by material: lite budget */
+ {const buckets=new Map();
+  for(const child of [...g.children]){if(!(child instanceof THREE.Mesh)||
+   Array.isArray(child.material)||!child.geometry.attributes||child.material.map)continue;
+   child.updateMatrix();const geo=child.geometry.clone().applyMatrix4(child.matrix);
+   let b=buckets.get(child.material);
+   if(!b){b={pos:[],norm:[],uv:[],idx:[],off:0};buckets.set(child.material,b);}
+   b.pos.push(...geo.attributes.position.array);b.norm.push(...geo.attributes.normal.array);
+   if(geo.attributes.uv)b.uv.push(...geo.attributes.uv.array);
+   const idx=geo.index?geo.index.array:[...Array(geo.attributes.position.count).keys()];
+   for(const i of idx)b.idx.push(i+b.off);b.off+=geo.attributes.position.count;g.remove(child);}
+  for(const [material,b] of buckets){const geo=new THREE.BufferGeometry();
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));
+   geo.setAttribute('normal',new THREE.Float32BufferAttribute(b.norm,3));
+   if(b.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
+   geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);
+   msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
+ g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
+ g.userData={wheels,wheelPivots,colour,grade,wingColour,carStyle:'brisca'};
  return g;}
 
 let TOTAL_LAPS=16,FIELD=20;const NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215,228,239,247,255,263,271,284,296,303,315,329,337,345,353,361,374,382,390,398,406,418,426,434,442,455,463,477,515];
@@ -3307,7 +3451,7 @@ try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}
 if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
 if(creator.track==='wimbledon')creator.track='stadium'; // .113 old Wimbledon removed, Stadium Bowl renamed Wimbledon
 if(creator.track==='shulker8')creator.track='britmaxspeedbowl'; // .121 Shulker8 renamed BritMax Speedbowl
-try{if(!localStorage.getItem('v8sr_vintage129')){creator.carStyle='vintage';localStorage.setItem('v8sr_vintage129','1');}}catch(_){} // .129 vintage car instead, once; selector can switch back
+try{if(!localStorage.getItem('v8sr_brisca130')){creator.carStyle='brisca';localStorage.setItem('v8sr_brisca130','1');}}catch(_){} // .130 BriSCA low-poly instead, once; selector can switch back
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
 function markShellSwatch(){document.querySelectorAll('#shellSwatches button').forEach(b=>b.classList.toggle('on',b.dataset.colour===creator.body.toLowerCase()));}
@@ -3326,7 +3470,7 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
     buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);if(pt)pt.value=creator.track;};}}
  if(ptGo&&!ptGo.dataset.wired){ptGo.dataset.wired='1';ptGo.onclick=()=>{if(champ){document.getElementById('menu').style.display='none';restartRace();msg('Championship track is set by the calendar — current race restarted.');return;}if(pt){creator.track=pt.value;saveCreator();setTrack(creator.track);buildWorld();if(ct)ct.value=creator.track;}document.getElementById('menu').style.display='none';setupRace();msg('Track: '+TRACK.name+' — rolling start.');};}
  g.value=creator.grade;document.getElementById('cBody').value=creator.body;markShellSwatch();
- const cs=document.getElementById('cCarStyle');if(cs)cs.value=['lite','vintage'].includes(creator.carStyle)?creator.carStyle:'original';
+ const cs=document.getElementById('cCarStyle');if(cs)cs.value=['lite','vintage','brisca'].includes(creator.carStyle)?creator.carStyle:'original';
  const ca=document.getElementById('cAccent');if(ca&&creator.accent)ca.value=creator.accent;
  document.getElementById('cNum').value=creator.num;document.getElementById('cLivery').value=creator.livery;
  const cl=document.getElementById('cLivery');
@@ -3343,8 +3487,9 @@ function readCreatorUI(){creator={track:document.getElementById('cTrack').value,
  accent:document.getElementById('cAccent').value,
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
  livery:document.getElementById('cLivery').value,
- carStyle:['lite','vintage'].includes(document.getElementById('cCarStyle').value)?document.getElementById('cCarStyle').value:'original'};
- if(LITE_LIVERIES.includes(creator.livery))creator.carStyle='lite';
+ carStyle:['lite','vintage','brisca'].includes(document.getElementById('cCarStyle').value)?document.getElementById('cCarStyle').value:'original'};
+ if(LITE_LIVERIES.includes(creator.livery)&&creator.carStyle!=='brisca')creator.carStyle='lite';
+ if(creator.carStyle==='brisca'&&LITE_LIVERIES.includes(creator.livery))creator.livery='stripes';
  saveCreator();setTrack(creator.track);}
 
 /* .45 lite car swap (Brit-Max): clone richtrueman CC BY lite model per car,
@@ -3356,7 +3501,7 @@ const liteTintCache=new Map();
 function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return false;
  const box=new THREE.Box3().setFromObject(src),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
  const scale=4.35/Math.max(size.z,.001); // front +Z, wing -Z; wheelbase ~2.9m
- cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied||mesh.userData.carStyle==='lite'||mesh.userData.carStyle==='vintage')return; /* .120/.129 separate cars: GLB swap must not mesh over them */
+ cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied||mesh.userData.carStyle==='lite'||mesh.userData.carStyle==='vintage'||mesh.userData.carStyle==='brisca')return; /* .120/.129/.130 separate cars: GLB swap must not mesh over them */
   const lite=src.clone(true);lite.name='liteCar';
   const yScale=scale; // .101 original lite car height
   lite.scale.set(scale,yScale,scale);
@@ -3594,7 +3739,12 @@ function setupRace(cfg){
  entrants.forEach((di,slot)=>{const grade=grades[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
   let mesh;
-  if(creator.carStyle==='vintage'){ /* .129 vintage field: player + AI, grade on fin/roundels */
+  if(creator.carStyle==='brisca'){ /* .130 BriSCA low-poly field: player + AI, grade wing */
+   mesh=di===0?makeBriscaV2Car(colour,creator.num,grade,{
+     accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
+    :makeBriscaV2Car(colour,driverNum(di),grade,{
+     accent:new THREE.Color().setHSL(((di*47+180)%360)/360,.75,.55).getHex(),livery:'stripes'});}
+  else if(creator.carStyle==='vintage'){ /* .129 vintage field: player + AI, grade on fin/roundels */
    mesh=di===0?makeVintageCar(colour,creator.num,grade,{
      accent:parseInt(creator.accent.slice(1),16)})
     :makeVintageCar(colour,driverNum(di),grade,{
@@ -4620,7 +4770,7 @@ function cleanInfo(d){d=d||{};const hex=(v,f)=>/^#[0-9a-fA-F]{6}$/.test(v||'')?v
   grade:clamp(Math.round(+d.grade)||0,0,5),num:clamp(Math.round(+d.num)||7,1,999),
   body:hex(d.body,'#d7263d'),accent:hex(d.accent,'#f4d35e'),
   livery:LIVERIES.includes(d.livery)?d.livery:'none',
-  carStyle:['lite','vintage'].includes(d.carStyle)?d.carStyle:'original'};}
+  carStyle:['lite','vintage','brisca'].includes(d.carStyle)?d.carStyle:'original'};}
 function myInfo(){/* read DOM directly: readCreatorUI() would setTrack()
    to my selected track even when joining a host on another track */
  return cleanInfo({name:nameEl.value,grade:+$('cGrade').value,num:+$('cNum').value,
@@ -4659,7 +4809,9 @@ function applySlots(){if(!cars.length)return false;
   const key=[r.carStyle,r.body,r.accent,r.num,r.grade,r.livery].join('|');
   if(car.mesh.userData.mpKey!==key){
    const colour=parseInt(r.body.slice(1),16),accent=parseInt(r.accent.slice(1),16);
-   const mesh=r.carStyle==='vintage'
+   const mesh=r.carStyle==='brisca'
+    ?makeBriscaV2Car(colour,r.num,r.grade,{accent,livery:r.livery})
+    :r.carStyle==='vintage'
     ?makeVintageCar(colour,r.num,r.grade,{accent})
     :r.carStyle==='lite'
     ?makeLiteCar(colour,r.num,r.grade,{accent,livery:r.livery,seed:r.num*131+r.slot})
@@ -4908,7 +5060,7 @@ window.__V8SR_MP_NET={get peers(){return roster;},get host(){return host;},
   else sendCtrl(ctrl,m);}};
 setButtons();
 if(q.get('room'))joinRoom(false);})();
-window.__V8SR={BUILD,TRACKS,makeLiteCar,LITE_LIVERIES,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get START_S(){return START_S},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
+window.__V8SR={BUILD,TRACKS,makeLiteCar,makeBriscaV2Car,makeVintageCar,LITE_LIVERIES,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get START_S(){return START_S},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
  get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,returnHome,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
