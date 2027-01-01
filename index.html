@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.146</div>
+<div id="buildStamp" draggable="false">.147</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -409,7 +409,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.146 — Original richtrueman CC BY car only; BriSCA low-poly, Vintage and Lite collage cars and lite liveries removed, saved styles migrated to Original (Gemini design briefed, Brit-Max checked)';
+const BUILD='V8SR demo build 2026-12-28.147 — Mallory Park true 1609m egg-shaped mile oval, bend-specific AI speed and large-venue camera/fog/shadow scaling (Gemini briefed x2, its lap maths and invented anchors rejected, director constants integrated)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -830,8 +830,20 @@ const TRACKS={
   desc:'Tarmac tri-oval (modelled 400m), wide sweeping east bend and tight west hairpin, hillside banks, counter-clockwise, no inner wall.'},
  longeaton:{id:'longeaton',name:'Long Eaton',surface:'shale',halfStraight:(340-2*Math.PI*26)/4,radius:26,halfW:8,bank:.02,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
   desc:'Shale stadium oval (modelled 340m), covered grandstand and catch fencing, counter-clockwise, no inner wall.'},
- mallorypark:{id:'mallorypark',name:'Mallory Park',surface:'tarmac',halfStraight:(400-2*Math.PI*32)/4,radius:32,halfW:9,bank:.03,grip:6.45,yawGrip:3.42,aiCurve:27,aiStraight:39,
-  desc:'Fast tarmac oval (modelled 400m from the mile oval), grass banks, counter-clockwise, no inner wall.'},
+ /* .147 Mallory Park mile oval (Richard: mile oval, kind of egg
+    shaped; Gemini briefed x2, its 1606.72m lap, invented files/
+    anchors and aiCurve 13.2 rejected — director constants
+    integrated). Egg dShape LAP exactly 1609m: wide east R150,
+    tighter west R95, centres x=+-208.0069401696, slanted straights
+    T=412.3621571325, east arc 511.0174951445, west arc
+    273.2581905905. START_S=T/2=206.1810785662, grade-pack back
+    row physical s=31.3810785662 still on home straight, clear
+    ahead 1434.2m. radius=150 is the venue/dressing radius (wide
+    bend) so grandstand/banks/sign clear the z=+-150 centreline;
+    dShape governs the racing line. x extents -303.0..358.0. */
+ mallorypark:{id:'mallorypark',name:'Mallory Park',surface:'tarmac',halfStraight:208.0069401696,radius:150,halfW:9,bank:.03,grip:6.45,yawGrip:3.42,aiCurve:36,aiStraight:40,
+  dShape:{h:208.0069401696,rEast:150,rWest:95},lap:1609,
+  desc:'Egg-shaped mile tarmac oval (1609m), wide east bend and tighter west bend, grass banks, counter-clockwise, no inner wall.'},
  tring:{id:'tring',name:'Tring',surface:'shale',halfStraight:(315-2*Math.PI*24)/4,radius:24,halfW:8,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:21,aiStraight:34,
   desc:'Compact shale oval (modelled 315m), grass banks, counter-clockwise, no inner wall.'},
  wembley:{id:'wembley',name:'Wembley',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
@@ -900,6 +912,13 @@ function setTrack(id){TRACK=TRACKS[id]||TRACKS.kings;
  if(t)t.textContent='V8 Stox Racing — '+TRACK.name;
  if(d)d.textContent=TRACK.desc;}
 setTrack('kings');
+/* .147 large-venue menu camera: fixed (-70,26,86) sits inside a
+   mile oval, so LAP>500 frames the start/finish and grade-pack
+   grid from outside the home straight; normal tracks unchanged. */
+function menuCamera(){camera.up.set(0,1,0);
+ if(LAP>500){const p=trackPoint(START_S,HALF_W+78),q=trackPoint(START_S,0);
+  camera.position.set(p.px,p.y+58,p.pz);camera.lookAt(q.px,q.y+1,q.pz);}
+ else{camera.position.set(-70,26,86);camera.lookAt(0,0,0);}}
 /* .125 tracks alphabetical (Gemini briefed; its invented fields/typo and
    stripping 'The' rejected, director constants integrated): one flat
    A-Z list by displayed name in both dropdowns — surface optgroups
@@ -933,18 +952,18 @@ const formLaneHalf=()=>TRACK&&TRACK.id==='angmering'?1.9:2.6; // .127 three cars
 function hillYAtX(x){if(!TRACK||!TRACK.hill||!TRACK.dShape)return 0;
  const{h,rEast,rWest}=TRACK.dShape,x0=-h-rWest,x1=h+rEast;
  const u=Math.max(0,Math.min(1,(x-x0)/(x1-x0)));return TRACK.hill*u*u*(3-2*u);}
-function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0,cu=-1;
+function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0,cu=-1,bendR=0; // .147 bendR feeds bend-specific AI speed
  if(TRACK.dShape){const{h,rEast,rWest}=TRACK.dShape,phi=Math.asin((rEast-rWest)/(2*h)),
   T=Math.sqrt((2*h)*(2*h)-(rEast-rWest)*(rEast-rWest)),
   cEast=Math.PI*rEast+2*phi*rEast,cWest=Math.PI*rWest-2*phi*rWest,
   sp=Math.sin(phi),cp=Math.cos(phi);
   if(d<T){cx=-h-rWest*sp+d*cp;cz=rWest*cp+d*sp;tx=cp;tz=sp;}
   else if(d<T+cEast){const u=d-T,a=Math.PI/2+phi-u/rEast;
-   cx=h+Math.cos(a)*rEast;cz=Math.sin(a)*rEast;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=u/cEast;}
+   cx=h+Math.cos(a)*rEast;cz=Math.sin(a)*rEast;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=u/cEast;bendR=rEast;}
   else if(d<2*T+cEast){const u=d-T-cEast;
    cx=h-rEast*sp-u*cp;cz=-rEast*cp+u*sp;tx=-cp;tz=sp;}
   else{const u=d-2*T-cEast,a=-Math.PI/2-phi-u/rWest;
-   cx=-h+Math.cos(a)*rWest;cz=Math.sin(a)*rWest;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=u/cWest;}
+   cx=-h+Math.cos(a)*rWest;cz=Math.sin(a)*rWest;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=u/cWest;bendR=rWest;}
   const rx=-tz,rz=tx;
   let y=hillYAtX(cx),slope=0,bankRoll=0;
   if(TRACK.hill){const x0=-h-rWest,x1=h+rEast,u=Math.max(0,Math.min(1,(cx-x0)/(x1-x0)));
@@ -952,11 +971,11 @@ function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0,cu=-1;
   if(TRACK.bank>0&&cu>=0){const r=.18,f=cu<r?cu/r:cu>1-r?(1-cu)/r:1,bf=f*f*(3-2*f);
    y+=bf*(Math.max(-HALF_W,Math.min(HALF_W,x))+HALF_W)*Math.tan(TRACK.bank);
    bankRoll=-bf*TRACK.bank;}
-  return{px:cx+rx*x,pz:cz+rz*x,y,bankRoll,tx,tz,rx,rz,curve,cu,slope,angle:Math.atan2(tx,tz)};}
+  return{px:cx+rx*x,pz:cz+rz*x,y,bankRoll,tx,tz,rx,rz,curve,cu,bendR,slope,angle:Math.atan2(tx,tz)};}
  if(d<STRAIGHT){cx=-HALF_STRAIGHT+d;cz=RADIUS;tx=1;tz=0;}
- else if(d<STRAIGHT+CURVE){const a=Math.PI/2-(d-STRAIGHT)/RADIUS;cx=HALF_STRAIGHT+Math.cos(a)*RADIUS;cz=Math.sin(a)*RADIUS;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=(d-STRAIGHT)/CURVE;}
+ else if(d<STRAIGHT+CURVE){const a=Math.PI/2-(d-STRAIGHT)/RADIUS;cx=HALF_STRAIGHT+Math.cos(a)*RADIUS;cz=Math.sin(a)*RADIUS;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=(d-STRAIGHT)/CURVE;bendR=RADIUS;}
  else if(d<2*STRAIGHT+CURVE){cx=HALF_STRAIGHT-(d-STRAIGHT-CURVE);cz=-RADIUS;tx=-1;tz=0;}
- else{const a=-Math.PI/2-(d-2*STRAIGHT-CURVE)/RADIUS;cx=-HALF_STRAIGHT+Math.cos(a)*RADIUS;cz=Math.sin(a)*RADIUS;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=(d-2*STRAIGHT-CURVE)/CURVE;}
+ else{const a=-Math.PI/2-(d-2*STRAIGHT-CURVE)/RADIUS;cx=-HALF_STRAIGHT+Math.cos(a)*RADIUS;cz=Math.sin(a)*RADIUS;tx=Math.sin(a);tz=-Math.cos(a);curve=1;cu=(d-2*STRAIGHT-CURVE)/CURVE;bendR=RADIUS;}
  const rx=-tz,rz=tx;
  /* Banking (Hednesford): smooth in/out over first/last 18% of each bend,
     inner edge y=0, centre +HALF_W*tan(bank), fence +2*HALF_W*tan(bank),
@@ -966,7 +985,7 @@ function trackPoint(s,x){let d=((s%LAP)+LAP)%LAP,cx,cz,tx,tz,curve=0,cu=-1;
  if(TRACK.bank>0&&cu>=0){const r=.18,f=cu<r?cu/r:cu>1-r?(1-cu)/r:1,bf=f*f*(3-2*f);
   y=bf*(Math.max(-HALF_W,Math.min(HALF_W,x))+HALF_W)*Math.tan(TRACK.bank);
   bankRoll=-bf*TRACK.bank;}
- return{px:cx+rx*x,pz:cz+rz*x,y,bankRoll,tx,tz,rx,rz,curve,cu,slope:0,angle:Math.atan2(tx,tz)};}
+ return{px:cx+rx*x,pz:cz+rz*x,y,bankRoll,tx,tz,rx,rz,curve,cu,bendR,slope:0,angle:Math.atan2(tx,tz)};}
 /* .73 Lochgelly-style infield guard (Gemini briefed x3; invented anchors,
    lap-fraction cu, on-track kerbs and unfilled instances rejected,
    director constants integrated). Segmented bend-only elements at
@@ -1312,10 +1331,13 @@ function buildWorld(){
   for(let i=0;i<gp.count;i++)gp.setY(i,hillYAtX(gp.getX(i))-.12);
   groundGeo.computeVertexNormals();}
  const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({map:groundTex,roughness:0.95}));
- {const sd=LAP>500?250:130; /* shadow frustum follows venue size */
+ {const sd=LAP>1200?430:LAP>500?250:130; /* .147 shadow/fog/camera follow venue size: mile oval opposite side ~660m away */
   sun.shadow.camera.left=-sd;sun.shadow.camera.right=sd;
   sun.shadow.camera.top=sd;sun.shadow.camera.bottom=-sd;
-  sun.shadow.camera.far=LAP>500?620:350;sun.shadow.camera.updateProjectionMatrix();}
+  sun.shadow.camera.far=LAP>1200?1000:LAP>500?620:350;sun.shadow.camera.updateProjectionMatrix();
+  scene.fog.near=LAP>1200?450:LAP>500?300:220;
+  scene.fog.far=LAP>1200?1350:LAP>500?900:520;
+  camera.far=LAP>1200?1800:LAP>500?1200:900;camera.updateProjectionMatrix();}
  ground.position.y=TRACK.hill?0:-.12;ground.receiveShadow=true;world.add(ground);
  const infieldTex=groundTexture('#574a32','#423623'); // flat infield, no wall
  const infieldRibbon=ribbon(-HALF_W-14,-HALF_W,new THREE.MeshStandardMaterial({map:infieldTex,roughness:0.9}),-.02);
@@ -3602,7 +3624,7 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
   if(pt) pt.value=ct.value;
   if(!ct.dataset.wired){ct.dataset.wired='1';
    ct.onchange=()=>{creator.track=ct.value;saveCreator();setTrack(creator.track);
-    buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);if(pt)pt.value=creator.track;};}}
+    buildWorld();setupRace();phase='menu';menuCamera();if(pt)pt.value=creator.track;};}}
  if(ptGo&&!ptGo.dataset.wired){ptGo.dataset.wired='1';ptGo.onclick=()=>{if(champ){document.getElementById('menu').style.display='none';restartRace();msg('Championship track is set by the calendar — current race restarted.');return;}if(pt){creator.track=pt.value;saveCreator();setTrack(creator.track);buildWorld();if(ct)ct.value=creator.track;}document.getElementById('menu').style.display='none';setupRace();msg('Track: '+TRACK.name+' — rolling start.');};}
  g.value=creator.grade;document.getElementById('cBody').value=creator.body;markShellSwatch();
  const ca=document.getElementById('cAccent');if(ca&&creator.accent)ca.value=creator.accent;
@@ -3923,7 +3945,7 @@ function finishRace(order){resetDirt();finished=true;phase='finished';finalRaceT
  setTimeout(()=>{if(seq!==finishSeq||phase!=='finished')return;setFlag('red','🟥🏁 END OF RACE');msg('Red flag — race complete.');},2400);
  setTimeout(()=>{if(seq!==finishSeq||phase!=='finished')return;showResults();},3800);}
 function resultsToMenu(){resultsFromReplay=false;hideResults();phase='menu';document.getElementById('menu').style.display='flex';
- camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();syncContinueBtn();}
+ menuCamera();fitViewport();syncContinueBtn();}
 /* .112 return home (Gemini-built design, Brit-Max directed/checked):
    RESUME stays first/primary; home works from pause and from the
    replay-tools reuse of this overlay. Order matters: clear
@@ -4138,7 +4160,13 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   if(onInfield&&player.v>4)msg('Infield — slowed, race continues');
  }
  projectPlayer();}
-function aiTargetSpeed(c,dt){let top=(trackPoint(c.s+26,0).curve?TRACK.aiCurve+.5:TRACK.aiStraight+1)*c.skill; // .114 AI pace parity with stronger player car
+function aiTargetSpeed(c,dt){const ahead=trackPoint(c.s+26,0);
+ /* .147 egg bends: aiCurve is the mean-bend speed, scaled by
+    (bendR/meanR)^.25 — Mallory west R95 33.8, east R150 37.9
+    (+.5 below), straight 41; braking 41->34.3 needs 13.6m at
+    18.6m/s2, inside the 26m lookahead. Other tracks unchanged. */
+ const curveTop=TRACK.aiCurve*(TRACK.id==='mallorypark'&&ahead.bendR?Math.pow(ahead.bendR/((TRACK.dShape.rEast+TRACK.dShape.rWest)/2),.25):1);
+ let top=(ahead.curve?curveTop+.5:TRACK.aiStraight+1)*c.skill; // .114 AI pace parity with stronger player car
  if(phase==='formation')top=formationTarget(c);
  if(flag==='yellow')top=Math.min(top,2.24);
  for(const o of cars){if(o===c)continue;const ds=o.total-c.total,dx=o.x-c.x;
@@ -4554,7 +4582,7 @@ function enterReplay(frames,label){if(!frames||frames.length<2){msg('No replay y
 function exitReplay(){if(!replay.active)return;if(videoRecording)stopVideoRecording(false);replay.active=false;document.getElementById('pauseOverlay').style.display='none';document.getElementById('resumeBtn').textContent='RESUME';
  document.body.classList.remove('replay-active');
  document.getElementById('replayBar').classList.remove('on');camSnap=true;
- if(phase==='menu'){camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();}
+ if(phase==='menu'){menuCamera();fitViewport();}
  else{positionLiveMeshes();
   setFlag(flag,flag==='yellow'?'YELLOW WAVED':flag==='cheq'?'CHEQUERED FLAG':'GREEN FLAG');}
  if(resultsFromReplay&&phase==='finished'){resultsFromReplay=false;positionLiveMeshes();setFlag('cheq','🟥🏁 END OF RACE');showResults();msg('Race complete.');return;}
@@ -4885,7 +4913,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
  const order=[...cars].sort((a,b)=>b.total-a.total);
  updateLapPosPill(clamp(player.lap+1,1,TOTAL_LAPS),order.indexOf(player)+1);
  document.getElementById('speed').textContent=Math.round(Math.abs(player.v)*2.237);}
-setTrack(creator.track);buildWorld();setupRace();phase='menu';camera.position.set(-70,26,86);camera.lookAt(0,0,0);
+setTrack(creator.track);buildWorld();setupRace();phase='menu';menuCamera();
 syncCreatorUI();wireModes();wireCamReplay();wireReset();wireResults();
 document.getElementById('startBtn').onclick=()=>{SFX.resume();readCreatorUI();const mp=MULTIPLAYER_ENABLED?window.__V8SR_MP_NET:null;if(mp&&mp.active()){if(mp.host)mp.startRace();else mp.waiting();return;}const mode=document.getElementById('cMode').value;if(mode==='single'){champ=null;if(builtTrackId!==TRACK.id)buildWorld();document.getElementById('menu').style.display='none';setupRace();}else startChampionship(mode);};
 function fitViewport(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?76:62;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));renderer.setSize(w,h);}
