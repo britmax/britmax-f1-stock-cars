@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.151</div>
+<div id="buildStamp" draggable="false">.152</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -409,7 +409,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.151 — 140mph top speed, weighty cars (Gemini briefed; its drive-zero-at-140, summed AI speed transform and 34m lookahead rejected, director constants integrated)';
+const BUILD='V8SR demo build 2026-12-28.152 — Arlington blue/yellow low grandstand back straight + turn 4, distressed Armco on concrete, catch fence above (Gemini briefed; its wallRing/ribbon/catchFence/box arg errors and stand through boards/floods rejected, director constants integrated)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -734,7 +734,7 @@ const TRACKS={
     Horndean 383 shale field; The Yard modelled 320 tarmac
     industrial. CCW, no inner wall, tanker on shale. */
  arlington:{id:'arlington',name:'Arlington Stadium',surface:'tarmac',halfStraight:(320-2*Math.PI*26)/4,radius:26,halfW:8,bank:.06,grip:6.35,yawGrip:3.38,aiCurve:23,aiStraight:36,
-  desc:'Banked concrete oval (320m), close catch fencing, covered grandstand, counter-clockwise, no inner wall.'},
+  desc:'Banked concrete oval (320m), blue and yellow low grandstand on back straight and turn 4, distressed Armco on concrete with catch fencing above, counter-clockwise, no inner wall.'},
  /* .127 Angmering (Richard spec; Gemini briefed, its 12.8m width/
     R48/R32/h22 and s-based hill rejected — five cars wide, not
     three, and hill not tied to the narrow end). Director constants:
@@ -1241,8 +1241,35 @@ function concreteTexture(battle=false){ // .74 weathered concrete; .134 Number 7
  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  return t;
 }
-function armcoTexture(brandon=false,northampton=false,swaffham=false){
- const cv=document.createElement('canvas');cv.width=swaffham?1024:256;cv.height=256;const g=cv.getContext('2d');
+function armcoTexture(brandon=false,northampton=false,swaffham=false,arlington=false){
+ const cv=document.createElement('canvas');cv.width=(swaffham||arlington)?1024:256;cv.height=256;const g=cv.getContext('2d');
+ if(arlington){ /* .152 Richard: distressed Armco. 1024px = 8 panels over
+    14m repeat (UV scaled in builder): galvanised grey, heavy rust,
+    dents, scratches, mud — weathered, not painted. */
+  for(let i=0;i<8;i++){g.fillStyle=i%2?'#7d858d':'#8b939b';g.fillRect(i*128,0,128,256);}
+  for(let i=0;i<1400;i++){g.fillStyle=i%2?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.12)';
+   g.fillRect(Math.random()*1024,0,1.5+Math.random()*3,256);}
+  [30,86,150,214].forEach(y=>{g.fillStyle='rgba(255,255,255,0.12)';g.fillRect(0,y,1024,7);
+   g.fillStyle='rgba(0,0,0,0.20)';g.fillRect(0,y+22,1024,9);});
+  for(let i=0;i<=8;i++){const x=i*128;g.fillStyle='rgba(0,0,0,0.42)';g.fillRect(x-3,0,7,256);
+   g.fillStyle='rgba(255,255,255,0.22)';g.fillRect(x+4,0,3,256);
+   for(let y=40;y<256;y+=58){g.fillStyle='#23262a';g.beginPath();g.arc(x+12,y,4,0,Math.PI*2);g.fill();
+    g.fillStyle='#9aa2ab';g.beginPath();g.arc(x+12,y-1,2,0,Math.PI*2);g.fill();}}
+  let seed=152;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  for(let i=0;i<46;i++){const cx=rnd()*1024,cy=50+rnd()*195,w=10+rnd()*34,h=5+rnd()*16;
+   for(let k=0;k<8;k++){g.fillStyle=['rgba(122,58,28,0.60)','rgba(160,82,36,0.50)','rgba(74,36,20,0.55)'][k%3];
+    g.beginPath();g.ellipse(cx+(rnd()-.5)*w,cy+(rnd()-.5)*h,w*(.25+rnd()*.45),h*(.25+rnd()*.45),rnd()*.8,0,Math.PI*2);g.fill();}
+   g.fillStyle='rgba(122,58,28,0.32)';g.fillRect(cx-2,cy,4,14+rnd()*44);}
+  for(let i=0;i<26;i++){const x=rnd()*1024,y=30+rnd()*200; // dent creases + scratches
+   g.strokeStyle='rgba(30,32,36,0.45)';g.lineWidth=2+rnd()*3;g.beginPath();
+   g.moveTo(x,y);g.lineTo(x+24+rnd()*70,y+(rnd()-.5)*26);g.stroke();
+   g.strokeStyle='rgba(220,226,232,0.35)';g.lineWidth=1.5;g.beginPath();
+   g.moveTo(x,y+4);g.lineTo(x+20+rnd()*60,y+4+(rnd()-.5)*20);g.stroke();}
+  for(let i=0;i<160;i++){g.fillStyle='rgba(58,44,30,'+(0.25+Math.random()*0.45)+')';
+   g.fillRect(Math.random()*1024,196+Math.random()*60,3+Math.random()*10,2+Math.random()*7);}
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
  if(swaffham){ /* .131 Richard: blue and silver-white Armco, small rust patches.
     1024px canvas = 8 alternating panels over a 14m repeat (UV scaled in
     builder), so panels stay 1.75m and rust does not repeat every panel. */
@@ -1608,15 +1635,15 @@ function buildWorld(){
    const a=i*rows+r,b=(i+1)*rows+r,c=i*rows+r+1,d=(i+1)*rows+r+1;
    idx.push(a,c,b,b,c,d);
   }
-  if(TRACK.id==='swaffham')for(let i=0;i<uv.length;i+=2)uv[i]*=0.25; // .131 14m texture repeat
+  if(TRACK.id==='swaffham'||TRACK.id==='arlington')for(let i=0;i<uv.length;i+=2)uv[i]*=0.25; // .131/.152 14m texture repeat
   const armcoGeo=new THREE.BufferGeometry();
   armcoGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
   armcoGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   armcoGeo.setIndex(idx);
   armcoGeo.computeVertexNormals();
-  const brandonArmco=TRACK.id==='brandon',northamptonArmco=TRACK.id==='northampton',swaffhamArmco=TRACK.id==='swaffham',standlakeWall=TRACK.id==='standlake',paintedArmco=brandonArmco||northamptonArmco||swaffhamArmco; // .108 Northampton red/white; .128 Standlake black; .131 Swaffham blue/silver-white+rust
+  const brandonArmco=TRACK.id==='brandon',northamptonArmco=TRACK.id==='northampton',swaffhamArmco=TRACK.id==='swaffham',arlingtonArmco=TRACK.id==='arlington',standlakeWall=TRACK.id==='standlake',paintedArmco=brandonArmco||northamptonArmco||swaffhamArmco; // .108 Northampton red/white; .128 Standlake black; .131 Swaffham blue/silver-white+rust; .152 Arlington distressed
   const armcoMesh=new THREE.Mesh(armcoGeo,new THREE.MeshStandardMaterial({
-   map:armcoTexture(brandonArmco,northamptonArmco,swaffhamArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:0.85,roughness:paintedArmco?0.55:standlakeWall?0.72:0.45,side:THREE.DoubleSide})); // .128 black solid wall face
+   map:armcoTexture(brandonArmco,northamptonArmco,swaffhamArmco,arlingtonArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:arlingtonArmco?0.45:0.85,roughness:paintedArmco?0.55:standlakeWall?0.72:arlingtonArmco?0.68:0.45,side:THREE.DoubleSide})); // .128 black solid wall face
   armcoMesh.castShadow=true;armcoMesh.receiveShadow=true;world.add(armcoMesh);
   const postCount=Math.floor(LAP/4);
   const postInst=new THREE.InstancedMesh(new THREE.BoxGeometry(0.18,1.15,0.18),
@@ -1668,14 +1695,30 @@ function buildWorld(){
    capUv.push(s/3.5,0,s/3.5,1);
   }
   for(let i=0;i<N;i++){const a=i*2;capIdx.push(a,a+2,a+1,a+1,a+2,a+3);}
-  if(swaffhamArmco)for(let i=0;i<capUv.length;i+=2)capUv[i]*=0.25; // .131 match beam repeat
+  if(swaffhamArmco||arlingtonArmco)for(let i=0;i<capUv.length;i+=2)capUv[i]*=0.25; // .131/.152 match beam repeat
   const capGeo=new THREE.BufferGeometry();
   capGeo.setAttribute('position',new THREE.Float32BufferAttribute(capPos,3));
   capGeo.setAttribute('uv',new THREE.Float32BufferAttribute(capUv,2));
   capGeo.setIndex(capIdx);capGeo.computeVertexNormals();
   const capMesh=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({
-   map:armcoTexture(brandonArmco,northamptonArmco,swaffhamArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:0.88,roughness:standlakeWall?0.72:0.38,side:THREE.DoubleSide}));
+   map:armcoTexture(brandonArmco,northamptonArmco,swaffhamArmco,arlingtonArmco),color:standlakeWall?0x17181a:0xffffff,metalness:paintedArmco?0.25:standlakeWall?0.35:arlingtonArmco?0.45:0.88,roughness:standlakeWall?0.72:arlingtonArmco?0.62:0.38,side:THREE.DoubleSide}));
   capMesh.castShadow=true;world.add(capMesh);
+  if(arlingtonArmco){ /* .152 Armco on concrete: segmented plinth ring,
+     centre HALF_W+1.0, inner face +0.6 behind beam face +0.56, top
+     y0.5 so beam/posts sit in it; instanced, weathered grey variation. */
+   const pCount=Math.round(LAP/2),pSpacing=LAP/pCount;
+   const plinth=new THREE.InstancedMesh(new THREE.BoxGeometry(pSpacing-.06,.5,.8),
+    new THREE.MeshStandardMaterial({roughness:.95,metalness:.02}),pCount);
+   plinth.castShadow=true;plinth.receiveShadow=true;
+   const pcol=new THREE.Color();
+   for(let i=0;i<pCount;i++){const tp=trackPoint((i+.5)*pSpacing,HALF_W+1.0);
+    dummy.position.set(tp.px,tp.y+.25,tp.pz);
+    dummy.rotation.set(0,tp.angle+Math.PI/2,0);dummy.scale.setScalar(1);
+    dummy.updateMatrix();plinth.setMatrixAt(i,dummy.matrix);
+    const v=.52+((i*37)%11)*.028;
+    plinth.setColorAt(i,i%9===4?pcol.setRGB(v,v*.9,v*.74):pcol.setRGB(v,v*1.01,v*1.04));}
+   plinth.instanceMatrix.needsUpdate=true;
+   if(plinth.instanceColor)plinth.instanceColor.needsUpdate=true;world.add(plinth);}
   if(TRACK.innerArmco){ // .127 Angmering Armco wall INSIDE track, face at -HALF_W-0.56 (mirrors outer fence)
    const iN=Math.max(360,Math.round(LAP/2.2)),iRows=6,iPos=[],iUv=[],iIdx=[];
    for(let i=0;i<=iN;i++){const s2=(i/iN)*LAP,tp=trackPoint(s2,-HALF_W-0.68);
@@ -1902,7 +1945,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'&&TRACK.id!=='mallorypark'){ // .149 Mallory no grandstand, embankment instead
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'&&TRACK.id!=='mallorypark'&&TRACK.id!=='arlington'){ // .149 Mallory embankment; .152 Arlington low blue/yellow stand instead
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2831,9 +2874,54 @@ function buildWorld(){
    catchFence(0x9aa4ac,'rgba(215,225,235,0.95)'); // .103 grey/silver, Aldershot-type above barrier
    sign('SMALLFIELD RACEWAY','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,60);}
   /* .118 Monk's Tracks dressing, lite originals. */
-  if(id==='arlington'){catchFence(0x2e333a,'rgba(205,214,221,0.95)');
-   bank(1,3.2,0x4d6338);
-   sign('ARLINGTON STADIUM','#12355e','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
+  if(id==='arlington'){ /* .152 Richard: blue/yellow highlighted LOW
+     grandstand back straight + turn 4; distressed Armco on concrete
+     (builder above) + catch fence above it all round. Back stand
+     front z=-51 clear boards -38.2/floods -43/tow apron -45.5;
+     turn-4 tiers lateral +16..+24 clear floods +9. */
+   catchFence(0x2456a6,'rgba(170,200,235,0.95)'); // blue posts above Armco
+   bank(1,3.2,0x4d6338); // home bank preserved
+   const BLUE=0x1d4f91,YEL=0xf2c200,gw=76,gz=-(RADIUS+HALF_W+23),g=new THREE.Group();
+   g.position.z=gz;
+   const base=box(gw,1.1,11,BLUE,0,.55,0);base.castShadow=base.receiveShadow=true;g.add(base);
+   const fascia=box(gw,1.15,.35,BLUE,0,1.15,5.6);g.add(fascia); // track face (+z local)
+   g.add(box(gw,.38,.38,YEL,0,1.92,5.6)); // yellow highlight stripe
+   for(let t=0;t<5;t++){const step=box(gw,.8,1.65,t%2?0x274b73:0x2e5a8c,0,1.5+t*.92,4.1-t*1.6);
+    step.castShadow=step.receiveShadow=true;g.add(step);
+    const seat=box(gw-.6,.26,.95,t%2?YEL:BLUE,0,2.02+t*.92,4.0-t*1.6);g.add(seat);}
+   [-1,1].forEach(e=>{const wall=box(.7,6.4,11,BLUE,e*(gw/2-.35),3.2,0);
+    wall.castShadow=wall.receiveShadow=true;g.add(wall);
+    g.add(box(.74,.4,11,YEL,e*(gw/2-.35),6.55,0));});
+   const back=box(gw,6.8,.7,0x173d6e,0,3.4,-5.15);back.castShadow=back.receiveShadow=true;g.add(back);
+   const roof=box(gw+3,.55,12.5,BLUE,0,7.15,.3);roof.rotation.x=.07;roof.castShadow=true;g.add(roof);
+   g.add(box(gw+3,.42,.4,YEL,0,6.78,6.35)); // yellow roof edge highlight
+   [-gw/2+3,-gw/6,gw/6,gw/2-3].forEach(px=>{const post=box(.32,6.9,.32,0x353b42,px,3.45,5.2);
+    post.castShadow=true;g.add(post);});
+   {const spots=[];for(let i=0;i<240;i++){const t=Math.floor(Math.random()*5);
+    spots.push({x:-(gw/2-3)+Math.random()*(gw-6),y:2.16+t*.92,
+     z:4.0-t*1.6,ry:0});}posedCrowd(g,spots);} // facing +z toward track
+   world.add(g);
+   /* Turn 4 (west bend exit, s282-318): curved low tiers following
+      trackPoint, blue structure, alternating blue/yellow seat rows. */
+   const tSpots=[];
+   for(let t=0;t<5;t++){const lat=HALF_W+11+t*1.7,n=18; // front inner edge +10.2 clear floods +9
+    const tier=new THREE.InstancedMesh(new THREE.BoxGeometry(2.15,.8,1.65),
+     new THREE.MeshStandardMaterial({color:t%2?0x274b73:0x2e5a8c,roughness:.8}),n);
+    const seats=new THREE.InstancedMesh(new THREE.BoxGeometry(2.15,.26,.95),
+     new THREE.MeshStandardMaterial({color:t%2?YEL:BLUE,roughness:.7}),n);
+    tier.castShadow=tier.receiveShadow=true;seats.castShadow=true;
+    for(let i=0;i<n;i++){const sPos=282+(i+.5)/n*36,tp=trackPoint(sPos,lat);
+     dummy.position.set(tp.px,tp.y+1.5+t*.92,tp.pz);
+     dummy.rotation.set(0,tp.angle+Math.PI/2,0);dummy.scale.setScalar(1);
+     dummy.updateMatrix();tier.setMatrixAt(i,dummy.matrix);
+     dummy.position.y=tp.y+2.02+t*.92;dummy.updateMatrix();
+     seats.setMatrixAt(i,dummy.matrix);
+     if(i%2===0)tSpots.push({x:tp.px,y:tp.y+2.16+t*.92,z:tp.pz,
+      ry:Math.atan2(-tp.rx,-tp.rz)});}
+    tier.instanceMatrix.needsUpdate=true;seats.instanceMatrix.needsUpdate=true;
+    world.add(tier);world.add(seats);}
+   posedCrowd(world,tSpots);
+   sign('ARLINGTON STADIUM','#1d4f91','#f2c200',0,8.6,gz+5.9,0,64);}
   if(id==='angmering'){ // .127 no stands, no banks/crowd, sign only on hillside
    const tp=trackPoint(START_S,HALF_W+15);
    sign('ANGMERING RACEWAY','#7a1f24','#ffffff',tp.px,tp.y+2.4,tp.pz,tp.angle+Math.PI/2,64);}
