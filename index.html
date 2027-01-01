@@ -299,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.134</div>
+<div id="buildStamp" draggable="false">.135</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -397,7 +397,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.134 — Number 7 run-down wooden bleachers all around, battle-scarred concrete barricade fencing (original lite; Sketchfab reference had no licence/download)';
+const BUILD='V8SR demo build 2026-12-28.135 — Number 7 infield speed bumps and tyre stacks; speed bump type after Mehdi Shahsavan CC Attribution (152k tris, original lite, file not copied)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -479,7 +479,7 @@ const TRACKS={
     downloaded/copied here; barriers are original procedural code.
     CCW, no inner wall. */
  number7:{id:'number7',name:'Number 7',surface:'tarmac',halfStraight:(364-2*Math.PI*29)/4,radius:29,halfW:8.25,bank:0,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:38,
-  desc:'Fictional public-road tarmac oval (364m), battle-scarred concrete barricade fencing, run-down wooden bleachers all around, counter-clockwise, no inner wall.'},
+  desc:'Fictional public-road tarmac oval (364m), battle-scarred concrete barricade fencing, run-down wooden bleachers all around, speed bumps and tyre stacks marking the infield, counter-clockwise, no inner wall.'},
  /* .113 renamed Wimbledon, old Wimbledon entry removed (Gemini briefed;
     internal id 'stadium' kept so bowl features and saved selections survive,
     saved 'wimbledon' migrates to 'stadium'). .76 Stadium Bowl (Gemini briefed; its lap maths 2*halfStraight,
@@ -1269,6 +1269,44 @@ function buildWorld(){
   tyre.instanceMatrix.needsUpdate=true;
   if(tyre.instanceColor)tyre.instanceColor.needsUpdate=true;
   world.add(tyre);}
+ /* .135 Number 7 infield marking (Richard; Gemini design briefed,
+    its invented APIs/random jitter/truncated physics rejected,
+    director constants integrated). Speed-bump ring just inside
+    infield edge all around + sparse solid tyre stacks behind it.
+    Sketchfab 'speed bump' by Mehdi Shahsavan: CC Attribution,
+    152.3k tris — licence permits with credit, exact file too
+    heavy and NOT copied; original lite trapezoid segments. */
+ if(TRACK.id==='number7'){
+  const dummy=new THREE.Object3D(),col=new THREE.Color();
+  const bumpCount=200,bumpSpacing=LAP/bumpCount;
+  const prof=new THREE.Shape(); // trapezoid: .7 wide, .09 high
+  prof.moveTo(-.35,0);prof.lineTo(.35,0);prof.lineTo(.18,.09);prof.lineTo(-.18,.09);prof.closePath();
+  const bGeo=new THREE.ExtrudeGeometry(prof,{steps:1,depth:bumpSpacing-.06,bevelEnabled:false});
+  bGeo.translate(0,0,-(bumpSpacing-.06)/2);bGeo.rotateY(Math.PI/2);
+  const bumps=new THREE.InstancedMesh(bGeo,new THREE.MeshStandardMaterial({roughness:.88,metalness:.02}),bumpCount);
+  bumps.castShadow=true;bumps.receiveShadow=true;
+  for(let i=0;i<bumpCount;i++){const tp=trackPoint((i+.5)*bumpSpacing,-HALF_W-.35);
+   dummy.position.set(tp.px,tp.y,tp.pz);
+   dummy.rotation.set(0,tp.angle+Math.PI/2,0);dummy.scale.setScalar(1);
+   dummy.updateMatrix();bumps.setMatrixAt(i,dummy.matrix);
+   const v=.82+((i*37)%10)*.035; // worn paint variation
+   bumps.setColorAt(i,i%2?col.setRGB(.92*v,.72*v,.10*v):col.setRGB(.10*v,.10*v,.11*v));}
+  bumps.instanceMatrix.needsUpdate=true;
+  if(bumps.instanceColor)bumps.instanceColor.needsUpdate=true;
+  world.add(bumps);
+  const stackCount=40,stackSpacing=LAP/stackCount;
+  const stack=new THREE.InstancedMesh(new THREE.TorusGeometry(.42,.15,10,20),
+   new THREE.MeshStandardMaterial({roughness:.92}),stackCount*3);
+  stack.castShadow=true;stack.receiveShadow=true;
+  for(let i=0;i<stackCount;i++){const tp=trackPoint(i*stackSpacing,-HALF_W-1.45);
+   [.14,.42,.70].forEach((y,k)=>{dummy.position.set(tp.px,tp.y+y,tp.pz);
+    dummy.rotation.set(Math.PI/2,0,0);dummy.updateMatrix();
+    const idx=i*3+k;stack.setMatrixAt(idx,dummy.matrix);
+    const v=.75+((i*29+k*13)%10)*.04;
+    stack.setColorAt(idx,col.set([0xe8e4da,0xb03028,0x1c1c1e][(i+k)%3]).multiplyScalar(v));});}
+  stack.instanceMatrix.needsUpdate=true;
+  if(stack.instanceColor)stack.instanceColor.needsUpdate=true;
+  world.add(stack);}
  const apronTex=groundTexture('#4d5c33','#3c4a28'); // outer grass bank/apron, boards+floods sit on it (banked bends)
  const apronRibbon=ribbon(HALF_W+.56,HALF_W+14,new THREE.MeshStandardMaterial({map:apronTex,roughness:0.95}),-.02);
  apronRibbon.receiveShadow=true;world.add(apronRibbon);
@@ -4382,15 +4420,15 @@ function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
    OBB-vs-circle in car frame, broadphase +-3 stacks by s index,
    2 separation passes, called every physics substep (6/frame,
    ~0.11m at 38m/s) so no ghosting. Aldershot only. */
-function aldershotTyresSolid(dt){ // .107 shared Aldershot + Kings Lynn
- if(!TRACK||(TRACK.id!=='aldershot'&&TRACK.id!=='kings'))return;
- const tyreCount=TRACK.id==='kings'?113:100;
+function aldershotTyresSolid(dt){ // .107 Aldershot/Kings; .135 Number 7 sparse stacks
+ if(!TRACK||(TRACK.id!=='aldershot'&&TRACK.id!=='kings'&&TRACK.id!=='number7'))return;
+ const tyreCount=TRACK.id==='kings'?113:TRACK.id==='number7'?40:100,tyreLat=TRACK.id==='number7'?-HALF_W-1.45:-HALF_W-1.15;
  const R=.52,spacing=LAP/tyreCount;
  for(const c of cars){if(c.remote)continue; // owner-authoritative
   for(let pass=0;pass<2;pass++){
    const sNow=c===player?player.s:c.s,centre=Math.round(sNow/spacing);
    for(let i=centre-3;i<=centre+3;i++){
-    const tp=trackPoint(((i%tyreCount)+tyreCount)%tyreCount*spacing,-HALF_W-1.15);
+    const tp=trackPoint(((i%tyreCount)+tyreCount)%tyreCount*spacing,tyreLat);
     const pose=carPose(c);
     const dx=tp.px-pose.px,dz=tp.pz-pose.pz;
     if(dx*dx+dz*dz>10.9)continue; // reach HL diag 2.73+R .52
@@ -4438,7 +4476,7 @@ function aldershotTyresSolid(dt){ // .107 shared Aldershot + Kings Lynn
      shove) is guided back to the track side, capped per substep,
      inward velocity removed — never stranded behind the tyres. */
   const cxNow=c===player?player.x:c.x;
-  if(cxNow<-HALF_W-1.15){const p=trackPoint(c===player?player.s:c.s,0);
+  if(TRACK.id!=='number7'&&cxNow<-HALF_W-1.15){ // .135 sparse stacks: no invisible anti-trap wallconst p=trackPoint(c===player?player.s:c.s,0);
    const push=Math.min(.45,(-HALF_W+.7)-cxNow);
    if(c===player){player.px+=p.rx*push;player.pz+=p.rz*push;
     const inward=-(player.vx*p.rx+player.vz*p.rz);
@@ -4482,7 +4520,32 @@ function sheffieldCurb(dt){
     else{c.v*=.994-.004*k;c.omega=clamp(c.omega+.012*k,-2.4,2.4);
      if(c.latV<0)c.latV*=.92;}}} // crossing scrub, never reversed/trapped
   c.onCurb=onCurb;}}
-function contactPlayer(dt){contact(dt||1/60);aldershotTyresSolid(dt||1/60);sheffieldCurb(dt||1/60);projectPlayer();}
+function number7Bumps(dt){ // .135 speed-bump ring: heave/scrub, no wall/trap
+ if(!TRACK||TRACK.id!=='number7')return;
+ const lo=-HALF_W-.70,hi=-HALF_W;
+ for(const c of cars){if(c.remote)continue;
+  const psi=c===player?player.psi:c.psi,cosP=Math.cos(psi),sinP=Math.sin(psi);
+  let onBump=false;
+  for(const lon of[1.45,-1.45])for(const lat of[-.95,.95]){
+   const wx=c.x+lat*cosP-lon*sinP;
+   if(wx>=lo&&wx<=hi){onBump=true;break;}}
+  c.bumpCool=Math.max(0,(c.bumpCool||0)-dt);
+  const speed=Math.abs(c===player?player.v:c.v);
+  if(onBump&&speed>2){
+   const scrub=Math.exp(-.10*dt);
+   if(c===player){player.vx*=scrub;player.vz*=scrub;player.v=Math.hypot(player.vx,player.vz);}
+   else c.v*=scrub;
+   if(!c.onBump&&c.bumpCool<=0){c.bumpCool=.35;
+    const k=clamp(speed/24,.25,1);
+    if(c.susp){c.susp.heaveV+=.34*k;c.susp.rollV+=.14*k;}
+    if(c===player){const f=.992-.006*k;player.vx*=f;player.vz*=f;
+     player.v=Math.hypot(player.vx,player.vz);
+     player.yawRate=clamp(player.yawRate+.016*k,-2.4,2.4);
+     if(speed>7)SFX.thud(.65*k);}
+    else{c.v*=.992-.006*k;c.omega=clamp(c.omega+.016*k,-2.4,2.4);
+     if(c.latV<0)c.latV*=.90;}}}
+  c.onBump=onBump;}}
+function contactPlayer(dt){contact(dt||1/60);aldershotTyresSolid(dt||1/60);sheffieldCurb(dt||1/60);number7Bumps(dt||1/60);projectPlayer();}
 /* --- Multiple cameras + replay (Gemini-built, Brit-Max checked/fixed) --- */
 /* .56 Chase Close/Far (Gemini-built, Brit-Max checked): single Chase
    split into Close (tighter/lower) and Far (pack view); other views
