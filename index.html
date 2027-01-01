@@ -410,7 +410,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.143 — TheModSquad venues checked factual only, no mod files copied; 9 missing venues added original lite (Armadale, Emmen, Lochgelly, Nelson, Sint Maarten, St Day, Tilburg, Upper Eden, Workington), Fleet corrected to paved, 71 tracks (Gemini design briefed, Brit-Max checked)';
+const BUILD='V8SR demo build 2026-12-28.144 — UKSOM venues checked factual only, no mod files copied; Ter Apel, Sexbierum, Posterholt and Kihikihi added original lite shale/dirt, 75 tracks (Gemini design briefed, Brit-Max checked)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -862,7 +862,21 @@ const TRACKS={
  uppereden:{id:'uppereden',name:'Upper Eden',surface:'shale',halfStraight:(350-2*Math.PI*26)/4,radius:26,halfW:8,bank:.04,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
   desc:'Dirt oval (modelled 350m), grass banks and tyre stacks, counter-clockwise, no inner wall.'},
  workington:{id:'workington',name:'Workington',surface:'shale',halfStraight:(360-2*Math.PI*27)/4,radius:27,halfW:8.25,bank:.05,grip:5.28,yawGrip:3.08,aiCurve:23,aiStraight:36,
-  desc:'Shale stadium oval (modelled 360m), catch fencing, home bank and grandstand, counter-clockwise, no inner wall.'}};
+  desc:'Shale stadium oval (modelled 360m), catch fencing, home bank and grandstand, counter-clockwise, no inner wall.'},
+ /* .144 UKSOM missing venues (Gemini design briefed; its string
+    colours, bank side strings, toy sign scale, Sexbierum (Long)
+    name and 402.3m dirt-surface Kihikihi rejected — director
+    constants integrated). Factual venue/surface reference only,
+    no mod files/geometry/textures copied. Original lite shale
+    ovals, counter-clockwise, no inner wall. */
+ terapel:{id:'terapel',name:'Ter Apel',surface:'shale',halfStraight:(400-2*Math.PI*33)/4,radius:33,halfW:9,bank:.06,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
+  desc:'Dutch shale oval (modelled 400m), grass banks, catch fencing and grandstand, counter-clockwise, no inner wall.'},
+ sexbierum:{id:'sexbierum',name:'Sexbierum',surface:'shale',halfStraight:(390-2*Math.PI*32)/4,radius:32,halfW:8.5,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:23,aiStraight:37,
+  desc:'Long Dutch shale oval (modelled 390m), mud mounds and tyre stacks, no catch fencing or grandstand, counter-clockwise, no inner wall.'},
+ posterholt:{id:'posterholt',name:'Posterholt',surface:'shale',halfStraight:(340-2*Math.PI*26)/4,radius:26,halfW:8,bank:.05,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
+  desc:'Dutch shale oval (modelled 340m), grass banks and catch fencing, counter-clockwise, no inner wall.'},
+ kihikihi:{id:'kihikihi',name:'Kihikihi',surface:'shale',halfStraight:(400-2*Math.PI*32)/4,radius:32,halfW:9,bank:.08,grip:5.28,yawGrip:3.08,aiCurve:24,aiStraight:38,
+  desc:'New Zealand quarter-mile dirt oval modelled 400m, slightly banked, grass banks, catch fencing and grandstand, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null,START_S=0;
 /* .108 start/finish mid home straight (Richard; Gemini briefed,
    its sign-crossing/total=START_S-offset design rejected — wrap
@@ -1842,7 +1856,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'){ // .134 no grandstand, bleachers all around
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'){ // .134 no grandstand, bleachers all around
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2908,6 +2922,19 @@ function buildWorld(){
   if(id==='workington'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    bank(1,3.4,0x4d6338);
    sign('WORKINGTON','#243447','#ffffff',0,10,-RADIUS-HALF_W-20,0,60);}
+  /* .144 UKSOM missing venues dressing, lite originals. */
+  if(id==='terapel'){bank(1,3.6,0x55703e);bank(-1,3.6,0x55703e);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('TER APEL','#7a3b12','#ffffff',0,10,-RADIUS-HALF_W-20,0,52);}
+  if(id==='sexbierum'){bank(1,3.2,0x6b5a3a);bank(-1,3.2,0x6b5a3a);
+   tyreStacks(0xf2f2f2,0x151515,34);
+   sign('SEXBIERUM','#5a3d16','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,60);}
+  if(id==='posterholt'){bank(1,3.4,0x51683c);bank(-1,3.4,0x51683c);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('POSTERHOLT','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,60);}
+  if(id==='kihikihi'){bank(1,3.8,0x4d6338);bank(-1,3.8,0x4d6338);
+   catchFence(0x2e333a,'rgba(180,190,200,0.95)');
+   sign('KIHIKIHI SPEEDWAY','#12355e','#ffffff',0,10,-RADIUS-HALF_W-20,0,72);}
  }
  /* .98 water tanker + two tow trucks (Gemini briefed x2; first
     patch placed centre tow on home straight, wrong lettering,
