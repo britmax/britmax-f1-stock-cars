@@ -410,7 +410,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.144 — UKSOM venues checked factual only, no mod files copied; Ter Apel, Sexbierum, Posterholt and Kihikihi added original lite shale/dirt, 75 tracks (Gemini design briefed, Brit-Max checked)';
+const BUILD='V8SR demo build 2026-12-28.145 — rescue tractor centre field every track, front push tyre and rear tow hitch; Free3D tractor checked Personal Use licence only, exact model not copied, original lite (Gemini design briefed x2, Brit-Max checked)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -3043,6 +3043,65 @@ function buildWorld(){
   const centreTow=makeTowTruck();
   centreTow.position.set(0,hillYAtX(0),0);centreTow.rotation.y=-.28;  // inside, every track
   world.add(centreTow);
+  /* .145 rescue tractor centre field (Richard; Gemini briefed x2,
+     its +Z-forward axes, box() material arguments, square wheels/
+     push tyre, helper/material redefinitions and z=-15 placement
+     rejected — director constants integrated). Free3D 'Tractor'
+     checked: Personal Use License, not game-ready, polygon count
+     unstated — exact model NOT downloaded/copied, original lite
+     farm tractor. +X forward: tyre across the front on a steel
+     frame to push disabled cars off, drawbar/hitch/chain at the
+     back to tow them off. Parked centre field at (12,6) every
+     track, clear of centre tow at origin and of the racing
+     surface on the narrowest infields. */
+  const makeRescueTractor=()=>{const g=new THREE.Group(),paint=0xc7511f,cream=0xf2e8d5;
+   g.add(box(3.9,.32,1.25,0x1c1e22,-.05,.78,0));            // chassis
+   g.add(box(1.75,.78,1.35,paint,1.15,1.32,0));             // bonnet
+   g.add(box(1.55,.14,1.15,cream,1.15,1.78,0));             // bonnet top
+   g.add(box(.14,.72,1.2,0x1c1e22,2.05,1.28,0));            // grille
+   [-1,1].forEach(side=>{
+    const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.08,12),lampM);
+    lamp.rotation.z=Math.PI/2;lamp.position.set(2.14,1.5,side*.45);g.add(lamp);
+    g.add(box(1.5,.3,.06,0x1c1e22,1.15,1.05,side*.69));});  // bonnet vents
+   g.add(box(1.55,1.15,1.75,paint,-.95,1.5,0));             // cab lower
+   const cabGlass=new THREE.Mesh(new THREE.BoxGeometry(1.42,.95,1.62),glassM);
+   cabGlass.position.set(-.95,2.28,0);g.add(cabGlass);      // cab glasshouse
+   [[-.28,.82],[-.28,-.82],[-1.62,.82],[-1.62,-.82]].forEach(p=>
+    g.add(box(.13,1.0,.13,paint,p[0],2.28,p[1])));          // cab pillars
+   g.add(box(1.75,.16,1.95,cream,-.95,2.84,0));             // cab roof
+   const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.26,12),beaconM);
+   beacon.position.set(-.95,3.05,0);g.add(beacon);
+   const stack=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.5,10),darkM);
+   stack.position.set(.28,2.2,-.62);g.add(stack);           // exhaust stack
+   [-1,1].forEach(side=>{
+    g.add(box(1.85,.13,.62,paint,-1.25,1.68,side*.88));     // rear mudguards
+    g.add(box(.85,.09,.4,0x2b2d30,-.25,.62,side*1.0));      // steps
+    g.add(box(.85,.09,.34,0x2b2d30,-.25,.32,side*1.08));});
+   sidePanels(g,letterTex('RESCUE','#c7511f','#ffffff'),1.35,.42,-.95,1.5,.885);
+   // Front push tyre: torus flat faces front/back (axis X), on steel arms.
+   [-1,1].forEach(side=>{
+    const arm=box(.85,.13,.13,0x9aa3ad,2.35,.82,side*.48);
+    arm.rotation.y=side*-.32;g.add(arm);});
+   g.add(box(.14,.16,1.35,0x9aa3ad,2.62,.82,0));            // push frame crossbar
+   const pushTyre=new THREE.Mesh(new THREE.TorusGeometry(.5,.21,12,24),tyreM);
+   pushTyre.rotation.y=Math.PI/2;pushTyre.position.set(2.78,.82,0);g.add(pushTyre);
+   const pushHub=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.3,14),hubM);
+   pushHub.rotation.z=Math.PI/2;pushHub.position.set(2.78,.82,0);g.add(pushHub);
+   // Rear drawbar, tow hitch and chain.
+   g.add(box(1.15,.14,.3,0x9aa3ad,-2.25,.62,0));            // drawbar
+   g.add(box(.16,.5,.16,0x1c1e22,-2.78,.72,0));             // hitch post
+   const towBall=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),hubM);
+   towBall.position.set(-2.78,1.02,0);g.add(towBall);
+   for(let i=0;i<4;i++){const link=new THREE.Mesh(new THREE.TorusGeometry(.09,.028,6,12),steelM);
+    link.position.set(-2.86-i*.13,.82-i*.09,0);link.rotation.y=i%2?Math.PI/2:0;g.add(link);}
+   const hook=box(.3,.09,.09,0x9aa3ad,-3.42,.42,0);hook.rotation.z=.6;g.add(hook);
+   wheelSet(g,[1.45],.48,.82,.36);                          // front wheels
+   wheelSet(g,[-1.25],.78,.88,.52);                         // big rear wheels
+   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+   return g;};
+  const rescueTractor=makeRescueTractor();
+  rescueTractor.position.set(12,hillYAtX(12),6);rescueTractor.rotation.y=.45;
+  world.add(rescueTractor);
   const sOut=TRACK.id==='brandon'?STRAIGHT+CURVE-24:STRAIGHT+CURVE+STRAIGHT*.35; // .111 Coventry turn 2 exit
   const tpTow=trackPoint(sOut,HALF_W+11.5);
   const outsideTow=makeTowTruck();
