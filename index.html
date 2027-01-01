@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.150</div>
+<div id="buildStamp" draggable="false">.151</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -409,7 +409,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.150 — Mallory Park infield pit lane/pit row visible entry/exit inaccessible invisible wall, back-straight Armco and infamous large pond (Gemini design briefed, its pre-start pit/centreline tapers/wall inside lane/Armco through run-off/pond inside run-off rejected, director constants integrated)';
+const BUILD='V8SR demo build 2026-12-28.151 — 140mph top speed, weighty cars (Gemini briefed; its drive-zero-at-140, summed AI speed transform and 34m lookahead rejected, director constants integrated)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -4239,7 +4239,7 @@ function gamepadInput(){if(!inputAllowed('pad'))return{steer:0,gas:0,brake:0};
  if(Math.abs(gp.axes[0]||0)>.14||gp.buttons.some(b=>b.pressed))setLastInput(padKind(gp));
  return{steer:dead(gp.axes[0]||0),gas:Math.max(gp.buttons[7]?.value||0,gp.buttons[0]?.pressed?1:0),
   brake:Math.max(gp.buttons[6]?.value||0,gp.buttons[2]?.pressed?1:0)};}
-function engineRpm(c){return clamp(1000+Math.abs(c.v)/42*5800,1000,6800);} // single throttle: revs follow speed, no gear steps
+function engineRpm(c){return clamp(1000+Math.abs(c.v)/62.586*5800,1000,6800);} // .151 revs follow speed to 140mph limiter // single throttle: revs follow speed, no gear steps
 function advance(c,dt){const ds=c.v*Math.cos(c.psi)*dt;c.s+=ds;c.total+=ds;c.x+=c.v*Math.sin(c.psi)*dt;
  const ig=infieldGuardAt(c.s),pw=malloryPitWallAt(c.s),minX=pw!==false?pw:ig===false?-HALF_W-11:ig;
  // Fence slide/release (Gemini spec, checked): position clamp + deflect nose
@@ -4312,8 +4312,8 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   :clamp(((keys.right?1:0)-(keys.left?1:0))+gp.steer,-1,1)); // .33 ONE convention: steer -1 LEFT, +1 RIGHT (buttons/wheel/tilt/pad natural, no flips)
  const gas=Math.max(keys.up?1:0,gp.gas),brake=Math.max(keys.down?1:0,gp.brake);
  const hand=!!keys.hand;
- {const spdFactor=clamp(1.0 - (Math.abs(player.vx*Math.sin(player.yaw)+player.vz*Math.cos(player.yaw))/60), 0.56, 1);
-  const dSteer=steerIn-player.steerSm,rate=(Math.abs(steerIn)>.05?4.0:6.4)*spdFactor*dt;
+ {const spdFactor=clamp(1.0 - (Math.abs(player.vx*Math.sin(player.yaw)+player.vz*Math.cos(player.yaw))/85), 0.48, 1); // .151 weighty steering build-up
+  const dSteer=steerIn-player.steerSm,rate=(Math.abs(steerIn)>.05?3.4:5.6)*spdFactor*dt; // .151 inertia, still catchable
   player.steerSm+=clamp(dSteer,-rate,rate);}
  if(phase==='formation'&&(gas>.05||brake>.05||Math.abs(steerIn)>.05))assistPause=1.2;else assistPause=Math.max(0,assistPause-dt);
  const steps=2,h=dt/steps;
@@ -4331,7 +4331,7 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   const spd=Math.abs(fSpeed);
   const revLock=Math.min(.41,.08+spd*.04);
   // Gemini lock curve, checked: strong low speed, peak bend, tapered straight
-  const lock=spd<10?.41+spd*.027:spd<22?.65+(spd-10)*.017:Math.max(.62,.854-(spd-22)*.018); // .33 predictable: 5m/s .515, 10 .65, 20 .82, 35 .62 rad/s
+  const lock=spd<10?.41+spd*.027:spd<30?.68+(spd-10)*.017:Math.max(.52,1.02-(spd-30)*.014); // .151 bend yaw headroom (30m/s 1.02), tapered straight (62.6m/s .56)
   const dirSign=fSpeed>=.5?1:fSpeed<=-.5?-1:fSpeed/.5;
   let yawTarget=-player.steerSm*(fSpeed<0?revLock:lock)*dirSign; // .33 yaw+ = nose LEFT, steer-1 = left
   if(gas>.2&&spd>4&&fSpeed>0)                            // locked diff: power oversteer
@@ -4346,26 +4346,26 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
    const tp0=trackPoint(player.s,0),tp1=trackPoint(player.s+8,0);
    yawTarget+=wrapAngle(tp1.angle-tp0.angle)/8*Math.max(0,fSpeed) // steer round bend with track
     +clamp((player.x-slotLane)*.30+player.psi*.8,-.85,.85);}
-  yawTarget=clamp(yawTarget,-1.1,1.1);
+  yawTarget=clamp(yawTarget,-1.25,1.25); // .151 faster bends need yaw headroom
   const driftAng=Math.atan2(lSpeed,spd+1);
   if(Math.abs(driftAng)>.38&&!hand)yawTarget*=.45; // .136 tyres saturate earlier: nose stops winding on
   if(Math.abs(driftAng)>.58&&!hand)player.yawRate*=Math.exp(-4.0*h); // .136 slide caught, not a guaranteed spin
-  const yawGrip=(onGravel?1.5:onRunoff?2.2:onInfield?1.8:TRACK.yawGrip)*(hand?.6:1); // faster yaw response = easier turn-in
+  const yawGrip=(onGravel?1.5:onRunoff?2.2:onInfield?1.8:TRACK.yawGrip)*(hand?.6:1)*clamp(1.05-spd/180,.78,1.05); // .151 yaw inertia grows with speed
   if(Math.abs(player.yawRate)>.95){ // .136 impact rotation: countersteer genuinely catches it,
    const counter=yawTarget*player.yawRate<0; // steering into it still lets a hard hit spin the car
    player.yawRate*=Math.exp(-(counter?2.7:1.7)*h);
    player.yawRate+=yawTarget*(counter?1.25:.55)*h;}
   else player.yawRate=lerp(player.yawRate,yawTarget,1-Math.pow(Math.exp(-yawGrip),h));
   player.yaw+=player.yawRate*h;
-  const rpm=clamp(1000+Math.abs(fSpeed)/44*5800,1000,6800); // .114 limiter ~43.6m/s, above drag top speed
-  const limiter=rpm>=6750;player.rpm=limiter?6400+Math.random()*400:rpm;
+  const rpm=clamp(1000+Math.abs(fSpeed)/62.586*5800,1000,6800); // .151 limiter at 62.586m/s = 140mph
+  const limiter=rpm>=6795;player.rpm=limiter?6400+Math.random()*400:rpm;
   player.gear=fSpeed<-.5?-1:1;
   let accel=0;
   const throttleTaper = gas;
   const shale=TRACK.surface==='shale';
-  const brakePower = brake * (onGravel?8:onRunoff?11:onInfield?13.5:shale?16.2:18.6); // .148 gravel brakes poorly // .114 surface braking, AI matched below
+  const brakePower = brake * (onGravel?7:onRunoff?10:onInfield?12:shale?14.5:16.5); // .151 weighty braking, AI matched below
   const traction=onGravel?.42:onRunoff?.62:onInfield?.72:shale?.86+.14*clamp(spd/14,0,1):1; // .148 gravel digs in // shale wheelspin off slow corners
-  const drive=limiter?0:throttleTaper*12.4*traction*Math.max(0,1-Math.pow(Math.max(0,fSpeed)/48,2.2));
+  const drive=limiter?0:throttleTaper*11.2*traction*Math.max(0,1-Math.pow(Math.max(0,fSpeed)/72,3)); // .151 weighty pull, limiter caps at 140mph, reached on Mallory straight
   const revDrive=-brake*8.0*Math.max(0,1-Math.max(0,-fSpeed)/9.5);
   if(phase==='formation'){
    accel=fSpeed>.6?drive-brakePower*0.9:fSpeed<-.6?revDrive+gas*16:drive+revDrive;
@@ -4378,11 +4378,11 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   fSpeed+=accel*h;
   if(!brake&&!gas&&Math.abs(fSpeed)<.25)fSpeed=0; // settle at stop; held BRAKE reverses
   /* drag + rolling + infield slight slow (only when actually on it) */
-  const drag=.026+.0008*Math.abs(fSpeed)+(onGravel?1.15:onRunoff?.55:onInfield?.30:0); // .148 gravel strong slow, recoverable
+  const drag=.018+.00035*Math.abs(fSpeed)+(onGravel?1.15:onRunoff?.55:onInfield?.30:0); // .151 top-speed drag; gravel strong slow, recoverable
   fSpeed-=fSpeed*drag*h;
   /* lateral grip: slide decays, it is not deleted. Throttle loosens the
      rear (locked diff), handbrake lets it swing, infield barely holds. */
-  const latDecay=gripRate*(hand?.30:1)*(1-.18*gas*(fSpeed>0?1:0))*(hand?1:(player.hitT>0?1.45:1)); // .70 tyres bite back briefly after a hit
+  const latDecay=gripRate*(hand?.30:1)*(1-.18*gas*(fSpeed>0?1:0))*(hand?1:(player.hitT>0?1.45:1))*clamp(1.08-spd/160,.72,1.08); // .151 slide momentum at speed, tyres still bite after a hit
   lSpeed*=Math.exp(-latDecay*h);
   fSpeed-=Math.abs(lSpeed)*.12*h;                              // scrub while sliding
   /* recompose in the OLD frame: velocity lags the nose = shale slide.
@@ -4395,19 +4395,28 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   else if(onRunoff&&player.v>4)msg('Grass run-off — slowed, race continues');
  }
  projectPlayer();}
-function aiTargetSpeed(c,dt){const ahead=trackPoint(c.s+26,0);
- /* .147 egg bends: aiCurve is the mean-bend speed, scaled by
-    (bendR/meanR)^.25 — Mallory west R95 33.8, east R150 37.9
-    (+.5 below), straight 41; braking 41->34.3 needs 13.6m at
-    18.6m/s2, inside the 26m lookahead. Other tracks unchanged. */
- const curveTop=TRACK.aiCurve*(TRACK.id==='mallorypark'&&ahead.bendR?Math.pow(ahead.bendR/((TRACK.dShape.rEast+TRACK.dShape.rWest)/2),.25):1);
- let top=(ahead.curve?curveTop+.5:TRACK.aiStraight+1)*c.skill; // .114 AI pace parity with stronger player car
+function aiTargetSpeed(c,dt){
+ /* .151 140mph/weighty: curve pace scaled by surface, straight pace
+    scaled + long-venue bonus capped at limiter 62.586m/s (140mph).
+    Braking profile scans ahead: allowed speed at each bend point is
+    sqrt(curveTop^2+2*brakeEff*distance), so Mallory AI brakes from
+    140mph in time for the west bend instead of a fixed 26m lookahead
+    that would either brake far too late or cap every straight. */
+ const curveScale=TRACK.surface==='shale'?1.14:1.18;
+ const curveAt=p=>TRACK.aiCurve*curveScale*(TRACK.dShape&&p.bendR?Math.pow(p.bendR/((TRACK.dShape.rEast+TRACK.dShape.rWest)/2),.25):1);
+ const straightTop=Math.min(62.586,TRACK.aiStraight*1.32+Math.max(0,LAP-400)*.018);
+ const here=trackPoint(c.s,0);
+ let top=here.curve?curveAt(here)+.5:straightTop;
+ if(!here.curve){const brakeEff=(TRACK.surface==='shale'?14.5:16.5)*.78;
+  for(let d=8;d<=144;d+=8){const p=trackPoint(c.s+d,0);
+   if(p.curve)top=Math.min(top,Math.sqrt(Math.pow(curveAt(p)+.5,2)+2*brakeEff*d));}}
+ top*=c.skill; // skill trims pace, car capability identical to player
  if(phase==='formation')top=formationTarget(c);
  if(flag==='yellow')top=Math.min(top,2.24);
  for(const o of cars){if(o===c)continue;const ds=o.total-c.total,dx=o.x-c.x;
-  if(ds>0&&ds<34&&Math.abs(dx)<3.0){
+  if(ds>0&&ds<48&&Math.abs(dx)<3.0){ // .151 longer closing distances at speed
    const closingSpeed = c.v - o.v;
-   let allowed = o.v + Math.sqrt(Math.max(0, 2 * 12 * Math.max(0, ds - 5.0)));
+   let allowed = o.v + Math.sqrt(Math.max(0, 2 * 11 * Math.max(0, ds - 5.0))); // .151 weighty traffic braking
    if (closingSpeed > 2.0) allowed = Math.min(allowed, o.v - closingSpeed * 0.5);
    if(ds<6.8)allowed=Math.min(allowed,Math.max(0,o.v-.5));
    if(o===player&&ds<9)allowed=Math.min(allowed,Math.max(0,o.v-1.2)); // .70 AI brakes earlier behind player
@@ -4432,9 +4441,10 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.spin>0){c.spin-=dt;if(Math.abs(c.omega)<.41)c.spin=0;
   c.targetV=0;c.gear=1;c.rpm=engineRpm(c);advance(c,dt);return;}
  const top0=aiTargetSpeed(c,dt),top=hit?Math.min(top0,c.v+1):top0;c.targetV=top;
- const aiBrake=TRACK.surface==='shale'?16.2:18.6; // .114 same brakes as player
- const aiDrive=12.4*(TRACK.surface==='shale'?.86+.14*clamp(c.v/14,0,1):1)
-  *Math.max(0,1-Math.pow(Math.max(0,c.v)/48,2.2))*(.92+c.skill*.08); // .114 same drive curve, skill trims it
+ const aiBrake=TRACK.surface==='shale'?14.5:16.5; // .151 same weighty brakes as player
+ const aiDrive=Math.max(0,11.2*(TRACK.surface==='shale'?.86+.14*clamp(c.v/14,0,1):1)
+  *Math.max(0,1-Math.pow(Math.max(0,c.v)/72,3))*(.92+c.skill*.08)
+  -c.v*(.018+.00035*c.v)); // .151 same drive+drag as player, skill trims it
  c.v+=phase==='formation'?clamp(top-c.v,-8.8*dt,2.0*dt)
    :clamp(top-c.v,-aiBrake*dt,(hit?1.6:aiDrive)*dt); // hit AI still cannot re-accelerate into a car
  if(TRACK.hill&&phase==='racing')c.v-=9.81*(trackPoint(c.s,0).slope||0)*dt; // .127 hill gravity
@@ -4465,7 +4475,7 @@ function moveCarWorld(c,dx,dz){ // returns unapplied lateral metres (fence clamp
  return wantX-c.x;} // >0 means fence stopped outward move
 function setAIVelocity(c,vx,vz){const p=trackPoint(c.s,0); // .41 heading != velocity
  const lon=vx*p.tx+vz*p.tz,lat=vx*p.rx+vz*p.rz;
- c.v=clamp(lon,0,45);c.latV=clamp(lat,-12,12);} // .114 headroom above new top speed; psi untouched, slide in latV
+ c.v=clamp(lon,0,63);c.latV=clamp(lat,-12,12);} // .151 headroom above 140mph limiter; psi untouched, slide in latV
 function contact(dt){let playerMoved=false;
  for(let iter=0;iter<6;iter++){let anyHit=false,maxPen=0; // .114 early-out: clean field costs one pass
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
@@ -4514,7 +4524,7 @@ function contact(dt){let playerMoved=false;
    const playerInvolved=a===player||b===player;
    const denom=invA+invB+(tauA*tauA*invA+tauB*tauB*invB)/3.0;
    const Jraw=(1+rest)*closing/denom;
-   let J=Math.min(Jraw,38*dt+.03); // .114 one cap for every pair, shove spread over substeps
+   let J=Math.min(Jraw,34*dt+.025); // .151 weighty momentum: shove spread over substeps, one cap every pair
    if(((a.hitT||0)>0||(b.hitT||0)>0)&&closing<6.5)J*=.65; // pack cannot machine-gun any car; hard hits still count
    const tx=-nz,tz=nx,relT=(pb.vx-pa.vx)*tx+(pb.vz-pa.vz)*tz;
    const Jt=clamp(-relT/denom*.35,-.45*J,.45*J); // Coulomb-style friction
@@ -4526,8 +4536,8 @@ function contact(dt){let playerMoved=false;
       plus sustained-push torque below: bump-and-spin retained. */
    let yawFactor=clamp((closing-1.0)/2.0,0,1); // sim: tap1.5->.02, hit5->.51, hit9->1.16 rad/s
    if(((a.hitT||0)>0||(b.hitT||0)>0)&&closing<6.5)yawFactor*=.75;
-   const dOmA=clamp(-tauA*J*1.1/3.0*yawFactor,-.07,.07);
-   const dOmB=clamp(tauB*J*1.1/3.0*yawFactor,-.07,.07);
+   const dOmA=clamp(-tauA*J*1.1/3.0*yawFactor,-.065,.065); // .151 heavy car resists rotation
+   const dOmB=clamp(tauB*J*1.1/3.0*yawFactor,-.065,.065);
    const vax=pa.vx-J*invA*nx-Jt*invA*tx,vaz=pa.vz-J*invA*nz-Jt*invA*tz;
    const vbx=pb.vx+J*invB*nx+Jt*invB*tx,vbz=pb.vz+J*invB*nz+Jt*invB*tz;
    for(const[c,vx,vz,dOm]of[[a,vax,vaz,dOmA],[b,vbx,vbz,dOmB]]){
@@ -4545,13 +4555,13 @@ function contact(dt){let playerMoved=false;
   if(lonN>.7){const front=b,rear=a;
    const pushing=rear===player?keys.up:(rear.targetV||0)>front.v+(front===player?1.2:.5);
    if(pushing&&rel<1&&rear.v>=front.v-.5){
-    const amt=Math.min(2.0*dt,Math.max(0,rear.v-front.v)*.35+.01); // .114 equal sustained bumper push
+    const amt=Math.min(1.7*dt,Math.max(0,rear.v-front.v)*.35+.01); // .151 equal sustained bumper push, weighty build-up
     bumpSpeed(front,amt);bumpSpeed(rear,-amt*.8);
     if(rear!==player&&front===player)rear.hitT=Math.max(rear.hitT||0,.35);
     const offset=front.x-rear.x;
     if(Math.abs(offset)>.25){const sgn=Math.sign(offset);
-     if(front===player)front.yawRate=clamp(front.yawRate+sgn*amt*.09,-1.9,1.9); // .136 sustained offset push = spin route
-     else{front.omega=clamp(front.omega+sgn*amt*.09,-1.9,1.9); // .136 parity
+     if(front===player)front.yawRate=clamp(front.yawRate+sgn*amt*.082,-1.9,1.9); // .151 sustained offset push still spins, heavier
+     else{front.omega=clamp(front.omega+sgn*amt*.082,-1.9,1.9); // .151 parity
       front.latV=clamp(front.latV+sgn*amt*1.1,-12,12);
       front.hitT=Math.max(front.hitT||0,.5);}}}}}
   if(iter>0&&(!anyHit||maxPen<.002))break;}
