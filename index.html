@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.148</div>
+<div id="buildStamp" draggable="false">.149</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -409,7 +409,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.148 — Mallory Park wide grass run-offs on straights, gravel traps on corners, stacked tyre walls replacing close Armco (Gemini design briefed, its narrow offsets/heavy tyre count/invented anchors rejected, director constants integrated)';
+const BUILD='V8SR demo build 2026-12-28.149 — Mallory Park no grandstand, high home-straight embankment, footbridge over start/finish to paddocks, many more floodlight towers (Gemini design briefed, its truncated snippet/wrong fence laterals/fewer standard towers/16 SpotLights rejected, director constants integrated)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -843,7 +843,7 @@ const TRACKS={
     dShape governs the racing line. x extents -303.0..358.0. */
  mallorypark:{id:'mallorypark',name:'Mallory Park',surface:'tarmac',halfStraight:208.0069401696,radius:150,halfW:9,bank:.03,grip:6.45,yawGrip:3.42,aiCurve:36,aiStraight:40,
   dShape:{h:208.0069401696,rEast:150,rWest:95},lap:1609,
-  desc:'Egg-shaped mile tarmac oval (1609m), wide grass run-offs and stacked tyre walls on the straights, gravel traps and tyre walls on the corners, counter-clockwise, no inner wall.'},
+  desc:'Egg-shaped mile tarmac oval (1609m), wide grass run-offs and stacked tyre walls on the straights, gravel traps and tyre walls on the corners, high embankment and footbridge over start/finish on home straight, no grandstand, counter-clockwise, no inner wall.'},
  tring:{id:'tring',name:'Tring',surface:'shale',halfStraight:(315-2*Math.PI*24)/4,radius:24,halfW:8,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:21,aiStraight:34,
   desc:'Compact shale oval (modelled 315m), grass banks, counter-clockwise, no inner wall.'},
  wembley:{id:'wembley',name:'Wembley',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
@@ -1895,7 +1895,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'){ // .134 no grandstand, bleachers all around
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'&&TRACK.id!=='mallorypark'){ // .149 Mallory no grandstand, embankment instead
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2920,7 +2920,59 @@ function buildWorld(){
    sign('KNOCKHILL','#12355e','#f2c200',0,8,RADIUS+HALF_W+16,Math.PI,56);}
   if(id==='longeaton'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    sign('LONG EATON','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
-  if(id==='mallorypark'){bank(1,3.6,0x4d6338);bank(-1,3.6,0x4d6338);
+  if(id==='mallorypark'){
+   /* .149 Mallory embankment + footbridge (Richard: no grandstand,
+      high embankment home straight, footbridge from base of
+      embankment to paddocks over start/finish; Gemini design
+      briefed, truncated snippet + wrong fence laterals rejected,
+      director constants integrated). Embankment follows slanted
+      home straight s36..376 via trackPoint, toe lateral 39 behind
+      floods 38/boards 35.5/fence 34.5/tyre wall 27, crest 9.8m at
+      lateral 57..61. Bridge s=START_S+10 (over start/finish area,
+      10m clear of podium/flagman at lateral 31), deck y5.6
+      clearance 5.4m, lateral 39..-22, piers 36/-14 clear of
+      racing surface and run-off, stairs down along track at both
+      ends to embankment base path / infield paddock. */
+   {const prof=[[39,0],[43,2.4],[48,5.4],[53,8.4],[57,9.8],[61,9.8],[65,0]];
+    const s0=36,s1=376,N=40,pos=[],idx=[];
+    for(let i=0;i<=N;i++){const s=s0+i/N*(s1-s0),end=Math.min(1,Math.min(s-s0,s1-s)/28),ef=end*end*(3-2*end);
+     prof.forEach(([lat,h])=>{const tp=trackPoint(s,lat);pos.push(tp.px,tp.y+h*ef,tp.pz);});}
+    for(let i=0;i<N;i++)for(let j=0;j<prof.length-1;j++){const a=i*prof.length+j,b=a+prof.length;
+     idx.push(a,b,a+1,b,b+1,a+1);}
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x4d6338,roughness:1,flatShading:true}));
+    m.castShadow=true;m.receiveShadow=true;world.add(m);
+    const hAt=lat=>{for(let j=0;j<prof.length-1;j++){const[a,ha]=prof[j],[b,hb]=prof[j+1];
+     if(lat<=b)return ha+(hb-ha)*(lat-a)/(b-a);}return 0;};
+    const spots=[];for(let i=0;i<300;i++){const s=70+Math.random()*272,lat=44.5+Math.random()*14,
+      tp=trackPoint(s,lat);spots.push({x:tp.px,y:tp.y+hAt(lat),z:tp.pz,ry:tp.angle+Math.PI/2,stand:true});}
+    posedCrowd(world,spots);
+    const sg=trackPoint(START_S-78,59);sign('MALLORY PARK','#1d3a24','#ffffff',sg.px,sg.y+11.4,sg.pz,sg.angle+Math.PI/2,64);}
+   {const bs=START_S+10,bp=trackPoint(bs,0),bridge=new THREE.Group();
+    bridge.position.set(bp.px,bp.y,bp.pz);bridge.rotation.y=bp.angle-Math.PI/2;
+    const deck=box(2.6,.35,61,0x4a4f55,0,5.6,8.5);deck.castShadow=true;bridge.add(deck);
+    [-1.22,1.22].forEach(x=>{[6.75,6.2].forEach(y=>{
+      const rail=box(.09,.09,61,0xb5bcc4,x,y,8.5);bridge.add(rail);});});
+    const posts=new THREE.InstancedMesh(new THREE.BoxGeometry(.09,1.15,.09),
+     new THREE.MeshStandardMaterial({color:0x8a939e,roughness:.5,metalness:.5}),32);
+    let pi=0;[-1.22,1.22].forEach(x=>{for(let i=0;i<16;i++){
+     dummy.position.set(x,6.18,-21+i*4);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);
+     dummy.updateMatrix();posts.setMatrixAt(pi++,dummy.matrix);}});
+    posts.instanceMatrix.needsUpdate=true;bridge.add(posts);
+    [36,-14].forEach(z=>{[-1.05,1.05].forEach(x=>{
+      const pier=box(.55,5.45,.55,0x6b7078,x,2.72,z);pier.castShadow=true;bridge.add(pier);});
+     bridge.add(box(2.9,.4,.7,0x565c64,0,5.25,z));});
+    [38,-22].forEach(z=>{for(let i=0;i<14;i++){
+      const step=box(.92,.18,2.4,0x5a6068,1.9+i*.88,5.38-i*.4,z);step.castShadow=true;bridge.add(step);}
+     const stringer=box(13.4,.28,.18,0x3f454d,7.6,2.85,z-1.15);stringer.rotation.z=-.43;bridge.add(stringer);
+     const stringer2=box(13.4,.28,.18,0x3f454d,7.6,2.85,z+1.15);stringer2.rotation.z=-.43;bridge.add(stringer2);});
+    const pad=box(30,.09,17,0x33363b,7,.05,-29);pad.receiveShadow=true;bridge.add(pad);
+    [-8,2,12].forEach(x=>{const canopy=box(7,.22,5,0x2456a6,x,3.1,-30);canopy.castShadow=true;bridge.add(canopy);
+     [[-3.2,-2.2],[3.2,-2.2],[-3.2,2.2],[3.2,2.2]].forEach(([dx,dz])=>
+      bridge.add(box(.14,3.1,.14,0x8a939e,x+dx,1.55,-30+dz)));});
+    world.add(bridge);}
    /* .148 gravel traps on both corners: variable-width ribbons
       inner edge HALF_W+1.6, outer edge follows tyre-wall face
       minus .7, fading in/out with the 70m wall transitions. */
@@ -2959,8 +3011,7 @@ function buildWorld(){
       wi++;});}
     wall.count=wi;wall.instanceMatrix.needsUpdate=true;
     if(wall.instanceColor)wall.instanceColor.needsUpdate=true;world.add(wall);}
-   catchFence(0x2e6b4f,'rgba(190,230,205,0.95)',0,null,HALF_W+25.5);
-   sign('MALLORY PARK','#1d3a24','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
+   catchFence(0x2e6b4f,'rgba(190,230,205,0.95)',0,null,HALF_W+25.5);}
   if(id==='tring'){bank(1,3.2,0x4d6338);bank(-1,3.2,0x4d6338);
    catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    sign('TRING','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,44);}
@@ -3209,17 +3260,22 @@ function buildWorld(){
   const concMat=new THREE.MeshStandardMaterial({color:0x777b84,roughness:.8,metalness:.1});
   const darkMat=new THREE.MeshStandardMaterial({color:0x1b1d21,roughness:.6,metalness:.2});
   const lensMat=new THREE.MeshStandardMaterial({color:0xfff6c9,emissive:0xffeb99,emissiveIntensity:4.0,roughness:.2});
-  const poles=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.42,16.4,10),steelMat,8);
-  const plinths=new THREE.InstancedMesh(new THREE.BoxGeometry(1.1,.6,1.1),concMat,8);
-  const rails=new THREE.InstancedMesh(new THREE.BoxGeometry(3.6,.14,.14),steelMat,16);
-  const uprights=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,1.9,.14),steelMat,16);
-  const housings=new THREE.InstancedMesh(new THREE.BoxGeometry(.72,.48,.38),darkMat,96);
-  const lenses=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.36,.06),lensMat,96);
+  /* .149 many more floodlight towers (Richard): count by lap,
+     Mallory 29 (55m spacing), Baarlo 18, standard 12 (was 8),
+     all instanced; actual SpotLights stay 8, evenly spread. */
+  const towerCount=Math.max(12,Math.min(32,Math.round(LAP/55)));
+  const lightIdx=new Set();for(let k=0;k<8;k++)lightIdx.add(Math.floor(k*towerCount/8));
+  const poles=new THREE.InstancedMesh(new THREE.CylinderGeometry(.18,.42,16.4,10),steelMat,towerCount);
+  const plinths=new THREE.InstancedMesh(new THREE.BoxGeometry(1.1,.6,1.1),concMat,towerCount);
+  const rails=new THREE.InstancedMesh(new THREE.BoxGeometry(3.6,.14,.14),steelMat,towerCount*2);
+  const uprights=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,1.9,.14),steelMat,towerCount*2);
+  const housings=new THREE.InstancedMesh(new THREE.BoxGeometry(.72,.48,.38),darkMat,towerCount*12);
+  const lenses=new THREE.InstancedMesh(new THREE.BoxGeometry(.6,.36,.06),lensMat,towerCount*12);
   poles.castShadow=true;
   const dummy=new THREE.Object3D(),vOff=new THREE.Vector3();
   let railIdx=0,uprightIdx=0,lampIdx=0;
-  for(let i=0;i<8;i++){
-   const p=trackPoint(i/8*LAP,HALF_W+(TRACK.id==='mallorypark'?29:9)),ft=trackPoint(i/8*LAP,0);
+  for(let i=0;i<towerCount;i++){
+   const ts=(i+.5)/towerCount*LAP,p=trackPoint(ts,HALF_W+(TRACK.id==='mallorypark'?29:9)),ft=trackPoint(ts,0);
    const yaw=Math.atan2(ft.px-p.px,ft.pz-p.pz); // local +Z faces track centre
    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.32,yaw,0,'YXZ')); // tilt head down
    const head=new THREE.Vector3(p.px,p.y+16.9,p.pz);
@@ -3237,9 +3293,9 @@ function buildWorld(){
     dummy.updateMatrix();housings.setMatrixAt(lampIdx,dummy.matrix);
     vOff.set(lx,ly,.22).applyQuaternion(q);dummy.position.copy(head).add(vOff);
     dummy.updateMatrix();lenses.setMatrixAt(lampIdx,dummy.matrix);lampIdx++;}
-   const flood=new THREE.SpotLight(0xfff2d8,2400,110,1.05,0.65,2);
-   flood.position.copy(head);flood.target.position.set(ft.px,ft.y,ft.pz);
-   world.add(flood);world.add(flood.target);}
+   if(lightIdx.has(i)){const flood=new THREE.SpotLight(0xfff2d8,2400,110,1.05,0.65,2);
+    flood.position.copy(head);flood.target.position.set(ft.px,ft.y,ft.pz);
+    world.add(flood);world.add(flood.target);}}
   [poles,plinths,rails,uprights,housings,lenses].forEach(m=>{
    m.instanceMatrix.needsUpdate=true;world.add(m);});
  }}
