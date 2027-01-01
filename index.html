@@ -397,7 +397,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.136 — car stability: light contact no longer spins, countersteer catches slides, hard rear-quarter bump-and-spin retained, AI parity';
+const BUILD='V8SR demo build 2026-12-28.137 — chequered flag waved at starter podium at finish/results (original lite; Sketchfab racing flag Standard licence, not downloadable, not copied)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -1191,13 +1191,28 @@ function ribbon(x0,x1,material,y){const N=Math.max(220,Math.round(LAP/1.8)),pos=
  for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,material);}
-let flagMesh,flagMat,worldGroup=null;
+let flagMesh,flagMat,flagGroup,flagBase,cheqTex,worldGroup=null;
+/* .137 chequered flag (Gemini design briefed, Brit-Max checked:
+   Gemini setFlag clash/texture churn/truncated loop rejected).
+   Richard supplied Sketchfab 'Racing Flag' by renato.lt —
+   Standard licence, not downloadable, 12.3k faces, exact asset
+   NOT copied. Original lite pole + segmented cloth instead. */
+function chequerTexture(){if(cheqTex)return cheqTex;const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');
+ for(let r=0;r<5;r++)for(let q=0;q<8;q++){x.fillStyle=(r+q)%2?'#111':'#f5f5f0';x.fillRect(q*32,r*32,32,32);}
+ cheqTex=new THREE.CanvasTexture(c);cheqTex.colorSpace=THREE.SRGBColorSpace;return cheqTex;}
+function updateFlagWave(t){if(!flagMesh||!flagBase)return;const cheq=flag==='cheq',yel=flag==='yellow';
+ const amp=cheq?.34:yel?.20:.12,freq=cheq?13:yel?10:6,pos=flagMesh.geometry.attributes.position;
+ for(let i=0;i<pos.count;i++){const bx=flagBase[i*3],by=flagBase[i*3+1],k=Math.max(0,-bx)/2.6;
+  pos.setZ(i,Math.sin(t*freq+bx*2.6+by*.8)*amp*k);pos.setY(i,by+Math.sin(t*freq*.72+bx*1.7)*amp*.28*k);}
+ pos.needsUpdate=true;flagMesh.geometry.computeVertexNormals();
+ if(flagGroup){flagGroup.rotation.z=Math.sin(t*(cheq?7.5:yel?5.5:3))*(cheq?.38:yel?.24:.12);
+  flagGroup.rotation.y=Math.sin(t*(cheq?5.2:3.4))*(cheq?.30:.16);}}
 function buildWorld(){
  if(worldGroup){const seen=new Set();worldGroup.traverse(o=>{
    if(o.geometry&&!seen.has(o.geometry)){seen.add(o.geometry);o.geometry.dispose();}
    const mats=Array.isArray(o.material)?o.material:o.material?[o.material]:[];
    mats.forEach(m=>{if(seen.has(m))return;seen.add(m);
-    if(m.map&&!seen.has(m.map)){seen.add(m.map);m.map.dispose();}
+    if(m.map&&!seen.has(m.map)){seen.add(m.map);if(m.map===cheqTex)cheqTex=null;m.map.dispose();}
     if(m.bumpMap&&m.bumpMap!==m.map&&!seen.has(m.bumpMap)){seen.add(m.bumpMap);m.bumpMap.dispose();}
     m.dispose();});});
   scene.remove(worldGroup);}
@@ -1573,8 +1588,13 @@ function buildWorld(){
  podium.add(box(3.4,3.2,3.4,0x3c4148,0,1.6,0));podium.add(box(4,.3,4,0xc9a227,0,3.41,0));
  podium.add(box(.56,1.5,.4,0x222831,0,4.25,0));
  const head=new THREE.Mesh(new THREE.SphereGeometry(.41,14,12),mat(0xd9a37e));head.position.y=5.3;podium.add(head);
+ flagGroup=new THREE.Group();flagGroup.position.set(-.28,4.55,0);podium.add(flagGroup);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,3.1,8),mat(0x4a3421));pole.position.set(0,.55,0);pole.rotation.z=.18;flagGroup.add(pole);
+ const finial=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),mat(0xc9a227));finial.position.set(-.28,2.08,0);flagGroup.add(finial);
  flagMat=new THREE.MeshBasicMaterial({color:0x1d9e42,side:THREE.DoubleSide});
- flagMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.5),flagMat);flagMesh.position.set(-1.56,5.41,0);podium.add(flagMesh);
+ const fg=new THREE.PlaneGeometry(2.6,1.55,16,8);fg.translate(-1.3,0,0);
+ flagMesh=new THREE.Mesh(fg,flagMat);flagMesh.position.set(-.24,1.28,0);flagGroup.add(flagMesh);
+ flagBase=Float32Array.from(fg.attributes.position.array);
  podium.rotation.y=pp.angle+Math.PI;world.add(podium);
 
  /* .104 lite posed spectators (Gemini design briefed, Brit-Max
@@ -4018,7 +4038,7 @@ function setFlag(f,label){flag=f;
  else if(label&&label.includes('HELD'))currentStatus='GREEN HELD';
  else currentStatus='';
  updateLapPosPill();
- if(flagMat)flagMat.color.set(f==='yellow'?0xffd60a:f==='cheq'?0xffffff:0x1d9e42);SFX.flag(f,label);}
+ if(flagMat){flagMat.map=f==='cheq'?chequerTexture():null;flagMat.color.set(f==='yellow'?0xffd60a:f==='cheq'?0xffffff:0x1d9e42);flagMat.needsUpdate=true;}SFX.flag(f,label);}
 function msg(t){const el=document.getElementById('pauseMsg');if(el)el.textContent=t;}
 function hideResults(){const ov=document.getElementById('resultsOverlay');if(ov)ov.classList.remove('on');}
 function showResults(summary){if(!finalClassification.length)return;const ov=document.getElementById('resultsOverlay');if(!ov)return;
@@ -4997,7 +5017,6 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
   const targetSteer=c===player?-player.steerSm*.68:clamp(clamp(-c.psi*1.4,-.41,.41)+((p&&p.curve)?.20:0),-.68,.68); // .33 wheel rotation.y+ = wheels LEFT
   c.mesh.userData.wheelPivots.forEach(wp=>{wp.spin.rotation.x+=signedSpeed*dt/wp.r;const t=wp.front?targetSteer:0;wp.steer.rotation.y+=(t-wp.steer.rotation.y)*(1-Math.pow(.001,dt));});}
  updateDirt(dt);updateCamera(dt);
- if(flagMesh)flagMesh.rotation.y=Math.sin(raceTime*(flag==='yellow'?11:5))*.56;
  const order=[...cars].sort((a,b)=>b.total-a.total);
  updateLapPosPill(clamp(player.lap+1,1,TOTAL_LAPS),order.indexOf(player)+1);
  document.getElementById('speed').textContent=Math.round(Math.abs(player.v)*2.237);}
@@ -5009,7 +5028,7 @@ addEventListener('resize',fitViewport);addEventListener('orientationchange',()=>
 if(window.visualViewport)visualViewport.addEventListener('resize',fitViewport);fitViewport();
 let last=performance.now();
 function loop(now){const dt=clamp((now-last)/1000,0,.033);last=now;
- pollPadCamReplay();if(!paused){if(replay.active)updateReplay(dt);else if(phase!=='menu')update(dt);}SFX.update(dt,replay.active||paused);renderer.render(scene,camera);requestAnimationFrame(loop);}
+ pollPadCamReplay();updateFlagWave(now/1000);if(!paused){if(replay.active)updateReplay(dt);else if(phase!=='menu')update(dt);}SFX.update(dt,replay.active||paused);renderer.render(scene,camera);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 
 /* .123 multiplayer fix (Gemini-built design x2, Brit-Max directed/
