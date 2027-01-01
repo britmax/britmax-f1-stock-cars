@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.152</div>
+<div id="buildStamp" draggable="false">.153</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -409,7 +409,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.152 — Arlington blue/yellow low grandstand back straight + turn 4, distressed Armco on concrete, catch fence above (Gemini briefed; its wallRing/ribbon/catchFence/box arg errors and stand through boards/floods rejected, director constants integrated)';
+const BUILD='V8SR demo build 2026-12-28.153 — Sheffield flat NOT banked (bank 0), white rail fence on weathered concrete wall, back-straight buildings/low stand, grass infield + concrete apron (Gemini briefed; its vague constants/buildings through sign rejected, director constants integrated)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -467,7 +467,7 @@ const TRACKS={
     Lite, shale, CCW, no inner wall. */
  sheffield:{id:'sheffield',name:'Sheffield',surface:'shale',halfStraight:47.4587,radius:27,halfW:8,bank:0,grip:5.2,yawGrip:3.05,aiCurve:21,aiStraight:36,
   dShape:{h:47.4587145333,rEast:33,rWest:21},lap:361,
-  desc:'Loose shale D-shaped oval (361m), wide east bend, tight west bend, yellow brick curb marking the infield, counter-clockwise, no inner wall.'},
+  desc:'Flat loose shale D-shaped oval (361m), NOT banked, wide east bend, tight west bend, yellow brick curb, white rail fence on weathered concrete wall, buildings behind back straight, counter-clockwise, no inner wall.'},
  northampton:{id:'northampton',name:'Northampton',surface:'shale',halfStraight:(396-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
   desc:'Loose shale oval (396m), red and white solid fence with catch fencing above, uncovered grandstand on back straight, counter-clockwise, no inner wall.'},
  /* .65 Brandon, renamed .106 Coventry Bees Super Speedway
@@ -1614,7 +1614,7 @@ function buildWorld(){
    dummy.updateMatrix();dashes.setMatrixAt(i,dummy.matrix);}
   dashes.instanceMatrix.needsUpdate=true;world.add(dashes);}
   if(TRACK.id==='mudbowl')catchFence(0x3a4048,'rgba(205,214,221,0.95)'); // .89 grey, unchanged
- }else if(TRACK.id!=='mallorypark'){ // .148 Mallory: tyre wall at run-off edge instead of close Armco
+ }else if(TRACK.id!=='mallorypark'&&TRACK.id!=='sheffield'){ // .148 Mallory tyre wall; .153 Sheffield white rail on concrete instead of Armco
  // Continuous solid corrugated W-beam Armco barrier (outer edge only, no inner fence)
  {
   const N=Math.max(360,Math.round(LAP/2.2)),rows=6,pos=[],uv=[],idx=[];
@@ -1945,7 +1945,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'&&TRACK.id!=='mallorypark'&&TRACK.id!=='arlington'){ // .149 Mallory embankment; .152 Arlington low blue/yellow stand instead
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'&&TRACK.id!=='mallorypark'&&TRACK.id!=='arlington'&&TRACK.id!=='sheffield'){ // .149 Mallory; .152 Arlington; .153 Sheffield low stand/buildings instead
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2777,6 +2777,52 @@ function buildWorld(){
    new THREE.MeshStandardMaterial({map:shaleTexture(.4,false),roughness:.95}),-.01);
    r.receiveShadow=true;world.add(r);};
   if(id==='sheffield'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   /* .153 Richard photos: FLAT not banked (bank:0 already, desc
+      now explicit), white tubular rail fence on weathered concrete
+      wall all round replacing Armco visual (clamp unchanged),
+      modern dark + brick buildings and low stand tight behind back
+      straight, grass infield with concrete apron inside curb.
+      Gemini briefed; vague constants/buildings through sign
+      rejected, director constants integrated. */
+   {const dummy=new THREE.Object3D(),col=new THREE.Color(),wallN=180;
+    const wall=new THREE.InstancedMesh(new THREE.BoxGeometry(2.05,.95,.45),
+     new THREE.MeshStandardMaterial({roughness:.92}),wallN);
+    wall.castShadow=true;wall.receiveShadow=true;
+    const railMat=new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.35,metalness:.55});
+    const rails=new THREE.InstancedMesh(new THREE.CylinderGeometry(.055,.055,2.05,8),railMat,wallN*2);
+    const posts=new THREE.InstancedMesh(new THREE.CylinderGeometry(.05,.05,1.05,8),railMat,90);
+    rails.castShadow=true;posts.castShadow=true;
+    for(let i=0;i<wallN;i++){const tp=trackPoint((i+.5)/wallN*LAP,HALF_W+.82);
+     dummy.position.set(tp.px,tp.y+.48,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
+     dummy.scale.set(1,1,1);dummy.updateMatrix();wall.setMatrixAt(i,dummy.matrix);
+     const v=.52+((i*37)%10)*.035;wall.setColorAt(i,col.setRGB(v,v*.97,v*.9));
+     [1.18,1.52].forEach((ry,k)=>{dummy.position.set(tp.px,tp.y+ry,tp.pz);
+      dummy.rotation.set(0,tp.angle,Math.PI/2);dummy.updateMatrix();
+      rails.setMatrixAt(i*2+k,dummy.matrix);});}
+    for(let i=0;i<90;i++){const tp=trackPoint(i/90*LAP,HALF_W+.82);
+     dummy.position.set(tp.px,tp.y+1.25,tp.pz);dummy.rotation.set(0,0,0);
+     dummy.scale.set(1,1,1);dummy.updateMatrix();posts.setMatrixAt(i,dummy.matrix);}
+    wall.instanceMatrix.needsUpdate=true;rails.instanceMatrix.needsUpdate=true;
+    posts.instanceMatrix.needsUpdate=true;
+    if(wall.instanceColor)wall.instanceColor.needsUpdate=true;
+    world.add(wall);world.add(rails);world.add(posts);}
+   const apron=ribbon(-HALF_W-2.4,-HALF_W-.22,
+    new THREE.MeshStandardMaterial({color:0x9a968c,roughness:.9}),.012);
+   apron.receiveShadow=true;world.add(apron);
+   const grass=ribbon(-HALF_W-14,-HALF_W-2.4,
+    new THREE.MeshStandardMaterial({color:0x4d7a34,roughness:.95}),.01);
+   grass.receiveShadow=true;world.add(grass);
+   /* Back-straight buildings: front z=-50 clear of boards 39.2
+      and floods 44 (lateral), sign moved onto dark building. */
+   const dark=box(52,11,14,0x23272c,18,5.5,-57);dark.castShadow=true;dark.receiveShadow=true;world.add(dark);
+   const darkRoof=box(54,.8,16,0x15181c,18,11.4,-57);world.add(darkRoof);
+   const glass=new THREE.Mesh(new THREE.BoxGeometry(44,2.2,.3),
+    new THREE.MeshStandardMaterial({color:0x9fc4d8,roughness:.15,metalness:.35}));
+   glass.position.set(18,7.8,-49.85);world.add(glass);
+   const brick=box(30,8,12,0x7a4034,-28,4,-56);brick.castShadow=true;brick.receiveShadow=true;world.add(brick);
+   const brickRoof=box(32,.7,14,0x3a3f45,-28,8.35,-56);world.add(brickRoof);
+   const lowStand=box(64,4.5,7,0x59636f,-6,2.25,-47.5);lowStand.castShadow=true;lowStand.receiveShadow=true;world.add(lowStand);
+   {const spots=[];for(let i=0;i<180;i++)spots.push({x:-36+Math.random()*60,y:4.8+Math.random()*1.2,z:-47.5+(Math.random()-.5)*4,ry:0});posedCrowd(world,spots);}
    /* .117 Sheffield yellow brick/concrete curb (Richard; Gemini
       briefed, its 722-at-0.5m count/spacing mismatch, centre-on-edge
       placement, invented id/pushed anchors and message spam
@@ -2801,7 +2847,7 @@ function buildWorld(){
    curb.instanceMatrix.needsUpdate=true;
    if(curb.instanceColor)curb.instanceColor.needsUpdate=true;
    world.add(curb);
-   sign('OWLERTON STADIUM','#12355e','#ffffff',0,15,-RADIUS-HALF_W-24,0,64);}
+   sign('OWLERTON STADIUM','#12355e','#ffffff',18,12.8,-49.7,0,44);}
   if(id==='taunton'){wallRing(0x59636f,1.1,.72);
    sign('SMEATHARPE STADIUM','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
   if(id==='arenaessex'){innerRing();
