@@ -81,6 +81,7 @@ body.replay-active #pauseBtn,body.replay-active .touch,body.replay-active #wheel
 #lapPosPill.green{background:linear-gradient(#1d7a35,#0d4d20)}
 #lapPosPill.yellow{background:linear-gradient(#ffe45e,#d9a400);color:#111}
 #lapPosPill.cheq{background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/28px 28px;color:#e33;text-shadow:1px 1px #fff}
+#lapPosPill.red{background:#7d1218;color:#fff}
 #pauseBtn{position:fixed;z-index:6;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:0;width:48px;height:48px;font-size:20px;display:flex;align-items:center;justify-content:center}
 /* .66 camera icon top-right (Gemini-built, Brit-Max checked): tap cycles view, below pause so portrait top row stays uncrowded */
 #camIconBtn{position:fixed;z-index:6;top:calc(66px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));padding:0;width:48px;height:48px;font-size:20px;display:flex;align-items:center;justify-content:center}
@@ -397,7 +398,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.137 — chequered flag waved at starter podium at finish/results (original lite; Sketchfab racing flag Standard licence, not downloadable, not copied)';
+const BUILD='V8SR demo build 2026-12-28.138 — animated flagman waves green/chequered/red, finish wave before results (original lite articulated man; Sketchfab Flagman by doty_aecom CC BY, exact geometry not copied)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -1191,7 +1192,7 @@ function ribbon(x0,x1,material,y){const N=Math.max(220,Math.round(LAP/1.8)),pos=
  for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,material);}
-let flagMesh,flagMat,flagGroup,flagBase,cheqTex,worldGroup=null;
+let flagMesh,flagMat,flagGroup,flagBase,cheqTex,worldGroup=null,flagArmR,flagArmL,flagTorso,flagBoostUntil=0,finishSeq=0;
 /* .137 chequered flag (Gemini design briefed, Brit-Max checked:
    Gemini setFlag clash/texture churn/truncated loop rejected).
    Richard supplied Sketchfab 'Racing Flag' by renato.lt —
@@ -1200,12 +1201,16 @@ let flagMesh,flagMat,flagGroup,flagBase,cheqTex,worldGroup=null;
 function chequerTexture(){if(cheqTex)return cheqTex;const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');
  for(let r=0;r<5;r++)for(let q=0;q<8;q++){x.fillStyle=(r+q)%2?'#111':'#f5f5f0';x.fillRect(q*32,r*32,32,32);}
  cheqTex=new THREE.CanvasTexture(c);cheqTex.colorSpace=THREE.SRGBColorSpace;return cheqTex;}
-function updateFlagWave(t){if(!flagMesh||!flagBase)return;const cheq=flag==='cheq',yel=flag==='yellow';
- const amp=cheq?.34:yel?.20:.12,freq=cheq?13:yel?10:6,pos=flagMesh.geometry.attributes.position;
+function updateFlagWave(t){if(!flagMesh||!flagBase)return;const cheq=flag==='cheq',yel=flag==='yellow',red=flag==='red',boost=performance.now()<flagBoostUntil;
+ const amp=cheq?.34:red?.30:yel?.20:boost?.26:.12,freq=cheq?13:red?9:yel?10:boost?11:6,pos=flagMesh.geometry.attributes.position;
  for(let i=0;i<pos.count;i++){const bx=flagBase[i*3],by=flagBase[i*3+1],k=Math.max(0,-bx)/2.6;
   pos.setZ(i,Math.sin(t*freq+bx*2.6+by*.8)*amp*k);pos.setY(i,by+Math.sin(t*freq*.72+bx*1.7)*amp*.28*k);}
  pos.needsUpdate=true;flagMesh.geometry.computeVertexNormals();
- if(flagGroup){flagGroup.rotation.z=Math.sin(t*(cheq?7.5:yel?5.5:3))*(cheq?.38:yel?.24:.12);
+ const spd=cheq?7.5:red?5:yel?5.5:boost?6.5:3,swing=cheq?.38:red?.42:yel?.24:boost?.30:.12;
+ if(flagArmR){flagArmR.rotation.z=-.55+Math.sin(t*spd)*swing;flagArmR.rotation.x=Math.cos(t*spd*.62)*swing*.45;}
+ if(flagArmL)flagArmL.rotation.z=.28+Math.sin(t*spd+1.2)*swing*.35;
+ if(flagTorso){flagTorso.rotation.z=Math.sin(t*spd)*swing*.14;flagTorso.rotation.y=Math.cos(t*spd*.62)*swing*.22;}
+ if(flagGroup){flagGroup.rotation.z=Math.sin(t*spd)*swing*.55;
   flagGroup.rotation.y=Math.sin(t*(cheq?5.2:3.4))*(cheq?.30:.16);}}
 function buildWorld(){
  if(worldGroup){const seen=new Set();worldGroup.traverse(o=>{
@@ -1586,9 +1591,27 @@ function buildWorld(){
   box(HALF_W*2,.05,1.4,0xd8d8d2,sp.px,sp.y+.03,sp.pz);line.receiveShadow=true;line.rotation.y=sp.angle+Math.PI/2;world.add(line);
  const pp=trackPoint(START_S,HALF_W+5),podium=new THREE.Group();podium.position.set(pp.px,pp.y,pp.pz);
  podium.add(box(3.4,3.2,3.4,0x3c4148,0,1.6,0));podium.add(box(4,.3,4,0xc9a227,0,3.41,0));
- podium.add(box(.56,1.5,.4,0x222831,0,4.25,0));
- const head=new THREE.Mesh(new THREE.SphereGeometry(.41,14,12),mat(0xd9a37e));head.position.y=5.3;podium.add(head);
- flagGroup=new THREE.Group();flagGroup.position.set(-.28,4.55,0);podium.add(flagGroup);
+ /* .138 animated flagman (Gemini design briefed, Brit-Max checked:
+    Gemini class/import/invented audio/truncated finish rejected).
+    Richard supplied Sketchfab 'Flagman' by doty_aecom — CC BY,
+    downloadable, 3,733 faces, no animation. Original lite
+    articulated man in that spirit, exact geometry NOT copied;
+    credit in BUILD line. */
+ flagTorso=new THREE.Group();flagTorso.position.set(0,3.56,0);podium.add(flagTorso);
+ const suit=mat(0x1d3a6e),skin=mat(0xd9a37e),hiVis=mat(0xd7e021);
+ const legL=box(.20,.78,.24,0x222831,-.16,.39,0),legR=box(.20,.78,.24,0x222831,.16,.39,0);
+ flagTorso.add(legL,legR);
+ flagTorso.add(box(.62,.82,.42,0x1d3a6e,0,1.18,0));
+ flagTorso.add(box(.64,.20,.44,0xd7e021,0,1.22,0)); // hi-vis band
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.30,14,12),skin);head.position.y=1.92;flagTorso.add(head);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.32,.34,.16,12),mat(0xc9a227));cap.position.y=2.14;flagTorso.add(cap);
+ flagArmL=new THREE.Group();flagArmL.position.set(-.36,1.48,0);flagTorso.add(flagArmL);
+ const armL=new THREE.Mesh(new THREE.CylinderGeometry(.09,.08,.78,8),suit);armL.position.y=-.36;flagArmL.add(armL);
+ const handL=new THREE.Mesh(new THREE.SphereGeometry(.10,8,8),skin);handL.position.y=-.76;flagArmL.add(handL);
+ flagArmR=new THREE.Group();flagArmR.position.set(.36,1.48,0);flagTorso.add(flagArmR);
+ const armR=new THREE.Mesh(new THREE.CylinderGeometry(.09,.08,.82,8),suit);armR.position.y=.36;flagArmR.add(armR);
+ const handR=new THREE.Mesh(new THREE.SphereGeometry(.10,8,8),skin);handR.position.y=.78;flagArmR.add(handR);
+ flagGroup=new THREE.Group();flagGroup.position.set(0,.78,0);flagArmR.add(flagGroup);
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,3.1,8),mat(0x4a3421));pole.position.set(0,.55,0);pole.rotation.z=.18;flagGroup.add(pole);
  const finial=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),mat(0xc9a227));finial.position.set(-.28,2.08,0);flagGroup.add(finial);
  flagMat=new THREE.MeshBasicMaterial({color:0x1d9e42,side:THREE.DoubleSide});
@@ -4024,7 +4047,7 @@ function setupRace(cfg){
   cars.push({di,slot,grade,mesh,s:((START_S-formOffset)%LAP+LAP)%LAP,x:slot%2?formLaneHalf():-formLaneHalf(),psi:0,v:5.5,lap:Math.floor(-formOffset/LAP),total:-formOffset,
    skill:driverSkill(di),gear:1,rpm:1000,spin:0,offTimer:0,lane:slot%2?formLaneHalf():-formLaneHalf(),formSlot:slot,formOffset,formLane:slot%2?formLaneHalf():-formLaneHalf(),
    px:0,pz:0,vx:0,vz:0,yaw:0,yawRate:0,steerSm:0,camYaw:0,omega:0,latV:0});});
- player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';
+ finishSeq++;player=cars.find(c=>c.di===0);syncFromTrack(player);phase='formation';
  try{applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}
  camSnap=true;camYawSm=null;phaseTimer=42;formationT=0;formStartGap=formEndGap=formGap=PACK_ROW_GAP;formMin=18;lastFormSec=-1;
  setFlag('green','FORMATION — ROLLING START');msg((currentRace.title||'Race')+' — '+TOTAL_LAPS+' laps'+(currentRace.grid==='closed'?', closed grid':'')+'. Rolling start, pace assist gentle (T toggles).');}
@@ -4034,11 +4057,12 @@ function setFlag(f,label){flag=f;
  else if(f==='cheq')currentStatus='CHEQUERED';
  else if(label&&label.includes('FORMATION'))currentStatus='FORMATION';
  else if(label&&label.includes('HALFWAY'))currentStatus='HALFWAY';
+ else if(f==='red')currentStatus='RED FLAG';
  else if(label&&label.includes('END'))currentStatus='END';
  else if(label&&label.includes('HELD'))currentStatus='GREEN HELD';
  else currentStatus='';
  updateLapPosPill();
- if(flagMat){flagMat.map=f==='cheq'?chequerTexture():null;flagMat.color.set(f==='yellow'?0xffd60a:f==='cheq'?0xffffff:0x1d9e42);flagMat.needsUpdate=true;}SFX.flag(f,label);}
+ if(flagMat){flagMat.map=f==='cheq'?chequerTexture():null;flagMat.color.set(f==='yellow'?0xffd60a:f==='red'?0xd81f26:f==='cheq'?0xffffff:0x1d9e42);flagMat.needsUpdate=true;}if(f==='cheq'||f==='red'||(label&&label.includes('GO!')))flagBoostUntil=performance.now()+4000;SFX.flag(f,label);}
 function msg(t){const el=document.getElementById('pauseMsg');if(el)el.textContent=t;}
 function hideResults(){const ov=document.getElementById('resultsOverlay');if(ov)ov.classList.remove('on');}
 function showResults(summary){if(!finalClassification.length)return;const ov=document.getElementById('resultsOverlay');if(!ov)return;
@@ -4058,8 +4082,11 @@ function finishRace(order){resetDirt();finished=true;phase='finished';finalRaceT
  finalClassification=order.map((c,i)=>({pos:i+1,di:c.di,grade:c.grade,num:c.mpNum||driverNum(c.di),name:c.remoteName||null,isPlayer:c===player,laps:clamp(c.lap,0,TOTAL_LAPS),gapM:Math.max(0,order[0].total-c.total)}));
  keys.up=false;keys.down=false;keys.left=false;keys.right=false;keys.hand=false;
  if(champ&&!raceRecorded){raceRecorded=true;recordChampRace(currentRace,finalClassification.map(r=>r.di));}
- setFlag('cheq','🟥🏁 END OF RACE');msg('Race complete. You finished P'+finalClassification.find(r=>r.isPlayer).pos+'.');
- updateLapPosPill(TOTAL_LAPS,finalClassification.find(r=>r.isPlayer).pos);showResults();}
+ setFlag('cheq','🏁 CHEQUERED FLAG');msg('Chequered flag — flagman waving. You finished P'+finalClassification.find(r=>r.isPlayer).pos+'.');
+ updateLapPosPill(TOTAL_LAPS,finalClassification.find(r=>r.isPlayer).pos);
+ const seq=++finishSeq; // .138 cheq wave, then red, then results; token cancels on restart/menu
+ setTimeout(()=>{if(seq!==finishSeq||phase!=='finished')return;setFlag('red','🟥🏁 END OF RACE');msg('Red flag — race complete.');},2400);
+ setTimeout(()=>{if(seq!==finishSeq||phase!=='finished')return;showResults();},3800);}
 function resultsToMenu(){resultsFromReplay=false;hideResults();phase='menu';document.getElementById('menu').style.display='flex';
  camera.up.set(0,1,0);camera.position.set(-70,26,86);camera.lookAt(0,0,0);fitViewport();syncContinueBtn();}
 /* .112 return home (Gemini-built design, Brit-Max directed/checked):
@@ -4072,7 +4099,7 @@ function resultsToMenu(){resultsFromReplay=false;hideResults();phase='menu';docu
    exists, else it would delete a saved championship while in a
    single race. Multiplayer room is left connected (tick already
    stops outside formation/racing); host can start again from home. */
-function returnHome(){resultsFromReplay=false;hideResults();phase='menu';
+function returnHome(){finishSeq++;resultsFromReplay=false;hideResults();phase='menu';
  if(typeof replay!=='undefined'&&replay.active)exitReplay();
  paused=false;document.getElementById('pauseOverlay').style.display='none';
  document.getElementById('resumeBtn').textContent='RESUME';hideResetBar();
@@ -4097,7 +4124,7 @@ function updateLapPosPill(lapVal,posVal){
    const order=[...cars].sort((a,b)=>b.total-a.total);
    p=Math.max(1,order.indexOf(player)+1);
   }
-  pill.className='panel '+(flag==='yellow'?'yellow':flag==='cheq'?'cheq':'green');
+  pill.className='panel '+(flag==='yellow'?'yellow':flag==='cheq'?'cheq':flag==='red'?'red':'green');
   pill.textContent='LAP '+l+'/'+TOTAL_LAPS+' · P'+p+'/'+FIELD+(currentStatus?' · '+currentStatus:'');
  }
 }
