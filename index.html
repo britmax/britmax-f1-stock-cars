@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.153</div>
+<div id="buildStamp" draggable="false">.154</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -409,7 +409,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.153 — Sheffield flat NOT banked (bank 0), white rail fence on weathered concrete wall, back-straight buildings/low stand, grass infield + concrete apron (Gemini briefed; its vague constants/buildings through sign rejected, director constants integrated)';
+const BUILD='V8SR demo build 2026-12-28.154 — Sheffield post-and-wire fence: former railroad rail posts, thick wire strands, mesh, muddy banners replacing white rail; flat D preserved (Gemini briefed; its ribbon wires/sign banners rejected, director constants integrated)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -467,7 +467,7 @@ const TRACKS={
     Lite, shale, CCW, no inner wall. */
  sheffield:{id:'sheffield',name:'Sheffield',surface:'shale',halfStraight:47.4587,radius:27,halfW:8,bank:0,grip:5.2,yawGrip:3.05,aiCurve:21,aiStraight:36,
   dShape:{h:47.4587145333,rEast:33,rWest:21},lap:361,
-  desc:'Flat loose shale D-shaped oval (361m), NOT banked, wide east bend, tight west bend, yellow brick curb, white rail fence on weathered concrete wall, buildings behind back straight, counter-clockwise, no inner wall.'},
+  desc:'Flat loose shale D-shaped oval (361m), NOT banked, wide east bend, tight west bend, yellow brick curb, post-and-wire fence of former railroad rail posts with thick wires, mesh and muddy banners, buildings behind back straight, counter-clockwise, no inner wall.'},
  northampton:{id:'northampton',name:'Northampton',surface:'shale',halfStraight:(396-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.3,yawGrip:3.1,aiCurve:24,aiStraight:38,
   desc:'Loose shale oval (396m), red and white solid fence with catch fencing above, uncovered grandstand on back straight, counter-clockwise, no inner wall.'},
  /* .65 Brandon, renamed .106 Coventry Bees Super Speedway
@@ -1614,7 +1614,7 @@ function buildWorld(){
    dummy.updateMatrix();dashes.setMatrixAt(i,dummy.matrix);}
   dashes.instanceMatrix.needsUpdate=true;world.add(dashes);}
   if(TRACK.id==='mudbowl')catchFence(0x3a4048,'rgba(205,214,221,0.95)'); // .89 grey, unchanged
- }else if(TRACK.id!=='mallorypark'&&TRACK.id!=='sheffield'){ // .148 Mallory tyre wall; .153 Sheffield white rail on concrete instead of Armco
+ }else if(TRACK.id!=='mallorypark'&&TRACK.id!=='sheffield'){ // .148 Mallory tyre wall; .154 Sheffield post-and-wire instead of Armco
  // Continuous solid corrugated W-beam Armco barrier (outer edge only, no inner fence)
  {
   const N=Math.max(360,Math.round(LAP/2.2)),rows=6,pos=[],uv=[],idx=[];
@@ -2777,35 +2777,74 @@ function buildWorld(){
    new THREE.MeshStandardMaterial({map:shaleTexture(.4,false),roughness:.95}),-.01);
    r.receiveShadow=true;world.add(r);};
   if(id==='sheffield'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
-   /* .153 Richard photos: FLAT not banked (bank:0 already, desc
-      now explicit), white tubular rail fence on weathered concrete
-      wall all round replacing Armco visual (clamp unchanged),
-      modern dark + brick buildings and low stand tight behind back
-      straight, grass infield with concrete apron inside curb.
-      Gemini briefed; vague constants/buildings through sign
-      rejected, director constants integrated. */
-   {const dummy=new THREE.Object3D(),col=new THREE.Color(),wallN=180;
-    const wall=new THREE.InstancedMesh(new THREE.BoxGeometry(2.05,.95,.45),
-     new THREE.MeshStandardMaterial({roughness:.92}),wallN);
-    wall.castShadow=true;wall.receiveShadow=true;
-    const railMat=new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.35,metalness:.55});
-    const rails=new THREE.InstancedMesh(new THREE.CylinderGeometry(.055,.055,2.05,8),railMat,wallN*2);
-    const posts=new THREE.InstancedMesh(new THREE.CylinderGeometry(.05,.05,1.05,8),railMat,90);
-    rails.castShadow=true;posts.castShadow=true;
-    for(let i=0;i<wallN;i++){const tp=trackPoint((i+.5)/wallN*LAP,HALF_W+.82);
-     dummy.position.set(tp.px,tp.y+.48,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);
-     dummy.scale.set(1,1,1);dummy.updateMatrix();wall.setMatrixAt(i,dummy.matrix);
-     const v=.52+((i*37)%10)*.035;wall.setColorAt(i,col.setRGB(v,v*.97,v*.9));
-     [1.18,1.52].forEach((ry,k)=>{dummy.position.set(tp.px,tp.y+ry,tp.pz);
-      dummy.rotation.set(0,tp.angle,Math.PI/2);dummy.updateMatrix();
-      rails.setMatrixAt(i*2+k,dummy.matrix);});}
-    for(let i=0;i<90;i++){const tp=trackPoint(i/90*LAP,HALF_W+.82);
-     dummy.position.set(tp.px,tp.y+1.25,tp.pz);dummy.rotation.set(0,0,0);
-     dummy.scale.set(1,1,1);dummy.updateMatrix();posts.setMatrixAt(i,dummy.matrix);}
-    wall.instanceMatrix.needsUpdate=true;rails.instanceMatrix.needsUpdate=true;
-    posts.instanceMatrix.needsUpdate=true;
-    if(wall.instanceColor)wall.instanceColor.needsUpdate=true;
-    world.add(wall);world.add(rails);world.add(posts);}
+   /* .154 Richard photo: post-and-wire fence, posts are former
+      railroad rail pieces, thick metal wire, mesh, muddy banners.
+      Flat D preserved. Gemini briefed; ribbon wires/sign banners/
+      modified catchFence rejected, director constants integrated.
+      Rail-profile posts (flange/web/head) lateral HALF_W+.82,
+      inner face ~+.71 clear of clamp +.56; wires segmented
+      cylinders; lower chainlink behind wires; catch fence above
+      retained. White rail/concrete wall/white posts removed. */
+   {const dummy=new THREE.Object3D(),col=new THREE.Color(),postN=96,spacing=LAP/postN;
+    const rust=new THREE.MeshStandardMaterial({roughness:.88,metalness:.45});
+    const flange=new THREE.InstancedMesh(new THREE.BoxGeometry(.24,2.05,.045),rust,postN*2);
+    const web=new THREE.InstancedMesh(new THREE.BoxGeometry(.045,2.05,.17),rust,postN);
+    const head=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,2.05,.07),rust,postN);
+    flange.castShadow=web.castShadow=head.castShadow=true;
+    for(let i=0;i<postN;i++){const tp=trackPoint(i*spacing,HALF_W+.82);
+     const lean=((i*37)%9-4)*.006;
+     dummy.rotation.set(lean,tp.angle+Math.PI/2,((i*53)%9-4)*.006);dummy.scale.set(1,1,1);
+     [-.085,.085].forEach((off,k)=>{dummy.position.set(tp.px+tp.rx*off,tp.y+1.02,tp.pz+tp.rz*off);
+      dummy.updateMatrix();flange.setMatrixAt(i*2+k,dummy.matrix);
+      const v=.32+((i*29+k*7)%10)*.035;flange.setColorAt(i*2+k,col.setRGB(v,v*.55,v*.32));});
+     dummy.position.set(tp.px,tp.y+1.02,tp.pz);dummy.updateMatrix();web.setMatrixAt(i,dummy.matrix);
+     const v=.3+((i*41)%10)*.035;web.setColorAt(i,col.setRGB(v,v*.52,v*.3));
+     dummy.position.set(tp.px-tp.rx*.1,tp.y+1.02,tp.pz-tp.rz*.1);dummy.updateMatrix();head.setMatrixAt(i,dummy.matrix);
+     head.setColorAt(i,col.setRGB(v*1.15,v*.62,v*.36));}
+    const wireMat=new THREE.MeshStandardMaterial({color:0x4c4238,roughness:.5,metalness:.75});
+    const wires=new THREE.InstancedMesh(new THREE.CylinderGeometry(.023,.023,spacing+.05,6),wireMat,postN*3);
+    const pipe=new THREE.InstancedMesh(new THREE.CylinderGeometry(.042,.042,spacing+.05,8),
+     new THREE.MeshStandardMaterial({color:0x8a7a68,roughness:.55,metalness:.6}),postN);
+    wires.castShadow=pipe.castShadow=true;
+    for(let i=0;i<postN;i++){const tp=trackPoint((i+.5)*spacing,HALF_W+.8);
+     [.55,1.05,1.55].forEach((wy,k)=>{dummy.position.set(tp.px,tp.y+wy,tp.pz);
+      dummy.rotation.set(0,tp.angle,Math.PI/2);dummy.scale.set(1,1,1);dummy.updateMatrix();
+      wires.setMatrixAt(i*3+k,dummy.matrix);});
+     dummy.position.set(tp.px,tp.y+1.98,tp.pz);dummy.rotation.set(0,tp.angle,Math.PI/2);
+     dummy.updateMatrix();pipe.setMatrixAt(i,dummy.matrix);}
+    // lower chainlink mesh behind wires y .12-1.92
+    const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');
+    g.clearRect(0,0,128,128);g.strokeStyle='rgba(120,110,95,0.95)';g.lineWidth=4;
+    for(let k=-128;k<=256;k+=28){g.beginPath();g.moveTo(k,0);g.lineTo(k+128,128);g.stroke();
+     g.beginPath();g.moveTo(k+128,0);g.lineTo(k,128);g.stroke();}
+    const meshTex=new THREE.CanvasTexture(cv);meshTex.wrapS=meshTex.wrapT=THREE.RepeatWrapping;
+    meshTex.colorSpace=THREE.SRGBColorSpace;
+    const N=240,pos=[],uv=[],idx=[];
+    for(let i=0;i<=N;i++){const ss=i/N*LAP,tp=trackPoint(ss,HALF_W+.92);
+     pos.push(tp.px,tp.y+.12,tp.pz,tp.px,tp.y+1.92,tp.pz);uv.push(ss/.8,0,ss/.8,2.25);}
+    for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+    const meshGeo=new THREE.BufferGeometry();
+    meshGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    meshGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));meshGeo.setIndex(idx);meshGeo.computeVertexNormals();
+    world.add(new THREE.Mesh(meshGeo,new THREE.MeshStandardMaterial({map:meshTex,transparent:true,alphaTest:.22,depthWrite:false,side:THREE.DoubleSide,roughness:.6,metalness:.5})));
+    // muddy banners hung on fence, generic lettering
+    const bannerTex=(bg,word)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');
+     x.fillStyle=bg;x.fillRect(0,0,512,128);x.fillStyle='#f2ead8';x.textAlign='center';x.textBaseline='middle';
+     x.font='900 62px Arial';x.fillText(word,256,58);
+     for(let j=0;j<260;j++){x.fillStyle='rgba('+(70+((j*37)%50))+','+(48+((j*29)%34))+',26,'+(.18+((j*13)%40)/100)+')';
+      x.beginPath();x.ellipse((j*173)%512,70+((j*97)%58),4+((j*31)%26),3+((j*17)%12),(j%7)*.4,0,7);x.fill();}
+     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};
+    [['#24365e','OWLERTON'],['#7a1f24','SHEFFIELD']].forEach((bt,bi)=>{
+     const banners=new THREE.InstancedMesh(new THREE.BoxGeometry(5.2,1.15,.04),
+      new THREE.MeshStandardMaterial({map:bannerTex(bt[0],bt[1]),roughness:.9}),8);
+     banners.castShadow=true;
+     for(let i=0;i<8;i++){const tp=trackPoint((i*2+bi+.5)/16*LAP,HALF_W+.72);
+      dummy.position.set(tp.px,tp.y+.92,tp.pz);
+      dummy.rotation.set(((i*31)%5-2)*.02,tp.angle+Math.PI/2,((i*47)%5-2)*.025);
+      dummy.scale.set(1,1,1);dummy.updateMatrix();banners.setMatrixAt(i,dummy.matrix);}
+     banners.instanceMatrix.needsUpdate=true;world.add(banners);});
+    [flange,web,head,wires,pipe].forEach(m=>{m.instanceMatrix.needsUpdate=true;
+     if(m.instanceColor)m.instanceColor.needsUpdate=true;world.add(m);});}
    const apron=ribbon(-HALF_W-2.4,-HALF_W-.22,
     new THREE.MeshStandardMaterial({color:0x9a968c,roughness:.9}),.012);
    apron.receiveShadow=true;world.add(apron);
