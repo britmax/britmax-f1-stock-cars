@@ -299,7 +299,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.135</div>
+<div id="buildStamp" draggable="false">.136</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -397,7 +397,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.135 — Number 7 infield speed bumps and tyre stacks; speed bump type after Mehdi Shahsavan CC Attribution (152k tris, original lite, file not copied)';
+const BUILD='V8SR demo build 2026-12-28.136 — car stability: light contact no longer spins, countersteer catches slides, hard rear-quarter bump-and-spin retained, AI parity';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -4195,8 +4195,8 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   const dirSign=fSpeed>=.5?1:fSpeed<=-.5?-1:fSpeed/.5;
   let yawTarget=-player.steerSm*(fSpeed<0?revLock:lock)*dirSign; // .33 yaw+ = nose LEFT, steer-1 = left
   if(gas>.2&&spd>4&&fSpeed>0)                            // locked diff: power oversteer
-   yawTarget+=-player.steerSm*gas*.10;
-  if(hand&&spd>2&&fSpeed>0)yawTarget+=-player.steerSm*.41;               // handbrake flick
+   yawTarget+=-player.steerSm*gas*.06; // .136 gentler power oversteer
+  if(hand&&spd>2&&fSpeed>0)yawTarget+=-player.steerSm*.32; // .136 handbrake flick, catchable               // handbrake flick
   const slotLane=player.formLane??(player.slot%2?formLaneHalf():-formLaneHalf());
   const offSlot=Math.abs(player.x-slotLane)>2.2||player.x<-HALF_W+1.2;
   if(phase==='formation'&&Math.abs(steerIn)<.05&&assistPause<=0&&(assistEnabled||offSlot)&&fSpeed>-.2){
@@ -4208,11 +4208,13 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
     +clamp((player.x-slotLane)*.30+player.psi*.8,-.85,.85);}
   yawTarget=clamp(yawTarget,-1.1,1.1);
   const driftAng=Math.atan2(lSpeed,spd+1);
-  if(Math.abs(driftAng)>.45&&!hand)yawTarget*=.5; // tyres saturated: nose stops winding on
-  if(Math.abs(driftAng)>.65&&!hand)player.yawRate*=Math.exp(-3.2*h); // catchable, not a guaranteed spin
+  if(Math.abs(driftAng)>.38&&!hand)yawTarget*=.45; // .136 tyres saturate earlier: nose stops winding on
+  if(Math.abs(driftAng)>.58&&!hand)player.yawRate*=Math.exp(-4.0*h); // .136 slide caught, not a guaranteed spin
   const yawGrip=(onInfield?1.8:TRACK.yawGrip)*(hand?.6:1); // faster yaw response = easier turn-in
-  if(Math.abs(player.yawRate)>1.05){ // .41 impact spin persists, countersteer helps
-   player.yawRate*=Math.exp(-1.1*h);player.yawRate+=yawTarget*.41*h;}
+  if(Math.abs(player.yawRate)>.95){ // .136 impact rotation: countersteer genuinely catches it,
+   const counter=yawTarget*player.yawRate<0; // steering into it still lets a hard hit spin the car
+   player.yawRate*=Math.exp(-(counter?2.7:1.7)*h);
+   player.yawRate+=yawTarget*(counter?1.25:.55)*h;}
   else player.yawRate=lerp(player.yawRate,yawTarget,1-Math.pow(Math.exp(-yawGrip),h));
   player.yaw+=player.yawRate*h;
   const rpm=clamp(1000+Math.abs(fSpeed)/44*5800,1000,6800); // .114 limiter ~43.6m/s, above drag top speed
@@ -4271,7 +4273,7 @@ function aiTargetSpeed(c,dt){let top=(trackPoint(c.s+26,0).curve?TRACK.aiCurve+.
  return Math.max(0,top);}
 function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.hitT>0)c.hitT-=dt;const hit=c.hitT>0; // .70 hit AI stays disturbed, cannot instantly recover and re-hit
- c.psi-=c.omega*dt;c.omega*=Math.exp(-(hit?(Math.abs(c.psi)>.5?.9:1.2):(Math.abs(c.psi)>.5?1.1:1.9))*dt);
+ c.psi-=c.omega*dt;c.omega*=Math.exp(-(hit?1.7:2.2)*dt); // .136 AI yaw damping matches player impact decay
  if(Math.abs(c.psi)>.45)c.v*=Math.exp(-1.8*dt); // sideways scrub
  const igAI=infieldGuardAt(c.s),minXAI=TRACK.innerArmco?-HALF_W+.9:igAI===false?-HALF_W-11:igAI;
  c.x=clamp(c.x+c.latV*dt,(TRACK.innerArmco||igAI===false)?minXAI:Math.min(minXAI,c.x+.35),HALF_W-.9);
@@ -4293,7 +4295,7 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  else if(phase==='racing'&&flag==='green'){let frontCar=false;
   for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
   if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,TRACK.id==='angmering'?-2.7:TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.8,TRACK.id==='angmering'?2.7:5.8);}} // .102 Aldershot wander floor
- c.psi=hit?lerp(c.psi,0,dt*.55) // .114 heading recovers at player-like rate, not instantly
+ c.psi=hit?lerp(c.psi,0,dt*.85) // .136 heading recovers at player countersteer-like rate
   :lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),Math.abs(c.omega)<.41?1-Math.pow(.01,dt):dt*.6); // countersteer recovery
  c.gear=1;c.rpm=engineRpm(c);advance(c,dt);}
 const HL=2.41,HW=1.28; // half length / half width incl nerf rails (+margin)
@@ -4368,16 +4370,24 @@ function contact(dt){let playerMoved=false;
    if(((a.hitT||0)>0||(b.hitT||0)>0)&&closing<6.5)J*=.65; // pack cannot machine-gun any car; hard hits still count
    const tx=-nz,tz=nx,relT=(pb.vx-pa.vx)*tx+(pb.vz-pa.vz)*tz;
    const Jt=clamp(-relT/denom*.35,-.45*J,.45*J); // Coulomb-style friction
-   const dOmA=clamp(-tauA*J*.8/3.0,-.08,.08); // .114 equal yaw kick, capped: bump/spin, no ping-pong
-   const dOmB=clamp(tauB*J*.8/3.0,-.08,.08);
+   /* .136 spin fix: contact runs 6 substeps/frame, so the old .08 cap
+      accumulated per substep and light pack rubbing spun cars. Yaw kick
+      now scales with closing speed (tap <1m/s = no rotation), repeat
+      contact inside the hit window is damped, cap .07/substep. A hard
+      rear-quarter hit (closing 4+) still gets full kick every substep
+      plus sustained-push torque below: bump-and-spin retained. */
+   let yawFactor=clamp((closing-1.0)/2.0,0,1); // sim: tap1.5->.02, hit5->.51, hit9->1.16 rad/s
+   if(((a.hitT||0)>0||(b.hitT||0)>0)&&closing<6.5)yawFactor*=.75;
+   const dOmA=clamp(-tauA*J*1.1/3.0*yawFactor,-.07,.07);
+   const dOmB=clamp(tauB*J*1.1/3.0*yawFactor,-.07,.07);
    const vax=pa.vx-J*invA*nx-Jt*invA*tx,vaz=pa.vz-J*invA*nz-Jt*invA*tz;
    const vbx=pb.vx+J*invB*nx+Jt*invB*tx,vbz=pb.vz+J*invB*nz+Jt*invB*tz;
    for(const[c,vx,vz,dOm]of[[a,vax,vaz,dOmA],[b,vbx,vbz,dOmB]]){
     if(c===player){c.vx=vx;c.vz=vz;c.v=Math.hypot(vx,vz);
-     c.yawRate=clamp(c.yawRate+dOm,-2.4,2.4);}
+     c.yawRate=clamp(c.yawRate+dOm,-1.9,1.9);} // .136
     else{setAIVelocity(c,vx,vz);
-     c.omega=clamp(c.omega+dOm,-2.4,2.4);
-     if(Math.abs(c.omega)>.85)c.spin=clamp(Math.abs(c.omega)*.45,.4,1.4);}}
+     c.omega=clamp(c.omega+dOm,-1.9,1.9); // .136 parity clamp
+     if(Math.abs(c.omega)>1.05)c.spin=clamp(Math.abs(c.omega)*.45,.4,1.4);}} // .136 spin only on a proper hit
    if(closing>1.2)for(const c of[a,b])c.hitT=Math.max(c.hitT||0,closing>5?.8:.6); // .114 same disturbance window
    const lonA=Math.abs(nx*Math.sin(pa.yaw)+nz*Math.cos(pa.yaw));
    if(lonA>.7){if(a===player||b===player)msg('Contact! Bumper on — push them wide.');}
@@ -4392,8 +4402,8 @@ function contact(dt){let playerMoved=false;
     if(rear!==player&&front===player)rear.hitT=Math.max(rear.hitT||0,.35);
     const offset=front.x-rear.x;
     if(Math.abs(offset)>.25){const sgn=Math.sign(offset);
-     if(front===player)front.yawRate=clamp(front.yawRate+sgn*amt*.07,-2.4,2.4);
-     else{front.omega=clamp(front.omega+sgn*amt*.07,-2.4,2.4);
+     if(front===player)front.yawRate=clamp(front.yawRate+sgn*amt*.09,-1.9,1.9); // .136 sustained offset push = spin route
+     else{front.omega=clamp(front.omega+sgn*amt*.09,-1.9,1.9); // .136 parity
       front.latV=clamp(front.latV+sgn*amt*1.1,-12,12);
       front.hitT=Math.max(front.hitT||0,.5);}}}}}
   if(iter>0&&(!anyHit||maxPen<.002))break;}
@@ -4456,16 +4466,16 @@ function aldershotTyresSolid(dt){ // .107 Aldershot/Kings; .135 Number 7 sparse 
      const vt=vx*tx+vz*tz,scrub=vt*(1-Math.exp(-1.2*dt));
      vx-=tx*scrub;vz-=tz*scrub;
      const tau=(cx-pose.px)*nz-(cz-pose.pz)*nx;
-     const dYaw=clamp(-tau*dv/3,-.14,.14); // yaw+ nose left
+     const dYaw=clamp(-tau*dv/3,-.09,.09); // .136 stack glance does not spin // yaw+ nose left
      if(c===player){player.vx=vx;player.vz=vz;
       player.v=Math.hypot(vx,vz);
-      player.yawRate=clamp(player.yawRate+dYaw,-2.4,2.4);
+      player.yawRate=clamp(player.yawRate+dYaw,-1.9,1.9);
       if(inward>1.2)SFX.thud(inward);
       if(inward>3.5)msg('Tyre stack! Solid — steer back onto the track.');}
      else{setAIVelocity(c,vx,vz);
       if(inward>3)c.v*=.92;
-      c.omega=clamp(c.omega+dYaw*1.3,-2.4,2.4);
-      if(Math.abs(c.omega)>.85)c.spin=clamp(Math.abs(c.omega)*.45,.4,1.4);
+      c.omega=clamp(c.omega+dYaw,-1.9,1.9); // .136 parity, was x1.3 AI-only
+      if(Math.abs(c.omega)>1.05)c.spin=clamp(Math.abs(c.omega)*.45,.4,1.4);
       if(inward>1.2)c.hitT=Math.max(c.hitT||0,.7);}}
     else{ // grinding along stack: gentle tangential scrub, no trap
      const vt=vx*tx+vz*tz,scrub=vt*(1-Math.exp(-.8*dt));
