@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.147</div>
+<div id="buildStamp" draggable="false">.148</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -409,7 +409,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.147 — Mallory Park true 1609m egg-shaped mile oval, bend-specific AI speed and large-venue camera/fog/shadow scaling (Gemini briefed x2, its lap maths and invented anchors rejected, director constants integrated)';
+const BUILD='V8SR demo build 2026-12-28.148 — Mallory Park wide grass run-offs on straights, gravel traps on corners, stacked tyre walls replacing close Armco (Gemini design briefed, its narrow offsets/heavy tyre count/invented anchors rejected, director constants integrated)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -843,7 +843,7 @@ const TRACKS={
     dShape governs the racing line. x extents -303.0..358.0. */
  mallorypark:{id:'mallorypark',name:'Mallory Park',surface:'tarmac',halfStraight:208.0069401696,radius:150,halfW:9,bank:.03,grip:6.45,yawGrip:3.42,aiCurve:36,aiStraight:40,
   dShape:{h:208.0069401696,rEast:150,rWest:95},lap:1609,
-  desc:'Egg-shaped mile tarmac oval (1609m), wide east bend and tighter west bend, grass banks, counter-clockwise, no inner wall.'},
+  desc:'Egg-shaped mile tarmac oval (1609m), wide grass run-offs and stacked tyre walls on the straights, gravel traps and tyre walls on the corners, counter-clockwise, no inner wall.'},
  tring:{id:'tring',name:'Tring',surface:'shale',halfStraight:(315-2*Math.PI*24)/4,radius:24,halfW:8,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:21,aiStraight:34,
   desc:'Compact shale oval (modelled 315m), grass banks, counter-clockwise, no inner wall.'},
  wembley:{id:'wembley',name:'Wembley',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
@@ -1002,6 +1002,24 @@ function infieldGuardAt(s){if(!TRACK||!TRACK.infieldGuard)return false;
  const deep=-HALF_W-3.5,full=-HALF_W+1.25;let t=1;
  if(cu<.10)t=(cu-.02)/.08;else if(cu>.90)t=(.98-cu)/.08;
  const f=t*t*(3-2*t);return deep+(full-deep)*f;}
+
+/* .148 Mallory run-off (Richard: wide grassy run-off on straights
+   with stacked tyre walls, gravel traps on corners also tyre
+   walls; Gemini design briefed, its 9m run-off, 435k-tri tyre
+   wall and invented track.name/clamp anchors rejected — director
+   constants integrated). Tyre-wall face lateral HALF_W+18 on
+   straights, HALF_W+24 on corners, smoothstep over 70m centred
+   on each bend boundary so the wall/gravel never step or gap.
+   Player may enter run-off/gravel; AI clamps unchanged. */
+function malloryCornerFactor(s){if(!TRACK||TRACK.id!=='mallorypark')return 0;
+ const{h,rEast,rWest}=TRACK.dShape,phi=Math.asin((rEast-rWest)/(2*h)),
+  T=Math.sqrt((2*h)*(2*h)-(rEast-rWest)*(rEast-rWest)),
+  cEast=Math.PI*rEast+2*phi*rEast;
+ let d=((s%LAP)+LAP)%LAP;if(d<40)d+=LAP; // west-bend exit transition wraps
+ const ss=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+ const bend=(b0,b1)=>ss((d-(b0-35))/70)*ss(((b1+35)-d)/70);
+ return Math.max(bend(T,T+cEast),bend(2*T+cEast,LAP));}
+function malloryWallFace(s){return HALF_W+18+6*malloryCornerFactor(s);}
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x6b7f92);scene.fog=new THREE.Fog(0x6b7f92,220,520);
@@ -1430,7 +1448,7 @@ function buildWorld(){
   if(stack.instanceColor)stack.instanceColor.needsUpdate=true;
   world.add(stack);}
  const apronTex=groundTexture('#4d5c33','#3c4a28'); // outer grass bank/apron, boards+floods sit on it (banked bends)
- const apronRibbon=ribbon(HALF_W+.56,HALF_W+14,new THREE.MeshStandardMaterial({map:apronTex,roughness:0.95}),-.02);
+ const apronRibbon=ribbon(HALF_W+.56,HALF_W+(TRACK.id==='mallorypark'?26:14),new THREE.MeshStandardMaterial({map:apronTex,roughness:0.95}),-.02);
  apronRibbon.receiveShadow=true;world.add(apronRibbon);
  if(TRACK.infieldGuard){ // .73 segmented infield kerbs/rumble/tyres/blocks, bends only
   const bendStarts=[STRAIGHT,2*STRAIGHT+CURVE],segS=[],tyreS=[],blockS=[];
@@ -1473,10 +1491,10 @@ function buildWorld(){
     navy rejected, director constants integrated). Fence at
     HALF_W+1.15/+1.18 clears Armco flanges (+0.92), sponsor boards
     (+4.2), podium (+5), floodlight towers (+9) and stands. */
- const catchFence=(postCol,meshStroke,s0=0,s1=null)=>{ // .126 optional arc (Birmingham home side)
+ const catchFence=(postCol,meshStroke,s0=0,s1=null,off=null)=>{ // .126 optional arc; .148 optional offset (Mallory fence behind tyre wall)
   const dummy=new THREE.Object3D();
   const arcLen=s1===null?LAP:s1-s0;
-  const fenceOff=HALF_W+1.18,postCount=Math.max(2,Math.round(arcLen/7.3)),postSpacing=arcLen/postCount;
+  const fenceOff=off===null?HALF_W+1.18:off,postCount=Math.max(2,Math.round(arcLen/7.3)),postSpacing=arcLen/postCount;
   const posts=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.06,3.5,8),
    new THREE.MeshStandardMaterial({color:postCol,roughness:.45,metalness:.7}),postCount+1);
   posts.castShadow=true;
@@ -1494,7 +1512,7 @@ function buildWorld(){
   fenceTex.colorSpace=THREE.SRGBColorSpace;
   fenceTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const N=Math.max(120,Math.round(arcLen/2.2)),pos=[],uv=[],idx=[];
-  for(let i=0;i<=N;i++){const s=s0+i/N*arcLen,tp=trackPoint(s,HALF_W+1.15);
+  for(let i=0;i<=N;i++){const s=s0+i/N*arcLen,tp=trackPoint(s,fenceOff-.03);
    pos.push(tp.px,tp.y+.95,tp.pz,tp.px,tp.y+3.35,tp.pz);
    uv.push(s/.9,0,s/.9,2.67);}
   for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
@@ -1507,7 +1525,7 @@ function buildWorld(){
    side:THREE.DoubleSide,roughness:.4,metalness:.6}));
   world.add(fence);
   const railPos=[],railIdx=[]; // top rail band following the fence crest
-  for(let i=0;i<=N;i++){const s=s0+i/N*arcLen,tp=trackPoint(s,HALF_W+1.15);
+  for(let i=0;i<=N;i++){const s=s0+i/N*arcLen,tp=trackPoint(s,fenceOff-.03);
    railPos.push(tp.px,tp.y+3.33,tp.pz,tp.px,tp.y+3.43,tp.pz);}
   for(let i=0;i<N;i++){const a=i*2;railIdx.push(a,a+1,a+2,a+1,a+3,a+2);}
   const railGeo=new THREE.BufferGeometry();
@@ -1562,7 +1580,7 @@ function buildWorld(){
    dummy.updateMatrix();dashes.setMatrixAt(i,dummy.matrix);}
   dashes.instanceMatrix.needsUpdate=true;world.add(dashes);}
   if(TRACK.id==='mudbowl')catchFence(0x3a4048,'rgba(205,214,221,0.95)'); // .89 grey, unchanged
- }else{
+ }else if(TRACK.id!=='mallorypark'){ // .148 Mallory: tyre wall at run-off edge instead of close Armco
  // Continuous solid corrugated W-beam Armco barrier (outer edge only, no inner fence)
  {
   const N=Math.max(360,Math.round(LAP/2.2)),rows=6,pos=[],uv=[],idx=[];
@@ -1691,7 +1709,7 @@ function buildWorld(){
  }
  const sp=trackPoint(START_S,0),line= // .108 mid home straight
   box(HALF_W*2,.05,1.4,0xd8d8d2,sp.px,sp.y+.03,sp.pz);line.receiveShadow=true;line.rotation.y=sp.angle+Math.PI/2;world.add(line);
- const pp=trackPoint(START_S,HALF_W+5),podium=new THREE.Group();podium.position.set(pp.px,pp.y,pp.pz);
+ const pp=trackPoint(START_S,HALF_W+(TRACK.id==='mallorypark'?22:5)),podium=new THREE.Group();podium.position.set(pp.px,pp.y,pp.pz);
  podium.add(box(3.4,3.2,3.4,0x3c4148,0,1.6,0));podium.add(box(4,.3,4,0xc9a227,0,3.41,0));
  /* .138 animated flagman (Gemini design briefed, Brit-Max checked:
     Gemini class/import/invented audio/truncated finish rejected).
@@ -2903,7 +2921,45 @@ function buildWorld(){
   if(id==='longeaton'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    sign('LONG EATON','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
   if(id==='mallorypark'){bank(1,3.6,0x4d6338);bank(-1,3.6,0x4d6338);
-   catchFence(0x2e6b4f,'rgba(190,230,205,0.95)');
+   /* .148 gravel traps on both corners: variable-width ribbons
+      inner edge HALF_W+1.6, outer edge follows tyre-wall face
+      minus .7, fading in/out with the 70m wall transitions. */
+   const gravelTex=groundTexture('#8a7a5c','#6e6046');
+   [[412.3621571325,923.379652277],[1335.7418094095,1609]].forEach(([b0,b1])=>{
+    const s0=b0-35,s1=b1+35,N=Math.round((s1-s0)/2.2),pos=[],uv=[],idx=[];
+    for(let i=0;i<=N;i++){const s=s0+i/N*(s1-s0),
+      a=trackPoint(s,HALF_W+1.6),b=trackPoint(s,malloryWallFace(s)-.7);
+     pos.push(a.px,a.y+.01,a.pz,b.px,b.y+.01,b.pz);
+     uv.push(s/9,(HALF_W+1.6)/9,s/9,(malloryWallFace(s)-.7)/9);}
+    for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:gravelTex,
+     bumpMap:gravelTex,bumpScale:.03,roughness:1}));
+    m.receiveShadow=true;world.add(m);});
+   /* .148 stacked tyre wall all round at run-off/trap edge:
+      columns every 1.25m, 3 high, 2 deep, low-poly tyre discs
+      (~36 tris each, ~7.7k instances, one draw call). */
+   {const cols=Math.round(LAP/1.25),spacing=LAP/cols;
+    const wall=new THREE.InstancedMesh(
+     new THREE.CylinderGeometry(.43,.43,.27,9),
+     new THREE.MeshStandardMaterial({roughness:.92,flatShading:true}),cols*6);
+    wall.castShadow=true;wall.receiveShadow=true;let wi=0;
+    for(let i=0;i<cols;i++)for(let deep=0;deep<2;deep++){
+     const s=(i+(deep?.5:0))*spacing,
+      tp=trackPoint(s,malloryWallFace(s)+.45+deep*.8);
+     [.15,.43,.71].forEach((y,k)=>{
+      dummy.position.set(tp.px,tp.y+y,tp.pz);
+      dummy.rotation.set(0,tp.angle,0);dummy.scale.setScalar(1);
+      dummy.updateMatrix();wall.setMatrixAt(wi,dummy.matrix);
+      const v=.8+((i*29+deep*7+k*13)%10)*.035;
+      wall.setColorAt(wi,col.set([0x1c1c1e,0xe8e4da,0xb03028,0x2456a6][(i+deep+k)%4]).multiplyScalar(v));
+      wi++;});}
+    wall.count=wi;wall.instanceMatrix.needsUpdate=true;
+    if(wall.instanceColor)wall.instanceColor.needsUpdate=true;world.add(wall);}
+   catchFence(0x2e6b4f,'rgba(190,230,205,0.95)',0,null,HALF_W+25.5);
    sign('MALLORY PARK','#1d3a24','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
   if(id==='tring'){bank(1,3.2,0x4d6338);bank(-1,3.2,0x4d6338);
    catchFence(0x3a4048,'rgba(205,214,221,0.95)');
@@ -3124,7 +3180,7 @@ function buildWorld(){
   rescueTractor.position.set(12,hillYAtX(12),6);rescueTractor.rotation.y=.45;
   world.add(rescueTractor);
   const sOut=TRACK.id==='brandon'?STRAIGHT+CURVE-24:STRAIGHT+CURVE+STRAIGHT*.35; // .111 Coventry turn 2 exit
-  const tpTow=trackPoint(sOut,HALF_W+11.5);
+  const tpTow=trackPoint(sOut,HALF_W+(TRACK.id==='mallorypark'?20:11.5));
   const outsideTow=makeTowTruck();
   outsideTow.position.set(tpTow.px,tpTow.y,tpTow.pz);
   outsideTow.rotation.y=Math.atan2(-tpTow.tz,tpTow.tx);     // near water truck
@@ -3139,7 +3195,7 @@ function buildWorld(){
  const sponsorTex=(txt,bg,fg)=>{const cv=document.createElement('canvas');cv.width=1024;cv.height=192;const g=cv.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,1024,192);g.fillStyle=fg;g.font='900 82px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,512,96);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;};
  const sponsors=[sponsorTex('BRITMAX PRODUCTIONS','#0a0a0a','#d4af37'),sponsorTex('BRITMAX SUPER SPORTS','#101820','#ffffff'),sponsorTex('V8SR','#852024','#ffffff')];
  const boardCount=Math.max(26,Math.round(LAP/19)); /* .120 boards hold spacing on Baarlo */
- for(let i=0;i<boardCount;i++){const p=trackPoint(i/boardCount*LAP,HALF_W+4.2);
+ for(let i=0;i<boardCount;i++){const p=trackPoint(i/boardCount*LAP,HALF_W+(TRACK.id==='mallorypark'?26.5:4.2));
   const b=new THREE.Mesh(new THREE.BoxGeometry(11,2.1,.25),new THREE.MeshStandardMaterial({map:sponsors[i%3],roughness:.6}));
   b.position.set(p.px,p.y+1.05,p.pz);b.rotation.y=p.angle+Math.PI/2;b.castShadow=true;world.add(b);}
  // Stadium floodlights, lite original same type as thundermind's Sketchfab
@@ -3163,7 +3219,7 @@ function buildWorld(){
   const dummy=new THREE.Object3D(),vOff=new THREE.Vector3();
   let railIdx=0,uprightIdx=0,lampIdx=0;
   for(let i=0;i<8;i++){
-   const p=trackPoint(i/8*LAP,HALF_W+9),ft=trackPoint(i/8*LAP,0);
+   const p=trackPoint(i/8*LAP,HALF_W+(TRACK.id==='mallorypark'?29:9)),ft=trackPoint(i/8*LAP,0);
    const yaw=Math.atan2(ft.px-p.px,ft.pz-p.pz); // local +Z faces track centre
    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.32,yaw,0,'YXZ')); // tilt head down
    const head=new THREE.Vector3(p.px,p.y+16.9,p.pz);
@@ -4045,11 +4101,12 @@ function fencePlayer(p){ // steel plate outside; segmented infield guard on two 
  // Release rule: positional push-out + remove OUTWARD velocity only.
  // Tangential speed preserved (slide along plate), no bounce, no yaw forcing,
  // nothing opposes steering/reversing away.
- if(player.x>HALF_W-.9){const push=player.x-(HALF_W-.9);
+ const outerLim=TRACK.id==='mallorypark'?malloryWallFace(player.s)-1.4:HALF_W-.9; // .148 tyre-wall face, car half-width + margin
+ if(player.x>outerLim){const push=player.x-outerLim;
   player.px-=p.rx*push;player.pz-=p.rz*push;
   const out=player.vx*p.rx+player.vz*p.rz;
   if(out>0){player.vx-=p.rx*out;player.vz-=p.rz*out;
-   if(out>1.2)SFX.clang(out);if(out>3){player.yawRate*=.85;msg('Fence! Slide along it, steer away.');}}
+   if(out>1.2)SFX.clang(out);if(out>3){player.yawRate*=.85;msg(TRACK.id==='mallorypark'?'Tyre wall! Slide along it, steer away.':'Fence! Slide along it, steer away.');}}
   projectPlayer();}
  if(TRACK.innerArmco&&player.x<-HALF_W+.9){const push=(-HALF_W+.9)-player.x;
   player.px+=p.rx*push;player.pz+=p.rz*push;
@@ -4088,13 +4145,15 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
  const steps=2,h=dt/steps;
  for(let i=0;i<steps;i++){
   const onInfield=player.x<-HALF_W;
+  const onRunoff=TRACK.id==='mallorypark'&&player.x>HALF_W; // .148 grass/gravel
+  const onGravel=onRunoff&&player.x>HALF_W+1.6&&malloryCornerFactor(player.s)>.5;
   const fx=Math.sin(player.yaw),fz=Math.cos(player.yaw);       // car forward (world)
   const rx=-Math.cos(player.yaw),rz=Math.sin(player.yaw);      // car right (world)
   let fSpeed=player.vx*fx+player.vz*fz;                        // velocity along nose
   let lSpeed=player.vx*rx+player.vz*rz;                        // velocity sideways = slide
   /* steering -> yaw rate (bicycle model). Right steer = yaw decreases in
      this world frame. Speed caps the rate; countersteer is just steer. */
-  const gripRate=onInfield?2.4:TRACK.grip;                            // Gemini: looser shale, rear helps turn-in
+  const gripRate=onGravel?1.6:onRunoff?3.2:onInfield?2.4:TRACK.grip; // .148 gravel loose, grass mild                            // Gemini: looser shale, rear helps turn-in
   const spd=Math.abs(fSpeed);
   const revLock=Math.min(.41,.08+spd*.04);
   // Gemini lock curve, checked: strong low speed, peak bend, tapered straight
@@ -4117,7 +4176,7 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   const driftAng=Math.atan2(lSpeed,spd+1);
   if(Math.abs(driftAng)>.38&&!hand)yawTarget*=.45; // .136 tyres saturate earlier: nose stops winding on
   if(Math.abs(driftAng)>.58&&!hand)player.yawRate*=Math.exp(-4.0*h); // .136 slide caught, not a guaranteed spin
-  const yawGrip=(onInfield?1.8:TRACK.yawGrip)*(hand?.6:1); // faster yaw response = easier turn-in
+  const yawGrip=(onGravel?1.5:onRunoff?2.2:onInfield?1.8:TRACK.yawGrip)*(hand?.6:1); // faster yaw response = easier turn-in
   if(Math.abs(player.yawRate)>.95){ // .136 impact rotation: countersteer genuinely catches it,
    const counter=yawTarget*player.yawRate<0; // steering into it still lets a hard hit spin the car
    player.yawRate*=Math.exp(-(counter?2.7:1.7)*h);
@@ -4130,8 +4189,8 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   let accel=0;
   const throttleTaper = gas;
   const shale=TRACK.surface==='shale';
-  const brakePower = brake * (onInfield?13.5:shale?16.2:18.6); // .114 surface braking, AI matched below
-  const traction=onInfield?.72:shale?.86+.14*clamp(spd/14,0,1):1; // shale wheelspin off slow corners
+  const brakePower = brake * (onGravel?8:onRunoff?11:onInfield?13.5:shale?16.2:18.6); // .148 gravel brakes poorly // .114 surface braking, AI matched below
+  const traction=onGravel?.42:onRunoff?.62:onInfield?.72:shale?.86+.14*clamp(spd/14,0,1):1; // .148 gravel digs in // shale wheelspin off slow corners
   const drive=limiter?0:throttleTaper*12.4*traction*Math.max(0,1-Math.pow(Math.max(0,fSpeed)/48,2.2));
   const revDrive=-brake*8.0*Math.max(0,1-Math.max(0,-fSpeed)/9.5);
   if(phase==='formation'){
@@ -4145,7 +4204,7 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   fSpeed+=accel*h;
   if(!brake&&!gas&&Math.abs(fSpeed)<.25)fSpeed=0; // settle at stop; held BRAKE reverses
   /* drag + rolling + infield slight slow (only when actually on it) */
-  const drag=.026+.0008*Math.abs(fSpeed)+(onInfield?.30:0);
+  const drag=.026+.0008*Math.abs(fSpeed)+(onGravel?1.15:onRunoff?.55:onInfield?.30:0); // .148 gravel strong slow, recoverable
   fSpeed-=fSpeed*drag*h;
   /* lateral grip: slide decays, it is not deleted. Throttle loosens the
      rear (locked diff), handbrake lets it swing, infield barely holds. */
@@ -4158,6 +4217,8 @@ function updatePlayer(dt){if(player.hitT>0)player.hitT-=dt;const gp=gamepadInput
   player.px+=player.vx*h;player.pz+=player.vz*h;
   fencePlayer(projectPlayer());
   if(onInfield&&player.v>4)msg('Infield — slowed, race continues');
+  if(onGravel&&player.v>4)msg('Gravel trap — keep it rolling, steer back');
+  else if(onRunoff&&player.v>4)msg('Grass run-off — slowed, race continues');
  }
  projectPlayer();}
 function aiTargetSpeed(c,dt){const ahead=trackPoint(c.s+26,0);
