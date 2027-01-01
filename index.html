@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.141</div>
+<div id="buildStamp" draggable="false">.142</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -410,7 +410,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.141 — better flagman face mesh, sculpted curved patch, hair/nose/ears/jaw (Gemini design briefed features only, photo local not sent, Brit-Max checked)';
+const BUILD='V8SR demo build 2026-12-28.142 — UKDirt venues checked factual only, no mod files copied; Mildenhall blue apron/yellow inner barrier/grass islands from Richard photos; 8 missing venues added original lite, 62 tracks (Gemini design briefed, Brit-Max checked)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -593,7 +593,7 @@ const TRACKS={
  mendips:{id:'mendips',name:'Mendips Raceway',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8,bank:.06,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:36,
   desc:'Tarmac oval (350m), solid steel barrier, grass banks, up and downhill character, counter-clockwise, no inner wall.'},
  mildenhall:{id:'mildenhall',name:'Mildenhall Stadium',surface:'shale',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:8,bank:.10,grip:5.25,yawGrip:3.06,aiCurve:21,aiStraight:34,
-  desc:'Banked shale oval (modelled 300m), covered grandstand, terracing and grass banking, steel cable fence, counter-clockwise, no inner wall.'},
+  desc:'Banked shale oval (modelled 300m), blue outer apron and wall, yellow inner barrier blocks, two grass infield islands, covered grandstand with blue base, catch fencing, counter-clockwise, no inner wall.'},
  /* .86 Baseball Stadium dirt oval (Gemini briefed; its bank:12
     degrees-as-radians, halfW:11, grip 4.85/yawGrip 2.75/aiCurve
     18.5 off-scale values, invented name and diamond placement
@@ -807,7 +807,38 @@ const TRACKS={
  britmaxspeedbowl:{id:'britmaxspeedbowl',name:'BritMax Speedbowl',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:0,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
   desc:'BritMax Speedbowl tarmac oval (modelled 350m), home of BritMax Productions and BritMax Super Sports, figure-8 painted on the infield, counter-clockwise, no inner wall.'},
  wythe:{id:'wythe',name:'Wythe Raceway',surface:'shale',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.16,grip:5.35,yawGrip:3.12,aiCurve:24,aiStraight:37,
-  desc:'Banked shale oval (modelled 380m), grass banks and catch fencing, counter-clockwise, no inner wall.'}};
+  desc:'Banked shale oval (modelled 380m), grass banks and catch fencing, counter-clockwise, no inner wall.'},
+ /* .142 UKDirt venues (Gemini design briefed; its near-circular
+    radii 36-55, aiCurve/aiStraight ~1.0 wrong scale, invented
+    suppressGrandstand schema and wrong helper arguments/colours
+    rejected, director constants integrated). UKDirt track list
+    checked factual only: NO mod files/geometry/textures
+    downloaded or copied (public download is not permission,
+    Richard accepted 31 Dec), original lite interpretations.
+    Variants deduped (Old Skool/Day/Night/New/Dirt/Figure-8),
+    Coventry not re-added (removed .106), Bristol=Mendips,
+    Barrow=Roosecote, Smeatharpe=Taunton entry, all already in.
+    Eight missing venues added, 62 tracks unique, modelled
+    300-400m, CCW, no inner wall. Knockhill tri-oval dShape:
+    east wide R36, west tight R22, centres x=+-53.9925,
+    LAP=400 exact by external-tangent formula (Sheffield type). */
+ blackburn:{id:'blackburn',name:'Blackburn',surface:'tarmac',halfStraight:(320-2*Math.PI*24)/4,radius:24,halfW:7.75,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:23,aiStraight:35,
+  desc:'Tight tarmac oval (modelled 320m) in the old greyhound stadium, catch fencing, counter-clockwise, no inner wall.'},
+ fleet:{id:'fleet',name:'Fleet',surface:'shale',halfStraight:(310-2*Math.PI*24)/4,radius:24,halfW:8,bank:.04,grip:5.25,yawGrip:3.06,aiCurve:21,aiStraight:34,
+  desc:'Compact shale oval (modelled 310m), grass banks, counter-clockwise, no inner wall.'},
+ knockhill:{id:'knockhill',name:'Knockhill',surface:'tarmac',halfStraight:53.9925,radius:29,halfW:8.5,bank:.04,grip:6.4,yawGrip:3.4,aiCurve:24,aiStraight:38,
+  dShape:{h:53.9925009799,rEast:36,rWest:22},lap:400,
+  desc:'Tarmac tri-oval (modelled 400m), wide sweeping east bend and tight west hairpin, hillside banks, counter-clockwise, no inner wall.'},
+ longeaton:{id:'longeaton',name:'Long Eaton',surface:'shale',halfStraight:(340-2*Math.PI*26)/4,radius:26,halfW:8,bank:.02,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
+  desc:'Shale stadium oval (modelled 340m), covered grandstand and catch fencing, counter-clockwise, no inner wall.'},
+ mallorypark:{id:'mallorypark',name:'Mallory Park',surface:'tarmac',halfStraight:(400-2*Math.PI*32)/4,radius:32,halfW:9,bank:.03,grip:6.45,yawGrip:3.42,aiCurve:27,aiStraight:39,
+  desc:'Fast tarmac oval (modelled 400m from the mile oval), grass banks, counter-clockwise, no inner wall.'},
+ tring:{id:'tring',name:'Tring',surface:'shale',halfStraight:(315-2*Math.PI*24)/4,radius:24,halfW:8,bank:.03,grip:5.25,yawGrip:3.06,aiCurve:21,aiStraight:34,
+  desc:'Compact shale oval (modelled 315m), grass banks, counter-clockwise, no inner wall.'},
+ wembley:{id:'wembley',name:'Wembley',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
+  desc:'Stadium tarmac oval (modelled 380m), enclosed stands and catch fencing, counter-clockwise, no inner wall.'},
+ westworld:{id:'westworld',name:'Westworld',surface:'tarmac',halfStraight:(350-2*Math.PI*27)/4,radius:27,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:37,
+  desc:'Cornish tarmac oval (modelled 350m) at St Columb, steel plate fence and grass banks, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null,START_S=0;
 /* .108 start/finish mid home straight (Richard; Gemini briefed,
    its sign-crossing/total=START_S-offset design rejected — wrap
@@ -1787,7 +1818,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'){ // .134 no grandstand, bleachers all around
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'){ // .134 no grandstand, bleachers all around
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2545,9 +2576,66 @@ function buildWorld(){
   if(id==='mendips'){bank(1,4.6,0x55703e);bank(-1,4.6,0x55703e);
    catchFence(0x2e333a,'rgba(180,190,200,0.95)');
    sign('MENDIPS RACEWAY','#1d3a24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,56);}
-  if(id==='mildenhall'){dogRing();bank(1,3.4,0x8a8d90);
-   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
-   sign('MILDENHALL','#12355e','#ffffff',0,15,-RADIUS-HALF_W-24,0,60);}
+  if(id==='mildenhall'){ /* .142 Richard photos: blue outer
+    apron/wall, yellow inner barrier, grass islands, covered
+    grandstand blue base, catch fencing, shale. Gemini design
+    briefed; its ribbon colour-not-material, two token blocks,
+    box islands through bends and invented crowd spots rejected,
+    director constants integrated. Photos described to Gemini,
+    not sent. Yellow blocks visual low barrier only, no inner
+    wall physics. */
+   const blueApron=ribbon(HALF_W+.56,HALF_W+6.8,
+    new THREE.MeshStandardMaterial({color:0x2456a6,roughness:.85}),.01);
+   blueApron.receiveShadow=true;world.add(blueApron);
+   wallRing(0x1d4e89,1.05,6.8); // blue painted outer wall base
+   bank(1,3.2,0x4d6338);
+   catchFence(0x2456a6,'rgba(190,215,245,0.95)');
+   // two grass infield islands, shale centre gap between
+   [-25,25].forEach(cx=>{for(let i=0;i<6;i++){
+     const stripe=new THREE.Mesh(new THREE.CircleGeometry(1,28),
+      new THREE.MeshStandardMaterial({color:i%2?0x477434:0x3f6b2c,roughness:.95}));
+     stripe.rotation.x=-Math.PI/2;stripe.scale.set(23,12.5,1);
+     stripe.position.set(cx,.02+i*.001,0);stripe.receiveShadow=true;
+     // clip read via scale only on centre stripe; others narrower
+     if(i>0)stripe.scale.set(23-i*3.4,12.5,1);
+     world.add(stripe);}});
+   // yellow inner barrier blocks + green top rail + red/white kerb
+   const bCount=120,bSpacing=LAP/bCount;
+   const blocks=new THREE.InstancedMesh(new THREE.BoxGeometry(2.35,.5,.55),
+    new THREE.MeshStandardMaterial({roughness:.7,metalness:.08}),bCount);
+   blocks.castShadow=true;blocks.receiveShadow=true;
+   const rails=new THREE.InstancedMesh(new THREE.BoxGeometry(2.35,.09,.16),
+    new THREE.MeshStandardMaterial({color:0x2e6b4f,roughness:.55,metalness:.3}),bCount);
+   const kerbs=new THREE.InstancedMesh(new THREE.BoxGeometry(2.35,.13,.5),
+    new THREE.MeshStandardMaterial({roughness:.8}),bCount);
+   kerbs.receiveShadow=true;
+   for(let i=0;i<bCount;i++){const s=(i+.5)*bSpacing;
+    let tp=trackPoint(s,-HALF_W-.62);
+    dummy.position.set(tp.px,tp.y+.25,tp.pz);
+    dummy.rotation.set(0,tp.angle+Math.PI/2,0);dummy.scale.set(1,1,1);
+    dummy.updateMatrix();blocks.setMatrixAt(i,dummy.matrix);
+    const v=.82+((i*37)%10)*.03;
+    blocks.setColorAt(i,col.setRGB(.95*v,.72*v,.08*v));
+    dummy.position.y=tp.y+.55;dummy.updateMatrix();
+    rails.setMatrixAt(i,dummy.matrix);
+    tp=trackPoint(s,-HALF_W-.18);
+    dummy.position.set(tp.px,tp.y+.065,tp.pz);
+    dummy.rotation.set(0,tp.angle+Math.PI/2,0);dummy.updateMatrix();
+    kerbs.setMatrixAt(i,dummy.matrix);
+    kerbs.setColorAt(i,col.set(i%2?0xf2f2ea:0xc1272d));}
+   [blocks,rails,kerbs].forEach(m=>{m.instanceMatrix.needsUpdate=true;
+    if(m.instanceColor)m.instanceColor.needsUpdate=true;world.add(m);});
+   // blue base + control box on covered grandstand (back, -z)
+   const baseWall=box(standW,2.3,.7,0x1d4e89,0,1.15,-RADIUS-HALF_W-19.1);
+   baseWall.castShadow=baseWall.receiveShadow=true;world.add(baseWall);
+   const ctrl=box(10,5.5,7,0x4a525e,standW/2-8,10.5,-RADIUS-HALF_W-22);
+   ctrl.castShadow=true;world.add(ctrl);
+   const ctrlGlass=box(9,.1,6,0x9fc8de,standW/2-8,12.2,-RADIUS-HALF_W-18.45);
+   world.add(ctrlGlass);
+   [-standW/2+4,-standW/6,standW/6,standW/2-4].forEach(px=>{
+    const post=box(.35,13.4,.35,0x353b42,px,6.7,-RADIUS-HALF_W-18.8);
+    post.castShadow=true;world.add(post);});
+   sign('MILDENHALL STADIUM','#12355e','#ffffff',0,15,-RADIUS-HALF_W-24,0,64);}
   if(id==='northampton')sign('NORTHAMPTON','#12355e','#ffffff',0,13.5,-RADIUS-HALF_W-28.9,0,64); // on grandstand rear sign posts
   if(id==='stoke'){tyreStacks(0xf2f2f2,0x151515,36);bank(-1,3.4,0x4d6338);
    sign('STOKE','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,44);}
@@ -2741,6 +2829,34 @@ function buildWorld(){
   if(id==='wythe'){bank(1,4.2,0x4d6338);bank(-1,4.2,0x4d6338);
    catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    sign('WYTHE RACEWAY','#12355e','#ffffff',0,8,RADIUS+HALF_W+16,Math.PI,60);}
+  /* .142 UKDirt missing venues dressing, lite originals. */
+  if(id==='blackburn'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('BLACKBURN','#243447','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
+  if(id==='fleet'){bank(1,3.2,0x4d6338);bank(-1,3.2,0x4d6338);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('FLEET','#5a1f24','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,44);}
+  if(id==='knockhill'){bank(1,4.2,0x51683c);bank(-1,4.2,0x51683c);
+   catchFence(0x2e333a,'rgba(205,214,221,0.95)');
+   [-80,-40,0,40,80].forEach(x=>{const hill=new THREE.Mesh(
+    new THREE.ConeGeometry(36,22,7),new THREE.MeshStandardMaterial({color:0x425a34,roughness:1}));
+    hill.position.set(x,9,-RADIUS-HALF_W-66);world.add(hill);});
+   sign('KNOCKHILL','#12355e','#f2c200',0,8,RADIUS+HALF_W+16,Math.PI,56);}
+  if(id==='longeaton'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('LONG EATON','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
+  if(id==='mallorypark'){bank(1,3.6,0x4d6338);bank(-1,3.6,0x4d6338);
+   catchFence(0x2e6b4f,'rgba(190,230,205,0.95)');
+   sign('MALLORY PARK','#1d3a24','#ffffff',0,10,-RADIUS-HALF_W-20,0,64);}
+  if(id==='tring'){bank(1,3.2,0x4d6338);bank(-1,3.2,0x4d6338);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   sign('TRING','#243447','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,44);}
+  if(id==='wembley'){wallRing(0xe8e6df,1.3,.72);
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   bank(1,3.6,0x59636f);
+   sign('WEMBLEY','#7a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,56);}
+  if(id==='westworld'){wallRing(0x59636f,1.25,.72); // steel plate fence
+   catchFence(0x9aa4ac,'rgba(215,225,235,0.95)');
+   bank(1,3.4,0x4d6338);bank(-1,3.4,0x4d6338);
+   sign('WESTWORLD','#14506e','#ffffff',0,7,RADIUS+HALF_W+15,Math.PI,56);}
  }
  /* .98 water tanker + two tow trucks (Gemini briefed x2; first
     patch placed centre tow on home straight, wrong lettering,
