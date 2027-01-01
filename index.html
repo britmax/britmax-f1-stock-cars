@@ -185,9 +185,10 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 #menu details.menuSection,#pauseOverlay details.menuSection{padding-top:2px;padding-bottom:2px}
 #menu details.menuSection[open],#pauseOverlay details.menuSection[open]{padding-bottom:12px}
 #menu .setupGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#menu #modeRow,#menu #trackRow{margin:0;min-width:0}
-#menu #modeRow label,#menu #trackRow label,#menu .field>span{display:block;margin:0 0 5px;color:#d8cdb8;font-size:12px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase}
-#menu #cMode,#menu #cTrack{width:100%;min-height:52px;padding:9px 10px;font-size:16px}
+#menu #modeRow,#menu #trackRow,#menu #lapsRow{margin:0;min-width:0}
+#menu #lapsRow{grid-column:1/-1}
+#menu #modeRow label,#menu #trackRow label,#menu #lapsRow label,#menu .field>span{display:block;margin:0 0 5px;color:#d8cdb8;font-size:12px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase}
+#menu #cMode,#menu #cTrack,#menu #cLaps{width:100%;min-height:52px;padding:9px 10px;font-size:16px;font-weight:700;background:#111;color:#eee;border:1px solid #d4af37;border-radius:6px}
 #menu #modeDesc{margin:6px 0 0;color:#cfc4ae;font-size:13px;line-height:1.4}
 #menu .fieldGrid,#menu #creator{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:2px 0 0;font-size:14px}
 #menu .field{display:block;min-width:0;margin:0;padding:0;border:0;background:none}
@@ -225,7 +226,9 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
 #pauseOverlay #homeBtn{width:100%;min-height:52px;margin-top:8px;background:#2b2118;color:#f4d35e;border:1px solid #8a6d2f;font-size:16px;font-weight:900;letter-spacing:1px}
 #pauseOverlay .pauseGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 #pauseOverlay .settingsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
-#pauseOverlay #pTrack{width:100%;min-height:48px;margin:2px 0 8px;padding:9px;font-size:16px}
+#pauseOverlay #pTrack,#pauseOverlay #pLaps{width:100%;min-height:48px;margin:2px 0 8px;padding:9px;font-size:16px}
+#pauseOverlay #pLapsNote{margin:0 0 4px;color:#d8cdb8;font-size:13px}
+#pauseOverlay #pLaps:disabled{opacity:.45}
 #pauseOverlay #pTrackGo{width:100%;background:#2b2118;color:#f4d35e}
 #pauseOverlay #rpTools{margin:10px 0}
 #pauseOverlay #rpTools .settingsGrid{margin-top:2px}
@@ -273,7 +276,7 @@ input,select,textarea{-webkit-touch-callout:default!important;-webkit-user-selec
  #menu details.menuSection,#pauseOverlay details.menuSection{padding-top:1px;padding-bottom:1px}
  #menu details.menuSection[open],#pauseOverlay details.menuSection[open]{padding-bottom:9px}
  #menu .setupGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
- #menu #cMode,#menu #cTrack{min-height:48px}
+ #menu #cMode,#menu #cTrack,#menu #cLaps{min-height:48px}
  #menu .fieldGrid,#menu #creator{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  #menu .fieldWide{grid-column:span 1}
  #menu #startBtn{min-height:54px;padding:11px 16px}
@@ -300,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.136</div>
+<div id="buildStamp" draggable="false">.139</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -328,6 +331,11 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <summary>Change track</summary>
 <select id="pTrack" aria-label="Track"></select>
 <button id="pTrackGo">RESTART ON TRACK</button>
+</details>
+<details class="menuSection">
+<summary>Race length</summary>
+<select id="pLaps" aria-label="Race length in laps"><option value="5">5 laps</option><option value="10">10 laps</option><option value="16">16 laps</option><option value="18">18 laps</option><option value="20">20 laps</option><option value="25">25 laps</option></select>
+<p id="pLapsNote">Applies when you restart or start the next Single Race — this race keeps its length.</p>
 </details>
 <details id="rpTools" class="menuSection">
 <summary>Replay tools</summary>
@@ -360,6 +368,10 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <div id="trackRow">
 <label for="cTrack">Track</label>
 <select id="cTrack"></select>
+</div>
+<div id="lapsRow">
+<label for="cLaps">Race length — Single Race</label>
+<select id="cLaps"><option value="5">5 laps</option><option value="10">10 laps</option><option value="16">16 laps</option><option value="18">18 laps</option><option value="20">20 laps</option><option value="25">25 laps</option></select>
 </div>
 </div>
 </section>
@@ -398,7 +410,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.138 — animated flagman waves green/chequered/red, finish wave before results (original lite articulated man; Sketchfab Flagman by doty_aecom CC BY, exact geometry not copied)';
+const BUILD='V8SR demo build 2026-12-28.139 — race lengths 5/10/16/18/20/25 laps selectable in menu and pause, championships keep format laps (Gemini design briefed, Brit-Max checked)';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -3730,8 +3742,10 @@ function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_
  document.getElementById('cSteerSens').oninput=e=>setSteerSens(parseFloat(e.target.value));
  syncSteerUI();draw();})();
 const CREATOR_KEY='v8sr_creator_v1';
-let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none',carStyle:'original'}; // .133 CC richtrueman lite car default
-try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace;delete creator.carType; // .83/.101 scrapped features purged
+const RACE_LAPS=[5,10,16,18,20,25];function validLaps(v){const n=parseInt(v,10);return RACE_LAPS.includes(n)?n:16;} // .139 Richard: race lengths changeable
+let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none',carStyle:'original',laps:16}; // .133 CC richtrueman lite car default; .139 default existing 16 laps
+try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} creator.laps=validLaps(creator.laps); // .139 invalid saved length falls back to 16
+delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace;delete creator.carType; // .83/.101 scrapped features purged
 if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
 if(creator.track==='wimbledon')creator.track='stadium'; // .113 old Wimbledon removed, Stadium Bowl renamed Wimbledon
 if(creator.track==='shulker8')creator.track='britmaxspeedbowl'; // .121 Shulker8 renamed BritMax Speedbowl
@@ -3766,13 +3780,22 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
    creator.livery=cl.value;saveCreator();};
   cl.onchange=()=>{if(LITE_LIVERIES.includes(cl.value))cs.value='lite';
    creator.carStyle=cs.value;creator.livery=cl.value;saveCreator();};}
+ const claps=document.getElementById('cLaps'),plaps=document.getElementById('pLaps');
+ if(claps){claps.value=String(validLaps(creator.laps));
+  if(!claps.dataset.wired){claps.dataset.wired='1';
+   claps.onchange=()=>{creator.laps=validLaps(claps.value);saveCreator();if(plaps)plaps.value=String(creator.laps);};}}
+ if(plaps){plaps.value=String(validLaps(creator.laps));
+  if(!plaps.dataset.wired){plaps.dataset.wired='1';
+   plaps.onchange=()=>{creator.laps=validLaps(plaps.value);saveCreator();if(claps)claps.value=String(creator.laps);
+    msg('Race length '+creator.laps+' laps — applies on restart / next Single Race.');};}}
  document.getElementById('build').textContent=BUILD;}
 function readCreatorUI(){creator={track:document.getElementById('cTrack').value,grade:+document.getElementById('cGrade').value,
  body:document.getElementById('cBody').value,wing:'#d7263d',
  accent:document.getElementById('cAccent').value,
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
  livery:document.getElementById('cLivery').value,
- carStyle:['lite','vintage','brisca'].includes(document.getElementById('cCarStyle').value)?document.getElementById('cCarStyle').value:'original'};
+ carStyle:['lite','vintage','brisca'].includes(document.getElementById('cCarStyle').value)?document.getElementById('cCarStyle').value:'original',
+ laps:validLaps(document.getElementById('cLaps')?document.getElementById('cLaps').value:creator.laps)}; // .139 selector wins, never wiped
  if(creator.carStyle!=='lite'&&LITE_LIVERIES.includes(creator.livery))creator.livery='stripes'; // .133 selector choice wins; lite livery never forces lite car over Original
  saveCreator();setTrack(creator.track);}
 
@@ -3859,7 +3882,7 @@ window.__applyLiteCars=applyLiteCars;
    world closed grid highest points pole (Richard's rule). Exactly
    20 cars on track; AI-only races simulated instantly. Cars untouched. */
 const MODE_DESC={
- single:'One 16-lap graded-pack race on the selected track.',
+ single:'One graded-pack race on the selected track — race length selectable below (5, 10, 16, 18, 20 or 25 laps). Championships keep their format lengths.',
  track:'Single meeting, 40-car pool: Heat 1, Heat 2 (simulated), Consolation, 20-lap Final, Grand National. Top 7 from each heat to the Final, top 6 from the Consolation join them. Final winner is Track Champion.',
  points:'Season: 6 meetings (Kings Lynn, Hednesford, Sheffield, Skegness, Coventry Bees Super Speedway, Buxton), each Heat 16 + Final 20 + Grand National 16. F2-style points every race; highest total wins the silver wing. Progress saves on this phone.',
  world:'6 World Championship Qualifying Rounds, top 40 to two 20-car Semi-Finals (top 9 each), Consolation top 2, then 25-lap World Final on a closed grid — highest qualifying points on pole. Progress saves on this phone.'};
@@ -3999,7 +4022,7 @@ function wireModes(){const sel=document.getElementById('cMode'),desc=document.ge
  syncContinueBtn();}
 function setupRace(cfg){
  if(cfg&&cfg.track&&builtTrackId!==cfg.track){setTrack(cfg.track);buildWorld();const ct=document.getElementById('cTrack');if(ct)ct.value=cfg.track;const pt=document.getElementById('pTrack');if(pt)pt.value=cfg.track;}
- resetDirt();currentRace=cfg||{kind:'single',title:'Single Race',laps:16,grid:'single',track:TRACK.id};raceRecorded=false;TOTAL_LAPS=currentRace.laps||16;if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
+ resetDirt();currentRace=cfg||{kind:'single',title:'Single Race',laps:validLaps(creator.laps),grid:'single',track:TRACK.id};raceRecorded=false;TOTAL_LAPS=currentRace.laps||16; /* .139 Single Race uses selector; championship cfg keeps prescribed 16/20/25 */ if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
  /* .57 graded grid preserved for Single Race; .68 cfg entrants for modes.
     Closed grid: rows 7m apart, slot order as given (max points pole).
     Graded packs: 9.2m rows within grade, 7 car lengths between packs,
@@ -4132,7 +4155,10 @@ function togglePause(){
  if(phase==='menu'||phase==='finished'||(typeof replay!=='undefined'&&replay.active))return;
  paused=!paused;
  const ov=document.getElementById('pauseOverlay');
- if(ov){ov.style.display=paused?'flex':'none';if(paused){const pt=document.getElementById('pTrack');if(pt)pt.value=creator.track;}}
+ if(ov){ov.style.display=paused?'flex':'none';if(paused){const pt=document.getElementById('pTrack');if(pt)pt.value=creator.track;
+  const pl=document.getElementById('pLaps'),pn=document.getElementById('pLapsNote'); // .139 pause length: next restart only, locked in championships
+  if(pl){pl.value=String(validLaps(creator.laps));pl.disabled=!!champ;}
+  if(pn)pn.textContent=champ?'Championship race — length is set by the format (heats 16, finals 20, World Final 25).':'Applies when you restart or start the next Single Race — this race keeps its length.';}}
  if(paused){
   keys.up=false;keys.down=false;keys.left=false;keys.right=false;keys.hand=false;
  }
