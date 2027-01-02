@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.171</div>
+<div id="buildStamp" draggable="false">.172</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -382,7 +382,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <label class="field"><span>Shell / body — any colour, matt</span><input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label class="field"><span>Accent</span><input id="cAccent" type="color" value="#f4d35e"></label>
 <label class="field"><span>Number</span><input id="cNum" type="number" min="1" max="999" value="7"></label>
-<label class="field"><span>Car</span><select id="cCarKind"><option value="original">Original</option><option value="clare334">334 Chris Clare</option><option value="redwhite">Red/White</option><option value="gray124">124 Kyle Gray</option></select></label>
+<label class="field"><span>Car</span><select id="cCarKind"><option value="original">Original</option><option value="clare334">334 Chris Clare</option><option value="redwhite">Red/White</option><option value="gray124">124 Kyle Gray</option><option value="purpleNeon">Purple / Neon</option><option value="whitePurple">White / Purple</option></select></label>
 <label class="field"><span>Livery</span><select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
 </div>
 <div id="shellSwatches" aria-label="Shell colour presets"><span>Shell presets</span></div>
@@ -410,7 +410,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.171 — 124 Kyle Gray gold-wing livery on Original CC chassis (Gemini design checked, invented UV framework rejected), optional selector, mixed field, screenshot gate GLB-loaded, show before publish, not pushed';
+const BUILD='V8SR demo build 2026-12-28.172 — Purple/Neon and White/Purple colour schemes on Original CC chassis, no baked numbers on any skin, grade wing stripe/colour kept, optional selector, mixed field, screenshot gate GLB-loaded, show before publish, not pushed';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -3938,15 +3938,11 @@ function sideTexture(num, bodyCss, accentCss, livery) {
   g.fill();
  }
 
- g.fillStyle = '#000000'; g.font = '900 190px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
- g.fillText(String(num), 514, 150);
- g.fillStyle = '#ffffff'; g.fillText(String(num), 512, 146);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
 }
 function numberTexture(num,bg){const cv=document.createElement('canvas');cv.width=1100;cv.height=400;const g=cv.getContext('2d');
  g.fillStyle=bg;g.fillRect(0,0,1024,448);g.strokeStyle='#ffffff';g.lineWidth=16;g.strokeRect(14,14,1072,372);
- g.fillStyle='#ffffff';g.font='900 300px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(String(num),550,208);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
 
@@ -4049,7 +4045,7 @@ function wheelEnvTexture(){if(_wheelEnvTex)return _wheelEnvTex;
  const pm=new THREE.PMREMGenerator(renderer);
  _wheelEnvTex=pm.fromEquirectangular(tex).texture;tex.dispose();pm.dispose();return _wheelEnvTex;}
 const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4,0xd4a017]; // .57 Brit-Max wing colours: white/yellow/blue/red/silver/gold (matt)
-function makeCar(colour,num,grade,opts={}){const carKind=opts.carKind||(opts.clare?'clare334':'original');const clare=carKind==='clare334',redwhite=carKind==='redwhite',gray=carKind==='gray124';if(clare){colour=0x1287a8;}if(redwhite){colour=0xd71920;}if(gray){colour=0x2b2f36;}const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
+function makeCar(colour,num,grade,opts={}){const carKind=opts.carKind||(opts.clare?'clare334':'original');const clare=carKind==='clare334',redwhite=carKind==='redwhite',gray=carKind==='gray124',purpleNeon=carKind==='purpleNeon',whitePurple=carKind==='whitePurple';if(clare){colour=0x1287a8;}if(redwhite){colour=0xd71920;}if(gray){colour=0x2b2f36;}if(purpleNeon){colour=0x3b0a63;}if(whitePurple){colour=0xd0d4dc;}const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
  const cache=makeCar.cache||(makeCar.cache={geo:{},mat:{},tex:{}});
  const M=(c,r=.85,m)=>{const mm=m===undefined?(r<.6?.8:.15):m;
   return cache.mat[c+'/'+r+'/'+mm]||(cache.mat[c+'/'+r+'/'+mm]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:mm}));};
@@ -4129,8 +4125,8 @@ function makeCar(colour,num,grade,opts={}){const carKind=opts.carKind||(opts.cla
   const wall=new THREE.Mesh(cache.geo['w'+k]||(cache.geo['w'+k]=new THREE.TorusGeometry(r*.84,.016,6,28)),M(0x1e2023,.94,.02));wall.rotation.y=Math.PI/2;wall.position.x=Math.sign(x)*(w/2+.001);spinGroup.add(wall);
   wheelPivots.push({steer:steerPivot,spin:spinGroup,r,front});wheels.push(spinGroup);});
  g.userData.wheelPivots=wheelPivots;
- const wingTexKey='w_'+num+'_'+(gray?'gray124':redwhite?'redwhite':wingColour);
- const wingTex=cache.tex[wingTexKey]||(cache.tex[wingTexKey]=numberTexture(num,gray?'#c99b4a':redwhite?'#d71920':'#'+new THREE.Color(wingColour).getHexString()));
+ const wingTexKey='w_'+num+'_'+(gray?'gray124':redwhite?'redwhite':purpleNeon?'purpleNeon':whitePurple?'whitePurple':wingColour);
+ const wingTex=cache.tex[wingTexKey]||(cache.tex[wingTexKey]=numberTexture(num,gray?'#c99b4a':redwhite?'#d71920':purpleNeon?'#5e17a8':whitePurple?'#f4f4f4':'#'+new THREE.Color(wingColour).getHexString()));
  const leftWingMat=new THREE.MeshStandardMaterial({map:wingTex,roughness:.92,metalness:0});
  const rightWingTex=wingTex.clone();rightWingTex.wrapS=THREE.RepeatWrapping;rightWingTex.repeat.x=1;rightWingTex.needsUpdate=true;
  const rightWingMat=new THREE.MeshStandardMaterial({map:rightWingTex,roughness:.92,metalness:0});
@@ -4175,16 +4171,13 @@ function clareSideTexture(num){const cv=document.createElement('canvas');cv.widt
  g.fillStyle='#e31b23';g.font='italic 900 330px Arial';g.textBaseline='middle';
  g.fillText('CJ',260,300);
  g.fillStyle='#ffffff';g.font='900 92px Arial';g.fillText('MOTOR SERVICES',620,430);
- g.font='italic 900 190px Arial';g.lineWidth=14;g.strokeStyle='#062a5e';g.strokeText(String(num),1130,210);
- g.fillStyle='#ffffff';g.fillText(String(num),1130,210);
  g.font='italic 700 64px Arial';g.fillStyle='#bfe9ff';g.fillText('Chris Clare',640,320);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
 function clareWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
  g.fillStyle='#f7f7f2';g.fillRect(0,0,1200,1100);
  g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90);
- g.textBaseline='middle';g.fillStyle='#111318';g.font='900 340px Arial';g.fillText(String(num),190,290);
- g.font='italic 700 130px "Brush Script MT",cursive';g.fillText('Chris',190,640);
+ g.textBaseline='middle';g.fillStyle='#111318'; g.font='italic 700 130px "Brush Script MT",cursive';g.fillText('Chris',190,640);
  g.font='900 190px Arial';g.fillText('CLARE',520,650);
  g.font='700 58px Arial';g.fillStyle='#333';g.fillText('MOTOR SERVICES',200,880);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
@@ -4192,8 +4185,7 @@ function clareWingTexture(num,grade){const cv=document.createElement('canvas');c
 /* .166 red/white Canva-style paint on Original chassis (Gemini
    design, Brit-Max checked): texture only on Original CC geometry,
    no overlay body/planes. Canvas left=front (white wedge nose),
-   red sides/rear, white rear panel, number never mirrored via
-   clareUV; wing red, white number, grade stripe at base. */
+   red sides/rear, white rear panel; wing red, grade stripe at base, no baked number. */
 function redWhiteSideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
  g.fillStyle='#d71920';g.fillRect(0,0,1600,560);
  g.fillStyle='#a50f16';g.fillRect(0,430,1600,130);
@@ -4201,21 +4193,17 @@ function redWhiteSideTexture(num){const cv=document.createElement('canvas');cv.w
  g.fillStyle='#d71920';g.beginPath();g.moveTo(250,150);g.lineTo(520,118);g.lineTo(470,205);g.lineTo(300,225);g.closePath();g.fill(); // bonnet scoop read
  g.fillStyle='#f7f7f2';g.fillRect(1420,70,180,490); // white rear panel
  g.fillStyle='#111318';g.fillRect(0,520,1600,40);
- g.textBaseline='middle';g.font='italic 900 300px Arial';g.lineWidth=18;g.strokeStyle='#111318';
- g.strokeText(String(num),900,330);g.fillStyle='#ffffff';g.fillText(String(num),900,330);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
 function redWhiteWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
  g.fillStyle='#d71920';g.fillRect(0,0,1200,1100);
  g.strokeStyle='#f7f7f2';g.lineWidth=34;g.strokeRect(17,17,1166,1066);
  g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90); // grade stripe
- g.textBaseline='middle';g.textAlign='center';g.font='900 430px Arial';g.lineWidth=22;g.strokeStyle='#111318';
- g.strokeText(String(num),600,500);g.fillStyle='#ffffff';g.fillText(String(num),600,500);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
 
 /* .171 124 Kyle Gray champion paint on Original chassis: texture only,
-   gold/tan wing black #1, charcoal/orange-red shell, sponsor text. */
+   gold/tan wing, no baked number, charcoal/orange-red shell, sponsor text. */
 function graySideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
  g.fillStyle='#2b2f36';g.fillRect(0,0,1600,560);
  g.fillStyle='#e83a12';g.beginPath();g.moveTo(0,500);g.lineTo(620,300);g.lineTo(980,300);g.lineTo(620,560);g.lineTo(0,560);g.closePath();g.fill();
@@ -4225,14 +4213,48 @@ function graySideTexture(num){const cv=document.createElement('canvas');cv.width
  g.font='700 44px Arial';g.fillStyle='#b8ff9e';g.fillText('CONSORTIUM',420,430);
  g.font='italic 900 72px Arial';g.fillStyle='#ffffff';g.fillText('A-E-S Rescue',620,485);
  g.font='italic 700 58px "Brush Script MT",cursive';g.fillStyle='#ffd9c9';g.fillText('Kyle Gray',980,140);
- g.font='italic 900 210px Arial';g.lineWidth=16;g.strokeStyle='#111318';g.strokeText(String(num),1010,385);g.fillStyle='#ffffff';g.fillText(String(num),1010,385);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
 function grayWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
  const grad=g.createLinearGradient(0,0,1200,1100);grad.addColorStop(0,'#e3bd72');grad.addColorStop(.55,'#c99b4a');grad.addColorStop(1,'#a97c32');g.fillStyle=grad;g.fillRect(0,0,1200,1100);
  g.strokeStyle='#7c5a20';g.lineWidth=26;g.strokeRect(13,13,1174,1074);
  g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90);
- g.textBaseline='middle';g.textAlign='center';g.fillStyle='#111318';g.font='900 520px Arial';g.fillText('#1',600,430);
- g.font='900 110px Arial';g.fillText(String(num)+' GRAY',600,820);
+ g.textBaseline='middle';g.textAlign='center';g.fillStyle='#111318';g.font='italic 900 150px Arial';g.fillText('KYLE',600,400);g.font='900 190px Arial';g.fillText('GRAY',600,620);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+
+/* .172 two colour schemes, no baked numbers on any skin: texture only
+   on Original CC geometry, grade wing stripe/colour kept. */
+function purpleNeonSideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
+ const grad=g.createLinearGradient(0,0,1600,560);grad.addColorStop(0,'#160a2e');grad.addColorStop(.45,'#5e17a8');grad.addColorStop(.75,'#8b1fd6');grad.addColorStop(1,'#12051f');g.fillStyle=grad;g.fillRect(0,0,1600,560);
+ g.fillStyle='#39ff14';for(let i=0;i<9;i++){const x=80+i*175;g.beginPath();g.moveTo(x,560);g.lineTo(x+95,210+(i%3)*55);g.lineTo(x+150,560);g.closePath();g.fill();}
+ g.fillStyle='#0a0a0a';g.beginPath();g.moveTo(0,470);g.lineTo(1600,360);g.lineTo(1600,560);g.lineTo(0,560);g.closePath();g.fill();
+ g.fillStyle='#39ff14';for(let x=-40;x<1600;x+=110){g.beginPath();g.moveTo(x,560);g.lineTo(x+55,470);g.lineTo(x+95,470);g.lineTo(x+40,560);g.closePath();g.fill();}
+ g.textBaseline='middle';g.font='italic 900 92px Arial';g.lineWidth=12;g.strokeStyle='#111318';g.strokeText('APEX GEAR',330,430);g.fillStyle='#ffffff';g.fillText('APEX GEAR',330,430);
+ g.font='italic 900 78px Arial';g.strokeText('NITRO SPEED',760,350);g.fillStyle='#ff3131';g.fillText('NITRO SPEED',760,350);
+ g.font='italic 900 150px Arial';g.strokeText('CMA',1120,210);g.fillStyle='#ffffff';g.fillText('CMA',1120,210);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+function purpleNeonWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
+ const grad=g.createLinearGradient(0,0,1200,1100);grad.addColorStop(0,'#8b1fd6');grad.addColorStop(.55,'#4a0e8f');grad.addColorStop(1,'#12051f');g.fillStyle=grad;g.fillRect(0,0,1200,1100);
+ g.fillStyle='#39ff14';for(let i=0;i<7;i++){const x=i*190-60;g.beginPath();g.moveTo(x,1100);g.lineTo(x+120,620);g.lineTo(x+190,1100);g.closePath();g.fill();}
+ g.fillStyle='#0a0a0a';g.beginPath();g.moveTo(0,0);g.lineTo(520,0);g.lineTo(180,420);g.lineTo(0,420);g.closePath();g.fill();
+ g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90);
+ g.textBaseline='middle';g.textAlign='center'; g.font='italic 900 82px Arial';g.fillStyle='#ffffff';g.fillText('APEX GEAR',600,830);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+function whitePurpleSideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
+ const grad=g.createLinearGradient(0,0,0,560);grad.addColorStop(0,'#ffffff');grad.addColorStop(.65,'#e8ebef');grad.addColorStop(1,'#c9ced6');g.fillStyle=grad;g.fillRect(0,0,1600,560);
+ g.fillStyle='#6a1b9a';g.beginPath();g.moveTo(650,430);g.lineTo(1120,430);g.lineTo(1040,500);g.lineTo(650,500);g.closePath();g.fill();
+ for(let r=0;r<3;r++)for(let c=0;c<6;c++){g.fillStyle=(r+c)%2?'#6a1b9a':'#ffffff';g.fillRect(430+c*34,360+r*34,34,34);}
+ g.fillStyle='#9aa1ab';g.fillRect(0,515,1600,45);
+ g.textBaseline='middle';g.fillStyle='#3d4048';g.font='italic 900 170px Arial';g.fillText('CMA',1050,240);
+ g.font='700 52px Arial';g.fillStyle='#22252b';g.fillText('Exhausts by Design',520,300);
+ g.font='900 64px Arial';g.fillStyle='#6a1b9a';g.fillText('BK SERVICES',1120,430);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+function whitePurpleWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
+ g.fillStyle='#f7f7f4';g.fillRect(0,0,1200,1100);
+ g.fillStyle='#6a1b9a';g.beginPath();g.moveTo(0,1100);g.lineTo(0,760);g.lineTo(420,1100);g.closePath();g.fill();
+ for(let r=0;r<2;r++)for(let c=0;c<12;c++){g.fillStyle=(r+c)%2?'#6a1b9a':'#ffffff';g.fillRect(c*100,900+r*55,100,55);}
+ g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90);
+ g.textBaseline='middle';g.textAlign='center'; g.font='900 96px Arial';g.fillStyle='#c62828';g.fillText('DC',230,240);g.font='900 82px Arial';g.fillStyle='#22252b';g.fillText('BK',230,360);
+ g.font='700 54px Arial';g.fillText('SERVICES',230,450);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
 function clareUV(geo,y0,y1,z0,z1,byNormal){let g2=geo.index?geo.toNonIndexed():geo.clone();
  const pos=g2.attributes.position,nor=g2.attributes.normal,uv=new Float32Array(pos.count*2);
@@ -4432,7 +4454,7 @@ delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;del
 if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
 if(creator.track==='wimbledon')creator.track='stadium'; // .113 old Wimbledon removed, Stadium Bowl renamed Wimbledon
 if(creator.track==='shulker8')creator.track='britmaxspeedbowl'; // .121 Shulker8 renamed BritMax Speedbowl
-if(!['original','clare334','redwhite','gray124'].includes(creator.carKind))creator.carKind='original'; // .160 optional 318
+if(!['original','clare334','redwhite','gray124','purpleNeon','whitePurple'].includes(creator.carKind))creator.carKind='original'; // .160 optional 318
 delete creator.carStyle;if(!['none','stripes','checks','flames'].includes(creator.livery))creator.livery='stripes'; // .146 saved alternate-car styles/liveries migrate to Original
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
@@ -4464,7 +4486,13 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
     document.getElementById('cAccent').value='#ffffff';markShellSwatch();}
    if(ck.value==='gray124'){creator.num=124;creator.body='#2b2f36';creator.accent='#e83a12';
     document.getElementById('cNum').value=124;document.getElementById('cBody').value='#2b2f36';
-    document.getElementById('cAccent').value='#e83a12';markShellSwatch();}saveCreator();};}}
+    document.getElementById('cAccent').value='#e83a12';markShellSwatch();}
+   if(ck.value==='purpleNeon'){creator.body='#5e17a8';creator.accent='#39ff14';
+    document.getElementById('cBody').value='#5e17a8';
+    document.getElementById('cAccent').value='#39ff14';markShellSwatch();}
+   if(ck.value==='whitePurple'){creator.body='#e8ebef';creator.accent='#6a1b9a';
+    document.getElementById('cBody').value='#e8ebef';
+    document.getElementById('cAccent').value='#6a1b9a';markShellSwatch();}saveCreator();};}}
  const cl=document.getElementById('cLivery');
  if(cl&&!cl.dataset.wired){cl.dataset.wired='1';
   cl.onchange=()=>{creator.livery=cl.value;saveCreator();};}
@@ -4485,7 +4513,7 @@ function readCreatorUI(){creator={track:document.getElementById('cTrack').value,
  laps:validLaps(document.getElementById('cLaps')?document.getElementById('cLaps').value:creator.laps),
  carKind:document.getElementById('cCarKind')?document.getElementById('cCarKind').value:(creator.carKind||'original')}; // .139 selector wins, never wiped
  if(!['none','stripes','checks','flames'].includes(creator.livery))creator.livery='stripes'; // .146 Original liveries only
- if(!['original','clare334','redwhite','gray124'].includes(creator.carKind))creator.carKind='original'; // .159
+ if(!['original','clare334','redwhite','gray124','purpleNeon','whitePurple'].includes(creator.carKind))creator.carKind='original'; // .159
  saveCreator();setTrack(creator.track);}
 
 /* .45 lite car swap (Brit-Max): clone richtrueman CC BY lite model per car,
@@ -4497,7 +4525,7 @@ const liteTintCache=new Map();
 function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return false;
  const box=new THREE.Box3().setFromObject(src),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
  const scale=4.35/Math.max(size.z,.001); // front +Z, wing -Z; wheelbase ~2.9m
- cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied)return;const clare=mesh.userData.carKind==='clare334',redwhite=mesh.userData.carKind==='redwhite',gray=mesh.userData.carKind==='gray124'; /* .161/.166 liveries = Original geometry + texture */
+ cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied)return;const kind=mesh.userData.carKind,clare=kind==='clare334',redwhite=kind==='redwhite',gray=kind==='gray124',liveried=['clare334','redwhite','gray124','purpleNeon','whitePurple'].includes(kind); /* liveries = Original geometry + texture */
   const lite=src.clone(true);lite.name='liteCar';
   const yScale=scale; // .101 original lite car height
   lite.scale.set(scale,yScale,scale);
@@ -4505,16 +4533,16 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   const tint=new THREE.Color(mesh.userData.colour??0xffffff);
   const gradeColour=new THREE.Color(GRADE_ROOF[mesh.userData.grade]??GRADE_ROOF[0]); // white/yellow/blue/red/silver/gold
   lite.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;
-   if(clare||redwhite||gray){const mn=(Array.isArray(n.material)?n.material[0]:n.material)?.name;
+   if(liveried){const mn=(Array.isArray(n.material)?n.material[0]:n.material)?.name;
     if(mn==='Reflective2A2D57')n.geometry=clareUV(n.geometry,.12,1.65,1.14,2.80,true);
     else if(mn==='Reflective773073'||mn==='Standard773073')n.geometry=clareUV(n.geometry,-.84,1.77,.58,1.45);}
    const mats=Array.isArray(n.material)?n.material:[n.material];
    const tinted=mats.map(m=>{if(!m||!m.color)return m;
-    if((clare||redwhite||gray)&&m.name==='Reflective2A2D57'){const key=(gray?'grayWing/':redwhite?'redWhiteWing/':'clareWing/')+mesh.userData.num+'/'+mesh.userData.grade;
-     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=gray?grayWingTexture(mesh.userData.num,mesh.userData.grade):redwhite?redWhiteWingTexture(mesh.userData.num,mesh.userData.grade):clareWingTexture(mesh.userData.num,mesh.userData.grade);cm.side=THREE.FrontSide;cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
+    if(liveried&&m.name==='Reflective2A2D57'){const key=kind+'Wing/'+mesh.userData.num+'/'+mesh.userData.grade;
+     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=kind==='gray124'?grayWingTexture(mesh.userData.num,mesh.userData.grade):kind==='redwhite'?redWhiteWingTexture(mesh.userData.num,mesh.userData.grade):kind==='purpleNeon'?purpleNeonWingTexture(mesh.userData.num,mesh.userData.grade):kind==='whitePurple'?whitePurpleWingTexture(mesh.userData.num,mesh.userData.grade):clareWingTexture(mesh.userData.num,mesh.userData.grade);cm.side=THREE.FrontSide;cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
      return liteTintCache.get(key);}
-    if((clare||redwhite||gray)&&(m.name==='Reflective773073'||m.name==='Standard773073')){const key=(gray?'graySide/':redwhite?'redWhiteSide/':'clareSide/')+mesh.userData.num;
-     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=gray?graySideTexture(mesh.userData.num):redwhite?redWhiteSideTexture(mesh.userData.num):clareSideTexture(mesh.userData.num);cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
+    if(liveried&&(m.name==='Reflective773073'||m.name==='Standard773073')){const key=kind+'Side/'+mesh.userData.num;
+     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=kind==='gray124'?graySideTexture(mesh.userData.num):kind==='redwhite'?redWhiteSideTexture(mesh.userData.num):kind==='purpleNeon'?purpleNeonSideTexture(mesh.userData.num):kind==='whitePurple'?whitePurpleSideTexture(mesh.userData.num):clareSideTexture(mesh.userData.num);cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
      return liteTintCache.get(key);}
     if(m.name==='Reflective2A2D57'){ // lite wing material (only wing meshes use it)
      const key='wing/'+gradeColour.getHexString();
@@ -4743,7 +4771,7 @@ function setupRace(cfg){
   offsets[slot]=rowOffset;});
  entrants.forEach((di,slot)=>{const grade=grades[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
-  const aiKind=di%4===1?'clare334':di%4===2?'redwhite':di%4===3?'gray124':'original'; /* .171 mixed field, AI own numbers */
+  const aiKind=['original','clare334','redwhite','gray124','purpleNeon','whitePurple'][di%6]; /* .172 mixed field, AI own numbers */
   const mesh=di===0?makeCar(colour,creator.num,grade,{accent:parseInt(creator.accent.slice(1),16),livery:creator.livery,carKind:creator.carKind})
    :makeCar(colour,driverNum(di),grade,{carKind:aiKind});
   scene.add(mesh);
@@ -5881,7 +5909,7 @@ function cleanInfo(d){d=d||{};const hex=(v,f)=>/^#[0-9a-fA-F]{6}$/.test(v||'')?v
  return{name:String(d.name||'Driver').replace(/[<>&"']/g,'').trim().slice(0,16)||'Driver',
   grade:clamp(Math.round(+d.grade)||0,0,5),num:clamp(Math.round(+d.num)||7,1,999),
   body:hex(d.body,'#d7263d'),accent:hex(d.accent,'#f4d35e'),
-  livery:LIVERIES.includes(d.livery)?d.livery:'none',carKind:['clare334','redwhite','gray124'].includes(d.carKind)?d.carKind:'original'};}
+  livery:LIVERIES.includes(d.livery)?d.livery:'none',carKind:['clare334','redwhite','gray124','purpleNeon','whitePurple'].includes(d.carKind)?d.carKind:'original'};}
 function myInfo(){/* read DOM directly: readCreatorUI() would setTrack()
    to my selected track even when joining a host on another track */
  return cleanInfo({name:nameEl.value,grade:+$('cGrade').value,num:+$('cNum').value,
