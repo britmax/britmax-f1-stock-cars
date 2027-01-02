@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.169</div>
+<div id="buildStamp" draggable="false">.170</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -410,7 +410,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.169 — lap and a half cool-down after chequered flag (classification locked); Mildenhall red/white stands, Skegness white stands; red/white paint optional on Original chassis, mixed field; Cowdenbeath football pitch + short solid fence; striped field infield on no-pitch tracks; Coventry brick curb 5 bricks deep then tarmac infield; stands packed, posed-people licence reference only, original lite crowd density doubled; infield tyre markers solid objects all tracks; screenshot/sim gate GLB-loaded, show before publish, not pushed';
+const BUILD='V8SR demo build 2026-12-28.170 — Coventry Bees racing surface is shale (Richard correction; Gemini audit checked, its 3-brick line rejected), brick curb 5 bricks deep then tarmac infield retained; shale texture/grip/AI/dirt spray/water tanker/menu label all follow surface shale; screenshot gate GLB-loaded, show before publish, not pushed';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -479,7 +479,7 @@ const TRACKS={
     dirt/loose-shale 384m oval, covered grandstand one side,
     smaller uncovered tiered stand opposite, black/yellow Armco. */
  brandon:{id:'brandon',name:'Coventry Bees Super Speedway',surface:'shale',halfStraight:(384-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.25,yawGrip:3.08,aiCurve:23,aiStraight:37,
-  desc:'Dirt / loose shale oval (384m), black and yellow Armco, brick curb about five bricks deep then tarmac infield, covered grandstand with smaller stand opposite, start/finish on the back straight, counter-clockwise, no inner wall.'},
+  desc:'Shale oval (384m) — racing surface shale, brick curb about five bricks deep then tarmac infield, black and yellow Armco, covered grandstand with smaller stand opposite, start/finish on the back straight, counter-clockwise, no inner wall.'},
  /* .74 Number 7 (Gemini briefed x2; invented real A703 Leadburn
     Bypass, TRACK===id bug, then invented schema/gears/24 cars/
     undefined TRACK.length rejected, director constants integrated).
