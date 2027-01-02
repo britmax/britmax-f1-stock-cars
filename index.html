@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.154</div>
+<div id="buildStamp" draggable="false">.164</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -382,10 +382,11 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <label class="field"><span>Shell / body — any colour, matt</span><input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label class="field"><span>Accent</span><input id="cAccent" type="color" value="#f4d35e"></label>
 <label class="field"><span>Number</span><input id="cNum" type="number" min="1" max="999" value="7"></label>
+<label class="field"><span>Car</span><select id="cCarKind"><option value="original">Original</option><option value="clare334">334 Chris Clare</option></select></label>
 <label class="field"><span>Livery</span><select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
 </div>
 <div id="shellSwatches" aria-label="Shell colour presets"><span>Shell presets</span></div>
-<p id="carCredit" style="font-size:11px;opacity:.75;margin:8px 0 0">Original car: “Brisca F1 Stockcar (work in progress)” by richtrueman is licensed under Creative Commons Attribution (CC BY).</p>
+<p id="carCredit" style="font-size:11px;opacity:.75;margin:8px 0 0">Original car: “Brisca F1 Stockcar (work in progress)” by richtrueman is licensed under Creative Commons Attribution (CC BY). 334 Chris Clare livery is applied to the Original car geometry.</p>
 </details>
 <details class="menuSection">
 <summary>Controls</summary>
@@ -409,7 +410,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.158 — alternate car deleted entirely, Original CC car only, restored from .155 base (Sheffield wires removed, pace assist off by default, no game takeover; Gemini briefed, Brit-Max checked)';
+const BUILD='V8SR demo build 2026-12-28.164 — Milton Motoplex dirt track (350m shale) after Scunthorpe .163; Milton Frank Stadium CC BY johnnokomis reference only (1.9m faces too heavy, original lite), bleachers kitbash paid NoAI and ES football stands no licence reference only; screenshot gate GLB-loaded, show before publish, not pushed';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -564,7 +565,7 @@ const TRACKS={
  ipswich:{id:'ipswich',name:'Ipswich Foxhall',surface:'tarmac',halfStraight:(382-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:.02,grip:6.45,yawGrip:3.42,aiCurve:26,aiStraight:38,
   desc:'Fast tarmac oval (382m), Foxhall stadium bowl and scoreboard, counter-clockwise, no inner wall.'},
  scunthorpe:{id:'scunthorpe',name:'Scunthorpe',surface:'shale',halfStraight:(300-2*Math.PI*25)/4,radius:25,halfW:8,bank:0,grip:5.2,yawGrip:3.04,aiCurve:21,aiStraight:34,
-  desc:'Loose shale oval (modelled 300m), counter-clockwise, no inner wall.'},
+  desc:'Loose shale oval (modelled 300m), grass infield with centre hardstanding and yellow tractors, blue far barriers, red/white/blue home panels, white buildings and green-roof end stands, counter-clockwise, no inner wall.'},
  arenaessex:{id:'arenaessex',name:'Arena Essex',surface:'tarmac',halfStraight:(400-2*Math.PI*31)/4,radius:31,halfW:8.5,bank:.02,grip:6.4,yawGrip:3.4,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (modelled 400m), counter-clockwise, no inner wall.'},
  aldershot:{id:'aldershot',name:'Aldershot',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8,bank:.02,grip:6.35,yawGrip:3.38,aiCurve:25,aiStraight:37,
@@ -886,6 +887,17 @@ const TRACKS={
   desc:'Long Dutch shale oval (modelled 390m), mud mounds and tyre stacks, no catch fencing or grandstand, counter-clockwise, no inner wall.'},
  posterholt:{id:'posterholt',name:'Posterholt',surface:'shale',halfStraight:(340-2*Math.PI*26)/4,radius:26,halfW:8,bank:.05,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
   desc:'Dutch shale oval (modelled 340m), grass banks and catch fencing, counter-clockwise, no inner wall.'},
+ /* .164 Milton Motoplex (Richard; Gemini design briefed, its
+    wrong coordinates/24 cars/infield scoreboard rejected, director
+    constants integrated). Milton Frank Stadium Sketchfab by
+    johnnokomis CC Attribution downloadable but 1,900,050 faces
+    photogrammetry too heavy: exact NOT copied, original lite
+    stadium interpretation, credit johnnokomis. Bleachers kitbash
+    Unreal Designer paid NoAI 2.1M and ES football field bojan.radic
+    no licence shown: reference only, original lite bleachers.
+    Dirt/shale 350m exact R28 halfW8.5 flat, CCW, no inner wall. */
+ milton:{id:'milton',name:'Milton Motoplex',surface:'shale',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:0,grip:5.25,yawGrip:3.06,aiCurve:22,aiStraight:35,
+  desc:'Dirt / shale oval (350m) inside a Milton Frank-inspired stadium, long side stands with press box, bleachers, scoreboard and field infield, counter-clockwise, no inner wall.'},
  kihikihi:{id:'kihikihi',name:'Kihikihi',surface:'shale',halfStraight:(400-2*Math.PI*32)/4,radius:32,halfW:9,bank:.08,grip:5.28,yawGrip:3.08,aiCurve:24,aiStraight:38,
   desc:'New Zealand quarter-mile dirt oval modelled 400m, slightly banked, grass banks, catch fencing and grandstand, counter-clockwise, no inner wall.'}};
 let HALF_STRAIGHT,RADIUS,HALF_W,STRAIGHT,CURVE,LAP,TRACK,builtTrackId=null,START_S=0;
@@ -1614,7 +1626,7 @@ function buildWorld(){
    dummy.updateMatrix();dashes.setMatrixAt(i,dummy.matrix);}
   dashes.instanceMatrix.needsUpdate=true;world.add(dashes);}
   if(TRACK.id==='mudbowl')catchFence(0x3a4048,'rgba(205,214,221,0.95)'); // .89 grey, unchanged
- }else if(TRACK.id!=='mallorypark'&&TRACK.id!=='sheffield'){ // .148 Mallory tyre wall; .154 Sheffield post-and-wire instead of Armco
+ }else if(TRACK.id!=='mallorypark'&&TRACK.id!=='sheffield'&&TRACK.id!=='scunthorpe'){ // .148 Mallory tyre wall; .154 Sheffield post-and-wire instead of Armco
  // Continuous solid corrugated W-beam Armco barrier (outer edge only, no inner fence)
  {
   const N=Math.max(360,Math.round(LAP/2.2)),rows=6,pos=[],uv=[],idx=[];
@@ -1945,7 +1957,7 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'&&TRACK.id!=='mallorypark'&&TRACK.id!=='arlington'&&TRACK.id!=='sheffield'){ // .149 Mallory; .152 Arlington; .153 Sheffield low stand/buildings instead
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'&&TRACK.id!=='mallorypark'&&TRACK.id!=='arlington'&&TRACK.id!=='sheffield'&&TRACK.id!=='scunthorpe'&&TRACK.id!=='milton'){ // .149 Mallory; .152 Arlington; .153 Sheffield low stand/buildings instead
  const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
  const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
@@ -2763,6 +2775,115 @@ function buildWorld(){
     const post=box(.35,13.4,.35,0x353b42,px,6.7,-RADIUS-HALF_W-18.8);
     post.castShadow=true;world.add(post);});
    sign('MILDENHALL STADIUM','#12355e','#ffffff',0,15,-RADIUS-HALF_W-24,0,64);}
+  if(id==='scunthorpe'){ /* .162 Richard aerial photo: Gemini
+    design briefed; its unadded box() meshes, panels at +6 through
+    boards/floods, sign colour numbers, crowd ring and paddock
+    through home furniture rejected, director constants integrated.
+    Photo described to Gemini, not sent. Flat shale, grass infield,
+    no inner wall. */
+   catchFence(0x2456a6,'rgba(160,200,245,0.95)');
+   const ir=RADIUS-HALF_W,ihs=HALF_STRAIGHT,shape=new THREE.Shape();
+   shape.moveTo(-ihs,-ir);shape.lineTo(ihs,-ir);
+   shape.absarc(ihs,0,ir,-Math.PI/2,Math.PI/2,false);
+   shape.lineTo(-ihs,ir);shape.absarc(-ihs,0,ir,Math.PI/2,Math.PI*1.5,false);
+   const grassGeo=new THREE.ShapeGeometry(shape);grassGeo.rotateX(-Math.PI/2);
+   const grass=new THREE.Mesh(grassGeo,new THREE.MeshStandardMaterial({map:groundTexture('#4d7a34','#3c6128'),roughness:.95}));
+   grass.position.y=.01;grass.receiveShadow=true;world.add(grass);
+   const whiteLine=ribbon(-HALF_W-.45,-HALF_W,new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.8}),.02);
+   whiteLine.receiveShadow=true;world.add(whiteLine);
+   const pad=box(46,.08,11,0x6a6d6b,0,.04,0);pad.receiveShadow=true;world.add(pad);
+   const tractor=(x,z,ry)=>{const g=new THREE.Group();
+    const body=box(3.4,1.1,1.7,0xf2c200,0,.95,0);body.castShadow=true;g.add(body);
+    const cab=box(1.5,1.5,1.6,0xe8b400,-.7,2.1,0);cab.castShadow=true;g.add(cab);
+    const glass=box(1.3,.8,1.65,0x9fc8de,-.7,2.35,0);g.add(glass);
+    [[1.15,.95,.55],[1.15,-.95,.55],[-1.15,1.0,.8],[-1.15,-1.0,.8]].forEach(w=>{
+     const wheel=new THREE.Mesh(new THREE.CylinderGeometry(w[2],w[2],.45,14),new THREE.MeshStandardMaterial({color:0x151515,roughness:.9}));
+     wheel.rotation.x=Math.PI/2;wheel.position.set(w[0],w[2],w[1]);wheel.castShadow=true;g.add(wheel);});
+    g.position.set(x,0,z);g.rotation.y=ry;g.scale.set(1.35,1.35,1.35);world.add(g);};
+   tractor(-16,-1.5,.15);tractor(-8,1.8,-.1);tractor(1,-1.2,.05);tractor(10,1.6,-.2);
+   for(let i=0;i<8;i++){const wb=box(1.6,.8,1.1,0xf2f2ea,17+(i%4)*2.1,.4,-2.4+Math.floor(i/4)*2.2);wb.castShadow=true;world.add(wb);}
+   const singles=new THREE.InstancedMesh(new THREE.TorusGeometry(.48,.18,10,20),new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.95}),14);
+   singles.castShadow=true;
+   for(let i=0;i<14;i++){const tp=trackPoint((i+.35)/14*LAP,-HALF_W-1.5);
+    dummy.position.set(tp.px,tp.y+.16,tp.pz);dummy.rotation.set(Math.PI/2,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();singles.setMatrixAt(i,dummy.matrix);}
+   singles.instanceMatrix.needsUpdate=true;world.add(singles);
+   const panelCount=100,panels=new THREE.InstancedMesh(new THREE.BoxGeometry(2.85,1.05,.28),new THREE.MeshStandardMaterial({roughness:.65,metalness:.15}),panelCount);
+   panels.castShadow=true;panels.receiveShadow=true;
+   for(let i=0;i<panelCount;i++){const s=(i+.5)/panelCount*LAP,tp=trackPoint(s,HALF_W+1.55);
+    dummy.position.set(tp.px,tp.y+.55,tp.pz);dummy.rotation.set(0,tp.angle+Math.PI/2,0);dummy.scale.set(1,1,1);dummy.updateMatrix();panels.setMatrixAt(i,dummy.matrix);
+    const home=tp.pz>12;panels.setColorAt(i,col.set(home?[0xc1272d,0xf2f2ea,0x2456a6][i%3]:0x2456a6));}
+   panels.instanceMatrix.needsUpdate=true;if(panels.instanceColor)panels.instanceColor.needsUpdate=true;world.add(panels);
+   /* .163 Richard correction: home straight = small covered stand,
+      bleachers, small covered stand again; white buildings move from
+      back straight to turns 1&2 (east bend). Stands are original lite
+      builds in the small covered-stand style Richard pointed at
+      (Sketchfab reference only, no file/geometry copied). */
+   const homeStand=(x,w,covered)=>{const g=new THREE.Group();
+    const base=box(w,2.6,8,0xd8d8d2,0,1.3,0);base.castShadow=base.receiveShadow=true;g.add(base);
+    for(let t=0;t<5;t++){const step=box(w-1,.65,1.5,t%2?0x59636f:0x4a525e,0,2.9+t*.72,-3+t*1.45);
+     step.castShadow=true;g.add(step);}
+    if(covered){const roof=box(w+1,.4,8.6,0x2e6b4f,0,7.1,.2);roof.rotation.x=.1;roof.castShadow=true;g.add(roof);
+     const fascia=box(w+2,.8,.3,0x245c41,0,7.15,-4.6);g.add(fascia);
+     [-w/2+1,0,w/2-1].forEach(px=>{const post=box(.32,7.4,.32,0x353b42,px,3.7,-4.3);post.castShadow=true;g.add(post);});}
+    else{for(let px=-w/2+2;px<w/2;px+=6){const post=box(.3,6.2,.3,0x454c55,px,3.1,3.8);g.add(post);}
+     const rail=box(w,.18,.18,0x9aa4ac,0,6.1,3.8);g.add(rail);}
+    const spots=[];for(let i=0;i<120;i++){const t=Math.floor(Math.random()*5);
+     spots.push({x:-w/2+2+Math.random()*(w-4),y:3.35+t*.72,z:-3+t*1.45,ry:Math.PI});}
+    posedCrowd(g,spots);
+    g.position.set(x,0,RADIUS+HALF_W+16);world.add(g);};
+   homeStand(-36,23,true);homeStand(0,29,false);homeStand(36,23,true);
+   [-32,0,32].forEach(z=>{const bx=HALF_STRAIGHT+RADIUS+HALF_W+31;
+    const b=box(11,6.5,28,0xeef0ee,bx,3.25,z);b.castShadow=b.receiveShadow=true;world.add(b);
+    const roof=box(12,.7,29,0x8a8f94,bx,6.8,z);roof.castShadow=true;world.add(roof);
+    for(let w=0;w<5;w++){const win=box(.15,1.8,2.6,0x33404e,bx-5.6,3.8,z-10+w*5);world.add(win);}});
+    [[-34,0xf2f2ea],[-20,0x2456a6],[22,0xf2c200],[36,0xf2f2ea]].forEach(v=>{
+    const van=box(6.5,2.6,2.6,v[1],v[0],1.3,RADIUS+HALF_W+44);van.castShadow=true;world.add(van);
+    const cab2=box(1.8,1.9,2.5,0x33404e,v[0]+4.1,.95,RADIUS+HALF_W+44);cab2.castShadow=true;world.add(cab2);});
+   sign('SCUNTHORPE','#12355e','#ffffff',HALF_STRAIGHT+RADIUS+HALF_W+24,12,0,-Math.PI/2,46);}
+  if(id==='milton'){ /* .164 Milton Motoplex original lite stadium */
+   catchFence(0x3a4048,'rgba(205,214,221,0.95)');
+   const ir=RADIUS-HALF_W,ihs=HALF_STRAIGHT,shape=new THREE.Shape();
+   shape.moveTo(-ihs,-ir);shape.lineTo(ihs,-ir);
+   shape.absarc(ihs,0,ir,-Math.PI/2,Math.PI/2,false);
+   shape.lineTo(-ihs,ir);shape.absarc(-ihs,0,ir,Math.PI/2,Math.PI*1.5,false);
+   const fieldGeo=new THREE.ShapeGeometry(shape);fieldGeo.rotateX(-Math.PI/2);
+   const field=new THREE.Mesh(fieldGeo,new THREE.MeshStandardMaterial({map:groundTexture('#4d7a34','#3c6128'),roughness:.95}));
+   field.position.y=.01;field.receiveShadow=true;world.add(field);
+   const lineMat=new THREE.MeshStandardMaterial({color:0xe8e8e2,roughness:.85});
+   const fl=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.03,d),lineMat);m.position.set(x,.04,z);m.receiveShadow=true;world.add(m);};
+   fl(76,.35,0,13);fl(76,.35,0,-13);fl(.35,26,38,0);fl(.35,26,-38,0);fl(.4,26,0,0);
+   for(let i=-3;i<=3;i++)if(i)fl(.28,26,i*9.5,0);
+   const miltonStand=(side,press)=>{
+    const len=132,tiers=11,g=new THREE.Group();
+    g.position.set(0,0,side*(RADIUS+HALF_W+22));g.rotation.y=side>0?0:Math.PI;
+    const base=box(len,3,.8,0x3a4048,0,1.5,-6.8);base.castShadow=base.receiveShadow=true;g.add(base);
+    for(let t=0;t<tiers;t++){const tier=box(len,1,1.55,t%2?0x59636f:0x6b7682,0,3.1+t*1.02,-5.6+t*1.38);
+     tier.castShadow=tier.receiveShadow=true;g.add(tier);}
+    const back=box(len,15,.6,0x2e333a,0,7.5,10.2);back.castShadow=true;g.add(back);
+    [-1,1].forEach(e=>{const wall=box(.8,13,17,0x353b42,e*(len/2-.4),6.5,1.7);wall.castShadow=true;g.add(wall);});
+    const fascia=box(len,1,.3,0x7a1f24,0,14.2,-6.9);g.add(fascia);
+    if(press){const pb=box(54,3.2,6,0x2e333a,0,16.2,6.5);pb.castShadow=true;g.add(pb);
+     const glass=box(50,1.8,.25,0x9fc8de,0,16.4,3.4);g.add(glass);
+     const roof=box(58,.5,8,0x46505c,0,18.1,6.2);roof.rotation.x=.05;roof.castShadow=true;g.add(roof);}
+    const spots=[];for(let i=0;i<520;i++){const t=Math.floor(Math.random()*tiers);
+     spots.push({x:-(len/2-3)+Math.random()*(len-6),y:3.65+t*1.02,z:-5.6+t*1.38,ry:Math.PI});}
+    posedCrowd(g,spots);world.add(g);};
+   miltonStand(1,true);miltonStand(-1,false);
+   // Original lite bleachers at both ends (kitbash reference only)
+   [-1,1].forEach(e=>{const g=new THREE.Group();
+    g.position.set(e*(HALF_STRAIGHT+RADIUS+HALF_W+20),0,0);g.rotation.y=e>0?-Math.PI/2:Math.PI/2;
+    for(let t=0;t<7;t++){const bench=box(52,.35,1.4,t%2?0x8a939c:0x9aa4ac,0,1.2+t*.9,-4+t*1.35);
+     bench.castShadow=bench.receiveShadow=true;g.add(bench);}
+    for(let x=-24;x<=24;x+=8){const post=box(.3,6.5,.3,0x454c55,x,3.25,4.6);g.add(post);}
+    const rail=box(52,.15,.15,0xb9c1ca,0,6.4,4.6);g.add(rail);
+    const spots=[];for(let i=0;i<180;i++){const t=Math.floor(Math.random()*7);
+     spots.push({x:-24+Math.random()*48,y:1.55+t*.9,z:-4+t*1.35,ry:Math.PI});}
+    posedCrowd(g,spots);world.add(g);});
+   // Scoreboard beyond east bleachers
+   const sbx=HALF_STRAIGHT+RADIUS+HALF_W+34;
+   [-6,6].forEach(z=>{const post=box(.5,11,.5,0x353b42,sbx,5.5,z);post.castShadow=true;world.add(post);});
+   const board=box(.6,7,20,0x1c2733,sbx,12,0);board.castShadow=true;world.add(board);
+   sign('MILTON MOTOPLEX','#7a1f24','#ffffff',0,13.2,RADIUS+HALF_W+15.2,Math.PI,46);}
   if(id==='northampton')sign('NORTHAMPTON','#12355e','#ffffff',0,13.5,-RADIUS-HALF_W-28.9,0,64); // on grandstand rear sign posts
   if(id==='stoke'){tyreStacks(0xf2f2f2,0x151515,36);bank(-1,3.4,0x4d6338);
    sign('STOKE','#5a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,44);}
@@ -3703,7 +3824,7 @@ function wheelEnvTexture(){if(_wheelEnvTex)return _wheelEnvTex;
  const pm=new THREE.PMREMGenerator(renderer);
  _wheelEnvTex=pm.fromEquirectangular(tex).texture;tex.dispose();pm.dispose();return _wheelEnvTex;}
 const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4,0xd4a017]; // .57 Brit-Max wing colours: white/yellow/blue/red/silver/gold (matt)
-function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
+function makeCar(colour,num,grade,opts={}){const clare=!!opts.clare;if(clare){colour=0x1287a8;}const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
  const cache=makeCar.cache||(makeCar.cache={geo:{},mat:{},tex:{}});
  const M=(c,r=.85,m)=>{const mm=m===undefined?(r<.6?.8:.15):m;
   return cache.mat[c+'/'+r+'/'+mm]||(cache.mat[c+'/'+r+'/'+mm]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:mm}));};
@@ -3768,18 +3889,18 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
   const steerPivot=new THREE.Group();steerPivot.position.set(x,r,z);g.add(steerPivot);
   const spinGroup=new THREE.Group();steerPivot.add(spinGroup);
   const k=r+','+w+',30';
-  const wm=cache.mat.wheelSet||(cache.mat.wheelSet={ // .67 steel wheels, original car
+  const wm=clare?(cache.mat.wheelSetClare||(cache.mat.wheelSetClare={ // .67 steel wheels, original car
    tread:new THREE.MeshStandardMaterial({map:tyreTreadTexture(),bumpMap:tyreTreadTexture(),bumpScale:.04,roughness:.96,metalness:0}),
    side:new THREE.MeshStandardMaterial({map:tyreSidewallTexture(),roughness:.94,metalness:0}),
-   face:new THREE.MeshStandardMaterial({map:wheelFaceTexture(),roughness:.34,metalness:.88,envMap:wheelEnvTexture(),envMapIntensity:1.35,side:THREE.DoubleSide}),
+   face:new THREE.MeshStandardMaterial({map:clare?null:wheelFaceTexture(),color:clare?0xe31b23:0xffffff,emissive:clare?0x40060a:0x000000,roughness:.34,metalness:.88,envMap:wheelEnvTexture(),envMapIntensity:1.35,side:THREE.DoubleSide}),
    lip:new THREE.MeshStandardMaterial({color:0xc7ccd4,roughness:.26,metalness:.94,envMap:wheelEnvTexture(),envMapIntensity:1.5}),
-   barrel:new THREE.MeshStandardMaterial({color:0x6a717b,roughness:.42,metalness:.9,envMap:wheelEnvTexture(),envMapIntensity:1.1,side:THREE.DoubleSide})});
+   barrel:new THREE.MeshStandardMaterial({color:0x6a717b,roughness:.42,metalness:.9,envMap:wheelEnvTexture(),envMapIntensity:1.1,side:THREE.DoubleSide})})): (cache.mat.wheelSet||(cache.mat.wheelSet={tread:new THREE.MeshStandardMaterial({map:tyreTreadTexture(),bumpMap:tyreTreadTexture(),bumpScale:.04,roughness:.96,metalness:0}),side:new THREE.MeshStandardMaterial({map:tyreSidewallTexture(),roughness:.94,metalness:0}),face:new THREE.MeshStandardMaterial({map:wheelFaceTexture(),roughness:.34,metalness:.88,envMap:wheelEnvTexture(),envMapIntensity:1.35,side:THREE.DoubleSide}),lip:new THREE.MeshStandardMaterial({color:0xc7ccd4,roughness:.26,metalness:.94,envMap:wheelEnvTexture(),envMapIntensity:1.5}),barrel:new THREE.MeshStandardMaterial({color:0x6a717b,roughness:.42,metalness:.9,envMap:wheelEnvTexture(),envMapIntensity:1.1,side:THREE.DoubleSide})}));
   const tyre=new THREE.Mesh(cache.geo[k]||(cache.geo[k]=new THREE.CylinderGeometry(r,r,w,28)),[wm.tread,wm.side,wm.side]);tyre.rotation.z=Math.PI/2;spinGroup.add(tyre);
   const barrel=new THREE.Mesh(cache.geo['barrel'+k]||(cache.geo['barrel'+k]=new THREE.CylinderGeometry(r*.63,r*.63,w*.94,24,1,true)),wm.barrel);barrel.rotation.z=Math.PI/2;spinGroup.add(barrel);
   const face=new THREE.Mesh(cache.geo['face'+k]||(cache.geo['face'+k]=new THREE.CircleGeometry(r*.63,28)),wm.face);
-  face.rotation.y=Math.sign(x)*Math.PI/2;face.position.x=Math.sign(x)*(w/2-.035);spinGroup.add(face); // dished/recessed steel centre
+  face.rotation.y=Math.sign(x)*Math.PI/2;face.position.x=Math.sign(x)*(w/2+(clare?.012:-.035));spinGroup.add(face); // dished/recessed steel centre
   const lip=new THREE.Mesh(cache.geo['lip'+k]||(cache.geo['lip'+k]=new THREE.TorusGeometry(r*.63,.022,8,28)),wm.lip);
-  lip.rotation.y=Math.PI/2;lip.position.x=Math.sign(x)*(w/2-.004);spinGroup.add(lip); // polished rim lip
+  lip.rotation.y=Math.PI/2;lip.position.x=Math.sign(x)*(w/2+.010);spinGroup.add(lip); // polished rim lip
   const wall=new THREE.Mesh(cache.geo['w'+k]||(cache.geo['w'+k]=new THREE.TorusGeometry(r*.84,.016,6,28)),M(0x1e2023,.94,.02));wall.rotation.y=Math.PI/2;wall.position.x=Math.sign(x)*(w/2+.001);spinGroup.add(wall);
   wheelPivots.push({steer:steerPivot,spin:spinGroup,r,front});wheels.push(spinGroup);});
  g.userData.wheelPivots=wheelPivots;
@@ -3788,10 +3909,10 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
  const leftWingMat=new THREE.MeshStandardMaterial({map:wingTex,roughness:.92,metalness:0});
  const rightWingTex=wingTex.clone();rightWingTex.wrapS=THREE.RepeatWrapping;rightWingTex.repeat.x=1;rightWingTex.needsUpdate=true;
  const rightWingMat=new THREE.MeshStandardMaterial({map:rightWingTex,roughness:.92,metalness:0});
- const wing=new THREE.Group();wing.position.set(0,2.12,-.90);wing.rotation.x=.48;g.add(wing);
+ const wing=new THREE.Group();wing.position.set(0,2.00,-1.00);wing.rotation.x=.32;g.add(wing);
  const wp=new THREE.Mesh(cache.geo['wp30']||(cache.geo['wp30']=new THREE.BoxGeometry(2.56,.06,2.10)),P(wingColour));wing.add(wp);
- const lip=new THREE.Mesh(cache.geo['wlip30']||(cache.geo['wlip30']=new THREE.BoxGeometry(2.56,.10,.18)),P(accent));lip.position.set(0,.04,1.00);wing.add(lip);
- const flap=new THREE.Mesh(cache.geo['wfl30']||(cache.geo['wfl30']=new THREE.BoxGeometry(2.56,.06,.56)),P(accent));flap.position.set(0,.14,-.95);flap.rotation.x=.41;wing.add(flap);
+ const lip=new THREE.Mesh(cache.geo['wlip30']||(cache.geo['wlip30']=new THREE.BoxGeometry(2.30,.10,.18)),P(accent));lip.position.set(0,.04,.72);wing.add(lip);
+ const flap=new THREE.Mesh(cache.geo['wfl30']||(cache.geo['wfl30']=new THREE.BoxGeometry(2.56,.06,.56)),P(accent));flap.position.set(0,.12,-.68);flap.rotation.x=.35;wing.add(flap);
  const leftMats=[P(wingColour),leftWingMat,P(wingColour),P(wingColour),P(wingColour),P(wingColour)];
  const rightMats=[rightWingMat,P(wingColour),P(wingColour),P(wingColour),P(wingColour),P(wingColour)];
  const leftPlate=new THREE.Mesh(cache.geo['wpl30']||(cache.geo['wpl30']=new THREE.BoxGeometry(.06,1.00,2.30)),leftMats);leftPlate.position.set(-1.28,.02,0);wing.add(leftPlate);
@@ -3814,7 +3935,54 @@ function makeCar(colour,num,grade,opts={}){const wingColour=GRADE_ROOF[grade]??G
    if(b.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
    geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
- g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;return g;}
+ g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;g.userData.num=num;if(clare)g.userData.carKind='clare334';return g;}
+
+/* .161 334 Chris Clare on Original CC geometry (Gemini design, Brit-Max
+   checked): NO second body, NO overlay decal planes. Livery textures are
+   applied to the lite GLB shell/wing materials themselves, with planar
+   UVs generated from model position (GLB has no UVs except tyres).
+   Model coords: x width, y length (front -y, rear +y), z height.
+   Per-triangle normal-x flip keeps text reading correctly both sides. */
+function clareSideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
+ const grad=g.createLinearGradient(0,0,0,560);grad.addColorStop(0,'#0a4d8f');grad.addColorStop(.45,'#1287a8');grad.addColorStop(.78,'#17a06b');grad.addColorStop(1,'#35c759');
+ g.fillStyle=grad;g.fillRect(0,0,1600,560);
+ g.fillStyle='#062a5e';g.beginPath();g.moveTo(0,90);g.lineTo(1600,0);g.lineTo(1600,120);g.lineTo(0,230);g.closePath();g.fill();
+ g.fillStyle='#e31b23';g.font='italic 900 330px Arial';g.textBaseline='middle';
+ g.fillText('CJ',260,300);
+ g.fillStyle='#ffffff';g.font='900 92px Arial';g.fillText('MOTOR SERVICES',620,430);
+ g.font='italic 900 190px Arial';g.lineWidth=14;g.strokeStyle='#062a5e';g.strokeText(String(num),1130,210);
+ g.fillStyle='#ffffff';g.fillText(String(num),1130,210);
+ g.font='italic 700 64px Arial';g.fillStyle='#bfe9ff';g.fillText('Chris Clare',640,320);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+function clareWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
+ g.fillStyle='#f7f7f2';g.fillRect(0,0,1200,1100);
+ g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90);
+ g.textBaseline='middle';g.fillStyle='#111318';g.font='900 340px Arial';g.fillText(String(num),190,290);
+ g.font='italic 700 130px "Brush Script MT",cursive';g.fillText('Chris',190,640);
+ g.font='900 190px Arial';g.fillText('CLARE',520,650);
+ g.font='700 58px Arial';g.fillStyle='#333';g.fillText('MOTOR SERVICES',200,880);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+function clareUV(geo,y0,y1,z0,z1,byNormal){let g2=geo.index?geo.toNonIndexed():geo.clone();
+ const pos=g2.attributes.position,nor=g2.attributes.normal,uv=new Float32Array(pos.count*2);
+ for(let i=0;i<pos.count;i+=3){const nx=byNormal?(nor?nor.getX(i)+nor.getX(i+1)+nor.getX(i+2):0):pos.getX(i)+pos.getX(i+1)+pos.getX(i+2);
+  for(let k=0;k<3;k++){let u=(y1-pos.getY(i+k))/(y1-y0);if(nx>0)u=1-u;
+   uv[(i+k)*2]=Math.min(1,Math.max(0,u));uv[(i+k)*2+1]=Math.min(1,Math.max(0,(pos.getZ(i+k)-z0)/(z1-z0)));}}
+ g2.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+ if(byNormal){/* wing sail is single-surface: add reversed-winding copy with flipped U so text reads correctly from both sides */
+  const P=g2.attributes.position.array,N=g2.attributes.normal.array,U=uv,n=pos.count;
+  const P2=new Float32Array(n*6),N2=new Float32Array(n*6),U2=new Float32Array(n*4);
+  P2.set(P);N2.set(N);U2.set(U);
+  for(let i=0;i<n;i+=3)for(let k=0;k<3;k++){const src=i+(2-k),dst=n+i+k;
+   P2.set(P.subarray(src*3,src*3+3),dst*3);
+   N2[dst*3]=-N[src*3];N2[dst*3+1]=-N[src*3+1];N2[dst*3+2]=-N[src*3+2];
+   U2[dst*2]=1-U[src*2];U2[dst*2+1]=U[src*2+1];}
+  const g3=new THREE.BufferGeometry();
+  g3.setAttribute('position',new THREE.BufferAttribute(P2,3));
+  g3.setAttribute('normal',new THREE.BufferAttribute(N2,3));
+  g3.setAttribute('uv',new THREE.BufferAttribute(U2,2));return g3;}
+ return g2;}
 
 let TOTAL_LAPS=16,FIELD=20;const NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215,228,239,247,255,263,271,284,296,303,315,329,337,345,353,361,374,382,390,398,406,418,426,434,442,455,463,477,515];
 let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=false,assistPause=0;
@@ -3988,12 +4156,13 @@ function setSteerSens(v){steerSens=clamp(v,.5,2);try{localStorage.setItem('v8sr_
  syncSteerUI();draw();})();
 const CREATOR_KEY='v8sr_creator_v1';
 const RACE_LAPS=[5,10,16,18,20,25];function validLaps(v){const n=parseInt(v,10);return RACE_LAPS.includes(n)?n:16;} // .139 Richard: race lengths changeable
-let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none',laps:16}; // .146 Original CC car only; .139 default existing 16 laps
+let creator={track:'kings',grade:0,body:'#d7263d',wing:'#d7263d',accent:'#f4d35e',num:7,livery:'none',laps:16,carKind:'original'}; // .146 Original CC car only; .139 default existing 16 laps
 try{Object.assign(creator,JSON.parse(localStorage.getItem(CREATOR_KEY)||'{}'));}catch(_){} creator.laps=validLaps(creator.laps); // .139 invalid saved length falls back to 16
 delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;delete creator.carName;delete creator.namePlace;delete creator.carType; // .83/.101 scrapped features purged
 if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
 if(creator.track==='wimbledon')creator.track='stadium'; // .113 old Wimbledon removed, Stadium Bowl renamed Wimbledon
 if(creator.track==='shulker8')creator.track='britmaxspeedbowl'; // .121 Shulker8 renamed BritMax Speedbowl
+if(!['original','clare334'].includes(creator.carKind))creator.carKind='original'; // .160 optional 318
 delete creator.carStyle;if(!['none','stripes','checks','flames'].includes(creator.livery))creator.livery='stripes'; // .146 saved alternate-car styles/liveries migrate to Original
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
@@ -4015,6 +4184,11 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
  g.value=creator.grade;document.getElementById('cBody').value=creator.body;markShellSwatch();
  const ca=document.getElementById('cAccent');if(ca&&creator.accent)ca.value=creator.accent;
  document.getElementById('cNum').value=creator.num;document.getElementById('cLivery').value=creator.livery;
+ const ck=document.getElementById('cCarKind');if(ck){ck.value=creator.carKind||'original';
+  if(!ck.dataset.wired){ck.dataset.wired='1';ck.onchange=()=>{creator.carKind=ck.value;
+   if(ck.value==='clare334'){creator.num=334;creator.body='#1287a8';creator.accent='#e31b23';
+    document.getElementById('cNum').value=334;document.getElementById('cBody').value='#1287a8';
+    document.getElementById('cAccent').value='#e31b23';markShellSwatch();}saveCreator();};}}
  const cl=document.getElementById('cLivery');
  if(cl&&!cl.dataset.wired){cl.dataset.wired='1';
   cl.onchange=()=>{creator.livery=cl.value;saveCreator();};}
@@ -4032,8 +4206,10 @@ function readCreatorUI(){creator={track:document.getElementById('cTrack').value,
  accent:document.getElementById('cAccent').value,
  num:clamp(parseInt(document.getElementById('cNum').value)||7,1,999),
  livery:document.getElementById('cLivery').value,
- laps:validLaps(document.getElementById('cLaps')?document.getElementById('cLaps').value:creator.laps)}; // .139 selector wins, never wiped
+ laps:validLaps(document.getElementById('cLaps')?document.getElementById('cLaps').value:creator.laps),
+ carKind:document.getElementById('cCarKind')?document.getElementById('cCarKind').value:(creator.carKind||'original')}; // .139 selector wins, never wiped
  if(!['none','stripes','checks','flames'].includes(creator.livery))creator.livery='stripes'; // .146 Original liveries only
+ if(!['original','clare334'].includes(creator.carKind))creator.carKind='original'; // .159
  saveCreator();setTrack(creator.track);}
 
 /* .45 lite car swap (Brit-Max): clone richtrueman CC BY lite model per car,
@@ -4045,7 +4221,7 @@ const liteTintCache=new Map();
 function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return false;
  const box=new THREE.Box3().setFromObject(src),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
  const scale=4.35/Math.max(size.z,.001); // front +Z, wing -Z; wheelbase ~2.9m
- cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied)return; /* .146 Original CC GLB swap */
+ cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied)return;const clare=mesh.userData.carKind==='clare334'; /* .161 Clare = Original geometry + livery texture */
   const lite=src.clone(true);lite.name='liteCar';
   const yScale=scale; // .101 original lite car height
   lite.scale.set(scale,yScale,scale);
@@ -4053,8 +4229,17 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   const tint=new THREE.Color(mesh.userData.colour??0xffffff);
   const gradeColour=new THREE.Color(GRADE_ROOF[mesh.userData.grade]??GRADE_ROOF[0]); // white/yellow/blue/red/silver/gold
   lite.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;
+   if(clare){const mn=(Array.isArray(n.material)?n.material[0]:n.material)?.name;
+    if(mn==='Reflective2A2D57')n.geometry=clareUV(n.geometry,.12,1.65,1.14,2.80,true);
+    else if(mn==='Reflective773073'||mn==='Standard773073')n.geometry=clareUV(n.geometry,-.84,1.77,.58,1.45);}
    const mats=Array.isArray(n.material)?n.material:[n.material];
    const tinted=mats.map(m=>{if(!m||!m.color)return m;
+    if(clare&&m.name==='Reflective2A2D57'){const key='clareWing/'+mesh.userData.num+'/'+mesh.userData.grade;
+     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=clareWingTexture(mesh.userData.num,mesh.userData.grade);cm.side=THREE.FrontSide;cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
+     return liteTintCache.get(key);}
+    if(clare&&(m.name==='Reflective773073'||m.name==='Standard773073')){const key='clareSide/'+mesh.userData.num;
+     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=clareSideTexture(mesh.userData.num);cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
+     return liteTintCache.get(key);}
     if(m.name==='Reflective2A2D57'){ // lite wing material (only wing meshes use it)
      const key='wing/'+gradeColour.getHexString();
      if(!liteTintCache.has(key)){const cm=m.clone();cm.color=gradeColour.clone();cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);} // .52 matt grade wing
@@ -4282,9 +4467,9 @@ function setupRace(cfg){
   offsets[slot]=rowOffset;});
  entrants.forEach((di,slot)=>{const grade=grades[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
-  const mesh=di===0?makeCar(colour,creator.num,grade,{
-   accent:parseInt(creator.accent.slice(1),16),livery:creator.livery})
-   :makeCar(colour,driverNum(di),grade,{}); /* .146 Original car only */
+  const clareAI=[1,4,7,10,13,16,19].includes(di); /* .161 mixed field, Clare style own numbers */
+  const mesh=di===0?makeCar(colour,creator.num,grade,{accent:parseInt(creator.accent.slice(1),16),livery:creator.livery,clare:creator.carKind==='clare334'})
+   :makeCar(colour,driverNum(di),grade,{clare:clareAI});
   scene.add(mesh);
   const formOffset=offsets[slot];
   cars.push({di,slot,grade,mesh,s:((START_S-formOffset)%LAP+LAP)%LAP,x:slot%2?formLaneHalf():-formLaneHalf(),psi:0,v:5.5,lap:Math.floor(-formOffset/LAP),total:-formOffset,
@@ -5373,11 +5558,11 @@ function cleanInfo(d){d=d||{};const hex=(v,f)=>/^#[0-9a-fA-F]{6}$/.test(v||'')?v
  return{name:String(d.name||'Driver').replace(/[<>&"']/g,'').trim().slice(0,16)||'Driver',
   grade:clamp(Math.round(+d.grade)||0,0,5),num:clamp(Math.round(+d.num)||7,1,999),
   body:hex(d.body,'#d7263d'),accent:hex(d.accent,'#f4d35e'),
-  livery:LIVERIES.includes(d.livery)?d.livery:'none'};}
+  livery:LIVERIES.includes(d.livery)?d.livery:'none',carKind:d.carKind==='clare334'?'clare334':'original'};}
 function myInfo(){/* read DOM directly: readCreatorUI() would setTrack()
    to my selected track even when joining a host on another track */
  return cleanInfo({name:nameEl.value,grade:+$('cGrade').value,num:+$('cNum').value,
-  body:$('cBody').value,accent:$('cAccent').value,livery:$('cLivery').value});}
+  body:$('cBody').value,accent:$('cAccent').value,livery:$('cLivery').value,carKind:$('cCarKind')?$('cCarKind').value:'original'});}
 function freeSlot(grade){const taken=new Set(roster.map(r=>r.slot));
  const ranges=[[3,2,1,0],[7,6,5,4],[11,10,9,8],[17,16,15,14,13,12],[18],[19]];
  const order=[...(ranges[clamp(grade|0,0,5)]||ranges[3])];
@@ -5408,10 +5593,10 @@ function applySlots(){if(!cars.length)return false;
   car.x=car.lane=car.formLane=r.slot%2?formLaneHalf():-formLaneHalf();car.psi=0;car.v=5.5;car.grade=r.grade;
   car.remote=r.peerId;car.remoteName=r.name;car.mpNum=r.num;car.netTarget=null;
   /* appearance sync: rebuild only this car's mesh, never the car object */
-  const key=[r.body,r.accent,r.num,r.grade,r.livery].join('|');
+  const key=[r.body,r.accent,r.num,r.grade,r.livery,r.carKind].join('|');
   if(car.mesh.userData.mpKey!==key){
    const colour=parseInt(r.body.slice(1),16),accent=parseInt(r.accent.slice(1),16);
-   const mesh=makeCar(colour,r.num,r.grade,{accent,livery:r.livery}); // .146 Original car only
+   const mesh=makeCar(colour,r.num,r.grade,{accent,livery:r.livery,clare:r.carKind==='clare334'}); // .161
    mesh.userData.mpKey=key;scene.remove(car.mesh);car.mesh=mesh;scene.add(mesh);
    rebuiltOriginal=true;}});
  if(rebuiltOriginal){try{applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}}
@@ -5605,7 +5790,7 @@ $('mpCopy').onclick=async()=>{
   :' Press CREATE ROOM with this code before sharing — the room does not exist yet.';
  status((copied?'Invite copied: ':'Copy failed — invite link: ')+url+warn,true);};
 nameEl.oninput=()=>{try{localStorage.setItem('v8sr_mp_name',nameEl.value);}catch(_){}};
-['mpName','cGrade','cBody','cAccent','cNum','cLivery'].forEach(id=>{
+['mpName','cGrade','cBody','cAccent','cNum','cLivery','cCarKind'].forEach(id=>{
  const el=$(id);if(el)el.addEventListener('change',()=>{
   if(host&&netPhase==='lobby'){const me=roster.find(r=>r.peerId===myId);
    if(me){Object.assign(me,myInfo());broadcastCtrl({t:'roster',roster});rosterStatus();}}
@@ -5657,7 +5842,7 @@ window.__V8SR_MP_NET={get peers(){return roster;},get host(){return host;},
 setButtons();
 if(q.get('room'))joinRoom(false);})();
 window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get START_S(){return START_S},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
- get phase(){return phase},get flag(){return flag},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
+ get phase(){return phase},get flag(){return flag},get camera(){return camera},get scene(){return scene},get renderer(){return renderer},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
  get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,returnHome,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
 </script></body></html>
