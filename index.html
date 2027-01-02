@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.164</div>
+<div id="buildStamp" draggable="false">.169</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -382,11 +382,11 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <label class="field"><span>Shell / body — any colour, matt</span><input id="cBody" type="color" value="#d7263d" aria-label="Shell body colour, any colour"></label>
 <label class="field"><span>Accent</span><input id="cAccent" type="color" value="#f4d35e"></label>
 <label class="field"><span>Number</span><input id="cNum" type="number" min="1" max="999" value="7"></label>
-<label class="field"><span>Car</span><select id="cCarKind"><option value="original">Original</option><option value="clare334">334 Chris Clare</option></select></label>
+<label class="field"><span>Car</span><select id="cCarKind"><option value="original">Original</option><option value="clare334">334 Chris Clare</option><option value="redwhite">Red/White</option></select></label>
 <label class="field"><span>Livery</span><select id="cLivery"><option value="none">Plain</option><option value="stripes">Stripes</option><option value="checks">Checks</option><option value="flames">Flames</option></select></label>
 </div>
 <div id="shellSwatches" aria-label="Shell colour presets"><span>Shell presets</span></div>
-<p id="carCredit" style="font-size:11px;opacity:.75;margin:8px 0 0">Original car: “Brisca F1 Stockcar (work in progress)” by richtrueman is licensed under Creative Commons Attribution (CC BY). 334 Chris Clare livery is applied to the Original car geometry.</p>
+<p id="carCredit" style="font-size:11px;opacity:.75;margin:8px 0 0">Original car: “Brisca F1 Stockcar (work in progress)” by richtrueman is licensed under Creative Commons Attribution (CC BY). 334 Chris Clare and Red/White liveries are applied to the Original car geometry.</p>
 </details>
 <details class="menuSection">
 <summary>Controls</summary>
@@ -410,7 +410,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.164 — Milton Motoplex dirt track (350m shale) after Scunthorpe .163; Milton Frank Stadium CC BY johnnokomis reference only (1.9m faces too heavy, original lite), bleachers kitbash paid NoAI and ES football stands no licence reference only; screenshot gate GLB-loaded, show before publish, not pushed';
+const BUILD='V8SR demo build 2026-12-28.169 — lap and a half cool-down after chequered flag (classification locked); Mildenhall red/white stands, Skegness white stands; red/white paint optional on Original chassis, mixed field; Cowdenbeath football pitch + short solid fence; striped field infield on no-pitch tracks; Coventry brick curb 5 bricks deep then tarmac infield; stands packed, posed-people licence reference only, original lite crowd density doubled; infield tyre markers solid objects all tracks; screenshot/sim gate GLB-loaded, show before publish, not pushed';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -450,9 +450,9 @@ const TRACKS={
  buxton:{id:'buxton',name:'Buxton Raceway',surface:'tarmac',halfStraight:(380-2*Math.PI*30)/4,radius:30,halfW:8,bank:.04,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (380m) in a Peak District bowl, grass banks, counter-clockwise, no inner wall.'},
  skeggyness:{id:'skeggyness',name:'Skegness Raceway',surface:'tarmac',halfStraight:(311-2*Math.PI*26)/4,radius:26,halfW:8.5,bank:.03,grip:6.3,yawGrip:3.35,aiCurve:24,aiStraight:36,
-  desc:'Tarmac oval (311m), segmented yellow infield kerbs and tyre stacks guard the bends, no continuous inner wall.',infieldGuard:true},
+  desc:'Tarmac oval (311m), white stands on home straight and turn 1, segmented yellow infield kerbs and tyre stacks guard the bends, no continuous inner wall.',infieldGuard:true},
  cowdenbeth:{id:'cowdenbeth',name:'Cowdenbeath Racewall',surface:'tarmac',halfStraight:(368-2*Math.PI*29)/4,radius:29,halfW:7.5,bank:.05,grip:6.4,yawGrip:3.4,aiCurve:25,aiStraight:38,
-  desc:'Tarmac oval (368m), segmented yellow infield kerbs and tyre stacks guard the bends, no continuous inner wall.',infieldGuard:true},
+  desc:'Tarmac oval (368m) around a striped infield football pitch with goals, short solid blue fence around the pitch, segmented yellow infield kerbs guard the bends.',infieldGuard:true},
  ringwold:{id:'ringwold',name:'Ringwood Raceway',surface:'tarmac',halfStraight:(370-2*Math.PI*30)/4,radius:30,halfW:8,bank:.02,grip:6.3,yawGrip:3.35,aiCurve:26,aiStraight:38,
   desc:'Tarmac oval (370m), counter-clockwise, no inner wall.'},
  tullyronan:{id:'tullyronan',name:'Tullyroan Oval',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8.5,bank:.14,grip:6.5,yawGrip:3.45,aiCurve:26,aiStraight:37,
@@ -479,7 +479,7 @@ const TRACKS={
     dirt/loose-shale 384m oval, covered grandstand one side,
     smaller uncovered tiered stand opposite, black/yellow Armco. */
  brandon:{id:'brandon',name:'Coventry Bees Super Speedway',surface:'shale',halfStraight:(384-2*Math.PI*30)/4,radius:30,halfW:8.5,bank:0,grip:5.25,yawGrip:3.08,aiCurve:23,aiStraight:37,
-  desc:'Dirt / loose shale oval (384m), black and yellow Armco, covered grandstand with smaller stand opposite, start/finish on the back straight, counter-clockwise, no inner wall.'},
+  desc:'Dirt / loose shale oval (384m), black and yellow Armco, brick curb about five bricks deep then tarmac infield, covered grandstand with smaller stand opposite, start/finish on the back straight, counter-clockwise, no inner wall.'},
  /* .74 Number 7 (Gemini briefed x2; invented real A703 Leadburn
     Bypass, TRACK===id bug, then invented schema/gears/24 cars/
     undefined TRACK.length rejected, director constants integrated).
@@ -593,7 +593,7 @@ const TRACKS={
  mendips:{id:'mendips',name:'Mendips Raceway',surface:'tarmac',halfStraight:(350-2*Math.PI*28)/4,radius:28,halfW:8,bank:.06,grip:6.35,yawGrip:3.38,aiCurve:24,aiStraight:36,
   desc:'Tarmac oval (350m), solid steel barrier, grass banks, up and downhill character, counter-clockwise, no inner wall.'},
  mildenhall:{id:'mildenhall',name:'Mildenhall Stadium',surface:'shale',halfStraight:(300-2*Math.PI*24)/4,radius:24,halfW:8,bank:.10,grip:5.25,yawGrip:3.06,aiCurve:21,aiStraight:34,
-  desc:'Banked shale oval (modelled 300m), blue outer apron and wall, yellow inner barrier blocks, two grass infield islands, covered grandstand with blue base, catch fencing, counter-clockwise, no inner wall.'},
+  desc:'Banked shale oval (modelled 300m), blue outer apron and wall, yellow inner barrier blocks, two grass infield islands, red and white covered grandstand and bleachers, catch fencing, counter-clockwise, no inner wall.'},
  /* .86 Baseball Stadium dirt oval (Gemini briefed; its bank:12
     degrees-as-radians, halfW:11, grip 4.85/yawGrip 2.75/aiCurve
     18.5 off-scale values, invented name and diamond placement
@@ -1406,6 +1406,52 @@ function buildWorld(){
  const infieldTex=groundTexture('#574a32','#423623'); // flat infield, no wall
  const infieldRibbon=ribbon(-HALF_W-14,-HALF_W,new THREE.MeshStandardMaterial({map:infieldTex,roughness:0.9}),-.02);
  infieldRibbon.receiveShadow=true;world.add(infieldRibbon);
+ /* .168 Richard: field infield on tracks with no football pitch.
+    ES football field by bojan.radic: no licence shown on Sketchfab
+    — reference only, nothing copied; original lite mown stripes,
+    NO markings/goals. Excludes pitch tracks and special infields
+    (Aldershot/Kings tarmac+tyres, Coventry brick/tarmac below,
+    Mallory, Number 7, stadium/baseball/athletics specials).
+    Coventry: brick curb ~5 bricks deep (5x215mm=1.08m) inside the
+    inner edge, then tarmac infield; bump/scrub physics shared
+    with Sheffield curb, no wall/trap. Gemini briefed; its
+    friction-mult/invented anchors rejected, director constants. */
+ {const noField=['cowdenbeth','newtongrange','aldershot','kings','brandon','mallorypark','number7','stadium','baseball','athletics','mudbowl','westworld','britmaxspeedbowl','wimbledon','sodalltop','milton','theyard','lemonvalley'];
+  const stadiumShape=(inset)=>{const ir=Math.max(4,RADIUS-HALF_W-inset),ihs=HALF_STRAIGHT,sh=new THREE.Shape();
+   sh.moveTo(-ihs,-ir);sh.lineTo(ihs,-ir);sh.absarc(ihs,0,ir,-Math.PI/2,Math.PI/2,false);
+   sh.lineTo(-ihs,ir);sh.absarc(-ihs,0,ir,Math.PI/2,Math.PI*1.5,false);return sh;};
+  if(TRACK.id==='brandon'){
+   const tg=new THREE.ShapeGeometry(stadiumShape(1.08));tg.rotateX(-Math.PI/2);
+   const tt=tarmacTexture(1/9,false,1/9);
+   const tm=new THREE.Mesh(tg,new THREE.MeshStandardMaterial({map:tt,bumpMap:tt,bumpScale:.01,color:0xb8bcbe,roughness:.95}));
+   tm.position.y=-.005;tm.receiveShadow=true;world.add(tm);
+   // brick curb: instanced segments, 5 courses across 1.08m, mortar gaps via colour rows
+   const segN=Math.round(LAP/1.6),dummy=new THREE.Object3D(),col=new THREE.Color();
+   const bricks=new THREE.InstancedMesh(new THREE.BoxGeometry(1.52,.13,.20),
+    new THREE.MeshStandardMaterial({roughness:.92}),segN*5);
+   bricks.castShadow=true;bricks.receiveShadow=true;
+   let bi=0;
+   for(let i=0;i<segN;i++)for(let r=0;r<5;r++){
+    const tp=trackPoint((i+(r%2?.5:0))*LAP/segN,-HALF_W-.11-r*.215);
+    dummy.position.set(tp.px,tp.y+.045,tp.pz);
+    dummy.rotation.set(0,tp.angle+Math.PI/2,0);dummy.scale.setScalar(1);
+    dummy.updateMatrix();bricks.setMatrixAt(bi,dummy.matrix);
+    const v=.8+((i*31+r*17)%10)*.045;
+    bricks.setColorAt(bi,col.set([0x8a3b2c,0x7c3327,0x96503a,0x6e2f24][(i+r)%4]).multiplyScalar(v));bi++;}
+   bricks.instanceMatrix.needsUpdate=true;
+   if(bricks.instanceColor)bricks.instanceColor.needsUpdate=true;
+   world.add(bricks);
+  }else if(!noField.includes(TRACK.id)&&!TRACK.dShape){
+   const cv=document.createElement('canvas');cv.width=256;cv.height=256;
+   const g=cv.getContext('2d');
+   for(let i=0;i<8;i++){g.fillStyle=i%2?'#38622b':'#4f843c';g.fillRect(i*32,0,32,256);}
+   for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.08)':'rgba(255,255,220,.05)';
+    g.fillRect(Math.random()*256,Math.random()*256,2,2);}
+   const ft=new THREE.CanvasTexture(cv);ft.wrapS=ft.wrapT=THREE.RepeatWrapping;
+   ft.repeat.set(1/32,1/32);ft.anisotropy=4; // 4m mown stripes, UVs in metres
+   const fg=new THREE.ShapeGeometry(stadiumShape(.4));fg.rotateX(-Math.PI/2);
+   const fm=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({map:ft,roughness:.95}));
+   fm.position.y=-.008;fm.receiveShadow=true;world.add(fm);}}
  const surfTex=(TRACK.id==='angmering'||TRACK.id==='standlake')?trackConcreteTexture():TRACK.surface==='tarmac'?tarmacTexture():shaleTexture(); // .128 Standlake concrete as Angmering
  const surfMat=new THREE.MeshStandardMaterial({map:surfTex,bumpMap:surfTex,bumpScale:(TRACK.id==='angmering'||TRACK.id==='standlake')?0.018:TRACK.surface==='tarmac'?0.012:0.04,roughness:TRACK.surface==='tarmac'?0.72:0.85});
  const surfRibbon=ribbon(-HALF_W,HALF_W,surfMat,0);
@@ -1493,6 +1539,29 @@ function buildWorld(){
   stack.instanceMatrix.needsUpdate=true;
   if(stack.instanceColor)stack.instanceColor.needsUpdate=true;
   world.add(stack);}
+ /* .169 Richard: infield marker tyres, solid objects, all tracks.
+    Spaced stacks (not a wall) just inside inner edge; Aldershot/
+    Kings/Number7 keep their existing denser/sparse stacks,
+    Cowdenbeath pitch fence and Mallory runoff excluded, Coventry
+    stacks sit beyond brick curb on tarmac. Solid OBB physics in
+    aldershotTyresSolid generalised below. Gemini spacing/exclusion
+    notes checked, director constants integrated. */
+ if(!['aldershot','kings','number7','cowdenbeth','mallorypark'].includes(TRACK.id)){
+  const tyreLat=TRACK.id==='brandon'?-HALF_W-2.3:-HALF_W-1.15;
+  const tyreCount=Math.max(24,Math.round(LAP/7)),spacing=LAP/tyreCount;
+  const dummy=new THREE.Object3D(),col=new THREE.Color();
+  const tyre=new THREE.InstancedMesh(new THREE.TorusGeometry(.42,.15,10,20),
+   new THREE.MeshStandardMaterial({roughness:.9}),tyreCount*3);
+  tyre.castShadow=true;tyre.receiveShadow=true;
+  for(let i=0;i<tyreCount;i++){
+   const tp=trackPoint(i*spacing,tyreLat);
+   [.14,.42,.70].forEach((y,k)=>{dummy.position.set(tp.px,tp.y+y,tp.pz);
+    dummy.rotation.set(Math.PI/2,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();
+    const idx=i*3+k;tyre.setMatrixAt(idx,dummy.matrix);
+    tyre.setColorAt(idx,col.set([0xf2f2f2,0xb03028,0x2456a6][(i+k)%3]));});}
+  tyre.instanceMatrix.needsUpdate=true;
+  if(tyre.instanceColor)tyre.instanceColor.needsUpdate=true;
+  world.add(tyre);}
  const apronTex=groundTexture('#4d5c33','#3c4a28'); // outer grass bank/apron, boards+floods sit on it (banked bends)
  const apronRibbon=ribbon(HALF_W+.56,HALF_W+(TRACK.id==='mallorypark'?26:14),new THREE.MeshStandardMaterial({map:apronTex,roughness:0.95}),-.02);
  apronRibbon.receiveShadow=true;world.add(apronRibbon);
@@ -1864,8 +1933,18 @@ function buildWorld(){
     spot y is seat surface (seated) or ground (standing). */
  const posedCrowd=(parent,spots)=>{
   if(!spots.length)return;
-  if(spots.length>320){const step=spots.length/320,kept=[];
-   for(let i=0;i<320;i++)kept.push(spots[Math.floor(i*step)]);spots=kept;}
+  /* .169 Richard: pack the stands, crowd density up. Posed-people
+     reference licence-checked (Buy Royalty Free, not copied);
+     original lite instanced people, each spot gains a neighbour
+     0.56m along the row, per-group cap 320->640, same 7 draw
+     calls/group. Gemini proposed density DOWN — rejected. */
+  {const packed=[];
+   spots.forEach((sp,i)=>{packed.push(sp);
+    const c=Math.cos(sp.ry),sn=Math.sin(sp.ry),off=i%2?.56:-.56;
+    packed.push({...sp,x:sp.x+off*c,z:sp.z-off*sn});});
+   spots=packed;}
+  if(spots.length>640){const step=spots.length/640,kept=[];
+   for(let i=0;i<640;i++)kept.push(spots[Math.floor(i*step)]);spots=kept;}
   const N=spots.length,dummy=new THREE.Object3D(),col=new THREE.Color();
   dummy.rotation.order='YXZ';
   const part=(geo)=>{const m=new THREE.InstancedMesh(geo,
@@ -1957,9 +2036,9 @@ function buildWorld(){
     z:side*(-5.05+t*1.42),ry:side>0?Math.PI:0});}posedCrowd(g,spots);}
   g.position.z=gz;world.add(g);};
  if(TRACK.id==='northampton')grandstand(-1); // back straight
- if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'&&TRACK.id!=='mallorypark'&&TRACK.id!=='arlington'&&TRACK.id!=='sheffield'&&TRACK.id!=='scunthorpe'&&TRACK.id!=='milton'){ // .149 Mallory; .152 Arlington; .153 Sheffield low stand/buildings instead
- const stand=box(standW,13,9,0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand);
- const roofBox=box(standW+4,1,12,0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
+ if(TRACK.id!=='northampton'&&TRACK.id!=='stadium'&&TRACK.id!=='baseball'&&TRACK.id!=='athletics'&&TRACK.id!=='mudbowl'&&TRACK.id!=='mcmahon'&&TRACK.id!=='elko'&&TRACK.id!=='aldershot'&&TRACK.id!=='bradford'&&TRACK.id!=='bovingdon'&&TRACK.id!=='mendips'&&TRACK.id!=='standlake'&&TRACK.id!=='barford'&&TRACK.id!=='smallfield'&&TRACK.id!=='angmering'&&TRACK.id!=='dover'&&TRACK.id!=='roosecote'&&TRACK.id!=='warton'&&TRACK.id!=='horndean'&&TRACK.id!=='theyard'&&TRACK.id!=='baarlo'&&TRACK.id!=='brecksville'&&TRACK.id!=='flinthead'&&TRACK.id!=='irvington'&&TRACK.id!=='lemonvalley'&&TRACK.id!=='marion'&&TRACK.id!=='oberton'&&TRACK.id!=='britmaxspeedbowl'&&TRACK.id!=='wythe'&&TRACK.id!=='birmingham'&&TRACK.id!=='number7'&&TRACK.id!=='fleet'&&TRACK.id!=='tring'&&TRACK.id!=='westworld'&&TRACK.id!=='emmen'&&TRACK.id!=='nelson'&&TRACK.id!=='sintmaarten'&&TRACK.id!=='stday'&&TRACK.id!=='uppereden'&&TRACK.id!=='sexbierum'&&TRACK.id!=='posterholt'&&TRACK.id!=='mallorypark'&&TRACK.id!=='arlington'&&TRACK.id!=='sheffield'&&TRACK.id!=='scunthorpe'&&TRACK.id!=='milton'&&TRACK.id!=='mildenhall'){ // .149 Mallory; .152 Arlington; .153 Sheffield; .165 Mildenhall adapted stands instead
+ const stand=box(standW,13,9,TRACK.id==='skeggyness'?0xece9e0:0x353b42,0,6.5,-RADIUS-HALF_W-24);stand.castShadow=true;stand.receiveShadow=true;world.add(stand); // .167 Skegness white stands incl back
+ const roofBox=box(standW+4,1,12,TRACK.id==='skeggyness'?0xf2f0e8:0x525a66,0,13.4,-RADIUS-HALF_W-24);roofBox.castShadow=true;world.add(roofBox);
  {const spots=[];for(let i=0;i<420;i++)spots.push({x:-(standW/2-3)+Math.random()*(standW-6),y:1.6+Math.random()*9,z:-RADIUS-HALF_W-19.2,ry:0});posedCrowd(world,spots);}}
  if(TRACK.id==='aldershot'){ // .94 wooden bleachers, no grandstand
  /* Gemini briefed x2; first patch wrong axes/front colliding with
@@ -2704,7 +2783,58 @@ function buildWorld(){
     hill.position.set(x,8,-RADIUS-HALF_W-62);world.add(hill);});
    sign('BUXTON RACEWAY','#1d3a24','#ffffff',0,9,-RADIUS-HALF_W-20,0,56);}
   if(id==='brandon')sign('COVENTRY BEES','#111214','#f2c200',0,11,RADIUS+HALF_W+24,Math.PI,64);
-  if(id==='cowdenbeth'){wallRing(0xe8e6df,1.25,.72);pitch(86,34);
+  if(id==='cowdenbeth'){wallRing(0xe8e6df,1.25,.72);
+   /* .167 Richard: infield football pitch + short solid fence
+      around pitch. Sketchfab Free Soccer Pitch by alplaleli is
+      CC Attribution but 465.9k triangles — licence-checked,
+      not downloaded/copied; lite original recreation instead:
+      striped 86x34 pitch (fits infield z+-21.5), full markings,
+      goals, corner flags, 1.0m solid blue panel fence at
+      x+-46/z+-19.5 with white top rail; solid physics in
+      cowdenPitchSolid, no car on the grass. */
+   for(let i=0;i<11;i++){const stripe=box(8,.04,37,i%2?0x3d6b2e:0x477a35,-40+i*8,.01,0);
+    stripe.receiveShadow=true;world.add(stripe);}
+   const lm=new THREE.MeshStandardMaterial({color:0xf5f5ee,roughness:.8});
+   const ln=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.03,d),lm);
+    m.position.set(x,.055,z);world.add(m);};
+   ln(86,.28,0,17);ln(86,.28,0,-17);ln(.28,34,43,0);ln(.28,34,-43,0);ln(.28,34,0,0);
+   const circ=new THREE.Mesh(new THREE.TorusGeometry(6,.13,6,40),lm);
+   circ.rotation.x=Math.PI/2;circ.position.y=.055;world.add(circ);
+   ln(.5,.5,0,0);
+   [-1,1].forEach(e=>{ // penalty + six-yard boxes, spots, D arc
+    ln(.28,20,e*33,0);ln(10,.28,e*38,10);ln(10,.28,e*38,-10);
+    ln(.28,12,e*39,0);ln(4,.28,e*41,6);ln(4,.28,e*41,-6);
+    ln(.45,.45,e*36,0);
+    const arc=new THREE.Mesh(new THREE.TorusGeometry(5,.12,6,24,Math.PI),lm);
+    arc.rotation.x=Math.PI/2;arc.rotation.z=e>0?Math.PI/2:-Math.PI/2;
+    arc.position.set(e*36,.055,0);world.add(arc);
+    // goal 7.32x2.44, posts/bar/depth/net suggestion
+    const postM=new THREE.MeshStandardMaterial({color:0xf2f2ea,roughness:.5});
+    [-3.66,3.66].forEach(z=>{const post=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.44,8),postM);
+     post.position.set(e*43,1.22,z);post.castShadow=true;world.add(post);
+     const back=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.44,8),postM);
+     back.position.set(e*44.5,1.22,z);world.add(back);});
+    const bar=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,7.46,8),postM);
+    bar.rotation.x=Math.PI/2;bar.position.set(e*43,2.44,0);world.add(bar);
+    const net=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.3,7.3),
+     new THREE.MeshStandardMaterial({color:0xdfe6ea,transparent:true,opacity:.18,roughness:1}));
+    net.position.set(e*43.75,1.15,0);world.add(net);});
+   [[-43,-17],[43,-17],[-43,17],[43,17]].forEach(([x,z])=>{
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.5,6),
+     new THREE.MeshStandardMaterial({color:0xf2c200,roughness:.6}));
+    pole.position.set(x,.75,z);world.add(pole);
+    const flagM=box(.55,.4,.03,0x14406e,x+(x>0?-.3:.3),1.32,z);world.add(flagM);});
+   // short solid fence: blue panels, white top rail, grey posts
+   const panel=(w,d,x,z)=>{const m=box(w,1.0,d,0x14406e,x,.5,z);
+    m.castShadow=m.receiveShadow=true;world.add(m);};
+   for(let x=-43.7;x<=43.7;x+=4.6){panel(4.5,.18,x,19.5);panel(4.5,.18,x,-19.5);}
+   for(let z=-17.25;z<=17.25;z+=4.6){panel(.18,4.5,46,z);panel(.18,4.5,-46,z);}
+   [[92.2,.24,0,19.5],[92.2,.24,0,-19.5],[.24,39.2,46,0],[.24,39.2,-46,0]].forEach(([w,d,x,z])=>{
+    const rail=box(w,.14,d,0xf2f0e8,x,1.05,z);rail.castShadow=true;world.add(rail);});
+   for(let x=-46;x<=46;x+=4.6)[19.5,-19.5].forEach(z=>{
+    const post=box(.16,1.12,.16,0x8a939c,x,.56,z);world.add(post);});
+   for(let z=-19.5;z<=19.5;z+=4.6)[46,-46].forEach(x=>{
+    const post=box(.16,1.12,.16,0x8a939c,x,.56,z);world.add(post);});
    sign('RACEWALL','#7a1f24','#ffffff',0,10,-RADIUS-HALF_W-20,0,52);}
   if(id==='ipswich'){catchFence(0x3a4048,'rgba(205,214,221,0.95)');
    sign('FOXHALL STADIUM','#7a1f24','#ffffff',0,15,-RADIUS-HALF_W-24,0,68);
@@ -2764,17 +2894,112 @@ function buildWorld(){
     kerbs.setColorAt(i,col.set(i%2?0xf2f2ea:0xc1272d));}
    [blocks,rails,kerbs].forEach(m=>{m.instanceMatrix.needsUpdate=true;
     if(m.instanceColor)m.instanceColor.needsUpdate=true;world.add(m);});
-   // blue base + control box on covered grandstand (back, -z)
-   const baseWall=box(standW,2.3,.7,0x1d4e89,0,1.15,-RADIUS-HALF_W-19.1);
-   baseWall.castShadow=baseWall.receiveShadow=true;world.add(baseWall);
-   const ctrl=box(10,5.5,7,0x4a525e,standW/2-8,10.5,-RADIUS-HALF_W-22);
-   ctrl.castShadow=true;world.add(ctrl);
-   const ctrlGlass=box(9,.1,6,0x9fc8de,standW/2-8,12.2,-RADIUS-HALF_W-18.45);
-   world.add(ctrlGlass);
-   [-standW/2+4,-standW/6,standW/6,standW/2-4].forEach(px=>{
-    const post=box(.35,13.4,.35,0x353b42,px,6.7,-RADIUS-HALF_W-18.8);
-    post.castShadow=true;world.add(post);});
-   sign('MILDENHALL STADIUM','#12355e','#ffffff',0,15,-RADIUS-HALF_W-24,0,64);}
+   /* .165 Richard: stands he gave adapted for Mildenhall. ES
+      football covered stand (bojan.radic, no licence) and bleachers
+      kitbash (Unreal Designer, paid NoAI) are REFERENCE ONLY — no
+      geometry/files copied, original lite builds in that spirit.
+      Gemini design briefed; its front z=-34.5 through boards/
+      floods/tow, halfW maths, wing x=+-55 and crowd ry rejected,
+      director constants integrated. Back straight group z=-52,
+      fronts z=-46 clear of boards -36.2, floods -41, tow -43.5.
+      Central covered main stand (.166 red and white, Richard)
+      flanked by open aluminium bleachers; default boxy stand
+      suppressed above. Crowd faces +z toward track (ry 0). */
+   const mildStand=(x,w,covered)=>{
+    const g=new THREE.Group();g.position.set(x,0,-RADIUS-HALF_W-20);
+    const rows=covered?8:6;
+    const base=box(w,covered?2.2:1.1,11.5,covered?0xa51f26:0xe8e4da,0,(covered?2.2:1.1)/2,0); // .166 Mildenhall red/white
+    base.castShadow=base.receiveShadow=true;g.add(base);
+    for(let t=0;t<rows;t++){
+     const y=(covered?2.7:1.6)+t*.82,z=4.4-t*1.32;
+     const tier=box(w-1.2,.62,1.5,t%2?0xd8d2c6:0xcac2b2,0,y,z); // weathered concrete
+     tier.castShadow=tier.receiveShadow=true;g.add(tier);
+     const bench=box(w-2,.22,.85,t%2?0xf2efe6:0xc1272d,0,y+.42,z+.18); // red/white benches
+     bench.castShadow=true;g.add(bench);
+     const aisle=box(2.4,.7,1.55,0x8a8478,0,y+.05,z);g.add(aisle);}
+    // front rail + posts (kitbash bleacher read)
+    const frail=box(w,.12,.12,0xf2efe6,0,covered?3.9:2.7,5.55);g.add(frail);
+    for(let px=-w/2+1.5;px<w/2;px+=5.5){
+     const post=box(.1,1.1,.1,0x6e6a60,px,(covered?3.9:2.7)-.55,5.55);g.add(post);}
+    if(covered){
+     [-1,1].forEach(e=>{const wall=box(.7,9.6,11.5,0xe8e4da,e*(w/2-.35),4.8,0);
+      wall.castShadow=wall.receiveShadow=true;g.add(wall);});
+     const back=box(w,10.2,.6,0xd8d2c6,0,5.1,-5.6);back.castShadow=true;g.add(back);
+     const roof=box(w+2.5,.42,13.2,0xf2efe6,0,10.35,.1);roof.rotation.x=-.09;
+     roof.castShadow=true;g.add(roof);
+     const fascia=box(w+2.5,1.05,.32,0xa51f26,0,9.75,6.55);g.add(fascia);
+     [-w/2+2,-w/6,w/6,w/2-2].forEach(px=>{
+      const post=box(.34,9.8,.34,0x6e6a60,px,4.9,5.9);post.castShadow=true;g.add(post);});
+     // control box integrated at right end under roof
+     const ctrl=box(9,3.4,5.5,0xf2efe6,w/2-7,8.1,-2.6);ctrl.castShadow=true;g.add(ctrl);
+     const glass=box(8.2,1.5,.22,0x9fc8de,w/2-7,8.5,.22);g.add(glass);
+    }else{
+     for(let px=-w/2+2;px<w/2;px+=6.5){
+      const post=box(.3,6.4,.3,0x8a8478,px,3.2,-4.9);post.castShadow=true;g.add(post);
+      const brace=box(.2,.2,10.5,0x8a8478,px,3.1,.2);brace.rotation.x=.52;g.add(brace);}
+     const brail=box(w,.14,.14,0xf2efe6,0,6.35,-4.9);g.add(brail);
+     const bmid=box(w,.1,.1,0xd8d2c6,0,5.55,-4.9);g.add(bmid);}
+    const spots=[],n=covered?300:150;
+    for(let i=0;i<n;i++){const t=Math.floor(Math.random()*rows);
+     let sx=-(w/2-2.2)+Math.random()*(w-4.4);
+     if(Math.abs(sx)<1.7)sx+=sx<0?-1.9:1.9;
+     spots.push({x:sx,y:(covered?3.15:2.05)+t*.82,z:4.58-t*1.32,ry:0});}
+    posedCrowd(g,spots);world.add(g);};
+   mildStand(0,46,true);mildStand(-34.5,21,false);mildStand(34.5,21,false);
+   sign('MILDENHALL STADIUM','#a51f26','#ffffff',0,12.1,-RADIUS-HALF_W-25.5,0,52);}
+  if(id==='skeggyness'){ /* .165 Richard: stands extended home
+    straight + turn 1. Same ES football/bleachers references,
+    licence-checked reference only, original lite. Gemini design
+    briefed; truncated code, wrong furniture laterals and box
+    crowd rejected, director constants integrated. Home +z
+    direction +x, turn 1 east bend. Group lateral RADIUS+HALF_W+20
+    fronts clear boards/floods/tow/podium. Local front -z, steps
+    rise +z, crowd ry PI facing track. Back default stand kept. */
+   const skegStand=(x,z,ry,w,covered)=>{
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;
+    const rows=covered?8:6;
+    const base=box(w,covered?2.2:1.1,11.5,0xece9e0,0,(covered?2.2:1.1)/2,0); // .166 Skegness white stands
+    base.castShadow=base.receiveShadow=true;g.add(base);
+    for(let t=0;t<rows;t++){
+     const y=(covered?2.7:1.6)+t*.82,zz=-4.4+t*1.32;
+     const tier=box(w-1.2,.62,1.5,t%2?0xf4f1e8:0xdfdacf,0,y,zz); // white weathered concrete
+     tier.castShadow=tier.receiveShadow=true;g.add(tier);
+     const bench=box(w-2,.22,.85,t%2?0xffffff:0xece9e0,0,y+.42,zz-.18); // white benches
+     bench.castShadow=true;g.add(bench);
+     g.add(box(2.4,.7,1.55,0xb8b2a4,0,y+.05,zz));}
+    const frail=box(w,.12,.12,0xffffff,0,covered?3.9:2.7,-5.55);g.add(frail);
+    for(let px=-w/2+1.5;px<w/2;px+=5.5)
+     g.add(box(.1,1.1,.1,0xa8a294,px,(covered?3.9:2.7)-.55,-5.55));
+    if(covered){
+     [-1,1].forEach(e=>{const wall=box(.7,9.6,11.5,0xf4f1e8,e*(w/2-.35),4.8,0);
+      wall.castShadow=wall.receiveShadow=true;g.add(wall);});
+     const back=box(w,10.2,.6,0xe8e4da,0,5.1,5.6);back.castShadow=true;g.add(back);
+     const roof=box(w+2.5,.42,13.2,0xffffff,0,10.35,-.1);roof.rotation.x=.09;
+     roof.castShadow=true;g.add(roof);
+     g.add(box(w+2.5,1.05,.32,0xf4f1e8,0,9.75,-6.55));
+     [-w/2+2,-w/6,w/6,w/2-2].forEach(px=>{
+      const post=box(.34,9.8,.34,0xa8a294,px,4.9,-5.9);post.castShadow=true;g.add(post);});
+    }else{
+     for(let px=-w/2+2;px<w/2;px+=6.5){
+      const post=box(.3,6.4,.3,0xa8a294,px,3.2,4.9);post.castShadow=true;g.add(post);
+      const brace=box(.2,.2,10.5,0xa8a294,px,3.1,-.2);brace.rotation.x=-.52;g.add(brace);}
+     g.add(box(w,.14,.14,0xffffff,0,6.35,4.9));
+     g.add(box(w,.1,.1,0xece9e0,0,5.55,4.9));}
+    const spots=[],n=covered?300:150;
+    for(let i=0;i<n;i++){const t=Math.floor(Math.random()*rows);
+     let sx=-(w/2-2.2)+Math.random()*(w-4.4);
+     if(Math.abs(sx)<1.7)sx+=sx<0?-1.9:1.9;
+     spots.push({x:sx,y:(covered?3.15:2.05)+t*.82,z:-4.58+t*1.32,ry:Math.PI});}
+    posedCrowd(g,spots);world.add(g);};
+   const homeZ=RADIUS+HALF_W+20;
+   skegStand(-14,homeZ,0,44,true);          // covered, home straight
+   skegStand(19,homeZ,0,22,false);          // bleachers, home straight ends x=30
+   /* Richard correction: turn-1 stand is SEPARATE, home stands are
+      not extended to/round turn 1 — one standalone covered stand
+      on the east bend (35deg) with a clear gap from home x=30. */
+   {const a=35*Math.PI/180,rr=RADIUS+HALF_W+20;
+    skegStand(HALF_STRAIGHT+Math.cos(a)*rr,Math.sin(a)*rr,Math.PI/2-a,26,true);}
+   sign('SKEGNESS RACEWAY','#ffffff','#a51f26',-14,12.1,homeZ+5.5,Math.PI,48);}
   if(id==='scunthorpe'){ /* .162 Richard aerial photo: Gemini
     design briefed; its unadded box() meshes, panels at +6 through
     boards/floods, sign colour numbers, crowd ring and paddock
@@ -3824,7 +4049,7 @@ function wheelEnvTexture(){if(_wheelEnvTex)return _wheelEnvTex;
  const pm=new THREE.PMREMGenerator(renderer);
  _wheelEnvTex=pm.fromEquirectangular(tex).texture;tex.dispose();pm.dispose();return _wheelEnvTex;}
 const GRADE_ROOF=[0xffffff,0xffd60a,0x1d6fd1,0xd7263d,0xc7ccd4,0xd4a017]; // .57 Brit-Max wing colours: white/yellow/blue/red/silver/gold (matt)
-function makeCar(colour,num,grade,opts={}){const clare=!!opts.clare;if(clare){colour=0x1287a8;}const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
+function makeCar(colour,num,grade,opts={}){const carKind=opts.carKind||(opts.clare?'clare334':'original');const clare=carKind==='clare334',redwhite=carKind==='redwhite';if(clare){colour=0x1287a8;}if(redwhite){colour=0xd71920;}const wingColour=GRADE_ROOF[grade]??GRADE_ROOF[0],accent=opts.accent??0xf4d35e,livery=opts.livery||'none';const g=new THREE.Group();
  const cache=makeCar.cache||(makeCar.cache={geo:{},mat:{},tex:{}});
  const M=(c,r=.85,m)=>{const mm=m===undefined?(r<.6?.8:.15):m;
   return cache.mat[c+'/'+r+'/'+mm]||(cache.mat[c+'/'+r+'/'+mm]=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:mm}));};
@@ -3904,8 +4129,8 @@ function makeCar(colour,num,grade,opts={}){const clare=!!opts.clare;if(clare){co
   const wall=new THREE.Mesh(cache.geo['w'+k]||(cache.geo['w'+k]=new THREE.TorusGeometry(r*.84,.016,6,28)),M(0x1e2023,.94,.02));wall.rotation.y=Math.PI/2;wall.position.x=Math.sign(x)*(w/2+.001);spinGroup.add(wall);
   wheelPivots.push({steer:steerPivot,spin:spinGroup,r,front});wheels.push(spinGroup);});
  g.userData.wheelPivots=wheelPivots;
- const wingTexKey='w_'+num+'_'+wingColour;
- const wingTex=cache.tex[wingTexKey]||(cache.tex[wingTexKey]=numberTexture(num,'#'+new THREE.Color(wingColour).getHexString()));
+ const wingTexKey='w_'+num+'_'+(redwhite?'redwhite':wingColour);
+ const wingTex=cache.tex[wingTexKey]||(cache.tex[wingTexKey]=numberTexture(num,redwhite?'#d71920':'#'+new THREE.Color(wingColour).getHexString()));
  const leftWingMat=new THREE.MeshStandardMaterial({map:wingTex,roughness:.92,metalness:0});
  const rightWingTex=wingTex.clone();rightWingTex.wrapS=THREE.RepeatWrapping;rightWingTex.repeat.x=1;rightWingTex.needsUpdate=true;
  const rightWingMat=new THREE.MeshStandardMaterial({map:rightWingTex,roughness:.92,metalness:0});
@@ -3935,7 +4160,7 @@ function makeCar(colour,num,grade,opts={}){const clare=!!opts.clare;if(clare){co
    if(b.uv.length)geo.setAttribute('uv',new THREE.Float32BufferAttribute(b.uv,2));
    geo.setIndex(b.idx);const msh=new THREE.Mesh(geo,material);msh.castShadow=true;msh.receiveShadow=true;g.add(msh);}}
  g.traverse(node=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;}});
- g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;g.userData.num=num;if(clare)g.userData.carKind='clare334';return g;}
+ g.userData.wheels=wheels;g.userData.colour=colour;g.userData.grade=grade;g.userData.wingColour=wingColour;g.userData.num=num;if(carKind!=='original')g.userData.carKind=carKind;return g;}
 
 /* .161 334 Chris Clare on Original CC geometry (Gemini design, Brit-Max
    checked): NO second body, NO overlay decal planes. Livery textures are
@@ -3964,6 +4189,30 @@ function clareWingTexture(num,grade){const cv=document.createElement('canvas');c
  g.font='700 58px Arial';g.fillStyle='#333';g.fillText('MOTOR SERVICES',200,880);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+/* .166 red/white Canva-style paint on Original chassis (Gemini
+   design, Brit-Max checked): texture only on Original CC geometry,
+   no overlay body/planes. Canvas left=front (white wedge nose),
+   red sides/rear, white rear panel, number never mirrored via
+   clareUV; wing red, white number, grade stripe at base. */
+function redWhiteSideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
+ g.fillStyle='#d71920';g.fillRect(0,0,1600,560);
+ g.fillStyle='#a50f16';g.fillRect(0,430,1600,130);
+ g.fillStyle='#f7f7f2';g.beginPath();g.moveTo(0,360);g.lineTo(0,180);g.lineTo(560,70);g.lineTo(820,70);g.lineTo(460,360);g.closePath();g.fill(); // white wedge nose/bonnet
+ g.fillStyle='#d71920';g.beginPath();g.moveTo(250,150);g.lineTo(520,118);g.lineTo(470,205);g.lineTo(300,225);g.closePath();g.fill(); // bonnet scoop read
+ g.fillStyle='#f7f7f2';g.fillRect(1420,70,180,490); // white rear panel
+ g.fillStyle='#111318';g.fillRect(0,520,1600,40);
+ g.textBaseline='middle';g.font='italic 900 300px Arial';g.lineWidth=18;g.strokeStyle='#111318';
+ g.strokeText(String(num),900,330);g.fillStyle='#ffffff';g.fillText(String(num),900,330);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+function redWhiteWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
+ g.fillStyle='#d71920';g.fillRect(0,0,1200,1100);
+ g.strokeStyle='#f7f7f2';g.lineWidth=34;g.strokeRect(17,17,1166,1066);
+ g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90); // grade stripe
+ g.textBaseline='middle';g.textAlign='center';g.font='900 430px Arial';g.lineWidth=22;g.strokeStyle='#111318';
+ g.strokeText(String(num),600,500);g.fillStyle='#ffffff';g.fillText(String(num),600,500);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
 function clareUV(geo,y0,y1,z0,z1,byNormal){let g2=geo.index?geo.toNonIndexed():geo.clone();
  const pos=g2.attributes.position,nor=g2.attributes.normal,uv=new Float32Array(pos.count*2);
  for(let i=0;i<pos.count;i+=3){const nx=byNormal?(nor?nor.getX(i)+nor.getX(i+1)+nor.getX(i+2):0):pos.getX(i)+pos.getX(i+1)+pos.getX(i+2);
@@ -3985,7 +4234,7 @@ function clareUV(geo,y0,y1,z0,z1,byNormal){let g2=geo.index?geo.toNonIndexed():g
  return g2;}
 
 let TOTAL_LAPS=16,FIELD=20;const NUMS=[7,21,33,45,52,64,71,84,90,97,101,112,124,137,150,163,176,189,202,215,228,239,247,255,263,271,284,296,303,315,329,337,345,353,361,374,382,390,398,406,418,426,434,442,455,463,477,515];
-let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=false,assistPause=0;
+let cars=[],player=null,phase='menu',flag='green',raceTime=0,phaseTimer=0,yellowTimer=0,halfwayShown=false,finished=false,chequeredOut=false,coolDown=false,coolDownTarget=0,finalClassification=[],resultsFromReplay=false,finalRaceTime=0;let formationT=0,formGap=GRID_GAP,formStartGap=GRID_GAP,formEndGap=9,formMin=18,lastFormSec=-1,assistEnabled=false,assistPause=0;
 const keys={};
 
 /* --- Sound FX (Gemini-built, Brit-Max checked/fixed: volume load order,
@@ -4162,7 +4411,7 @@ delete creator.decalWing;delete creator.decalSide;delete creator.decalBonnet;del
 if(creator.track==='coventry')creator.track='brandon'; // .106 Coventry removed, Brandon renamed
 if(creator.track==='wimbledon')creator.track='stadium'; // .113 old Wimbledon removed, Stadium Bowl renamed Wimbledon
 if(creator.track==='shulker8')creator.track='britmaxspeedbowl'; // .121 Shulker8 renamed BritMax Speedbowl
-if(!['original','clare334'].includes(creator.carKind))creator.carKind='original'; // .160 optional 318
+if(!['original','clare334','redwhite'].includes(creator.carKind))creator.carKind='original'; // .160 optional 318
 delete creator.carStyle;if(!['none','stripes','checks','flames'].includes(creator.livery))creator.livery='stripes'; // .146 saved alternate-car styles/liveries migrate to Original
 function saveCreator(){try{localStorage.setItem(CREATOR_KEY,JSON.stringify(creator));}catch(_){}}
 const SHELL_PRESETS=['#d7263d','#1d4e89','#1d9e42','#ffd60a','#ff7a1a','#ff4fa3','#7b2d8b','#19b8c9','#f5f5f5','#151515'];
@@ -4188,7 +4437,10 @@ function syncCreatorUI(){const g=document.getElementById('cGrade');if(!g)return;
   if(!ck.dataset.wired){ck.dataset.wired='1';ck.onchange=()=>{creator.carKind=ck.value;
    if(ck.value==='clare334'){creator.num=334;creator.body='#1287a8';creator.accent='#e31b23';
     document.getElementById('cNum').value=334;document.getElementById('cBody').value='#1287a8';
-    document.getElementById('cAccent').value='#e31b23';markShellSwatch();}saveCreator();};}}
+    document.getElementById('cAccent').value='#e31b23';markShellSwatch();}
+   if(ck.value==='redwhite'){creator.body='#d71920';creator.accent='#ffffff';
+    document.getElementById('cBody').value='#d71920';
+    document.getElementById('cAccent').value='#ffffff';markShellSwatch();}saveCreator();};}}
  const cl=document.getElementById('cLivery');
  if(cl&&!cl.dataset.wired){cl.dataset.wired='1';
   cl.onchange=()=>{creator.livery=cl.value;saveCreator();};}
@@ -4209,7 +4461,7 @@ function readCreatorUI(){creator={track:document.getElementById('cTrack').value,
  laps:validLaps(document.getElementById('cLaps')?document.getElementById('cLaps').value:creator.laps),
  carKind:document.getElementById('cCarKind')?document.getElementById('cCarKind').value:(creator.carKind||'original')}; // .139 selector wins, never wiped
  if(!['none','stripes','checks','flames'].includes(creator.livery))creator.livery='stripes'; // .146 Original liveries only
- if(!['original','clare334'].includes(creator.carKind))creator.carKind='original'; // .159
+ if(!['original','clare334','redwhite'].includes(creator.carKind))creator.carKind='original'; // .159
  saveCreator();setTrack(creator.track);}
 
 /* .45 lite car swap (Brit-Max): clone richtrueman CC BY lite model per car,
@@ -4221,7 +4473,7 @@ const liteTintCache=new Map();
 function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return false;
  const box=new THREE.Box3().setFromObject(src),size=box.getSize(new THREE.Vector3()),centre=box.getCenter(new THREE.Vector3());
  const scale=4.35/Math.max(size.z,.001); // front +Z, wing -Z; wheelbase ~2.9m
- cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied)return;const clare=mesh.userData.carKind==='clare334'; /* .161 Clare = Original geometry + livery texture */
+ cars.forEach(c=>{const mesh=c.mesh;if(mesh.userData.liteApplied)return;const clare=mesh.userData.carKind==='clare334',redwhite=mesh.userData.carKind==='redwhite'; /* .161/.166 liveries = Original geometry + texture */
   const lite=src.clone(true);lite.name='liteCar';
   const yScale=scale; // .101 original lite car height
   lite.scale.set(scale,yScale,scale);
@@ -4229,16 +4481,16 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
   const tint=new THREE.Color(mesh.userData.colour??0xffffff);
   const gradeColour=new THREE.Color(GRADE_ROOF[mesh.userData.grade]??GRADE_ROOF[0]); // white/yellow/blue/red/silver/gold
   lite.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;
-   if(clare){const mn=(Array.isArray(n.material)?n.material[0]:n.material)?.name;
+   if(clare||redwhite){const mn=(Array.isArray(n.material)?n.material[0]:n.material)?.name;
     if(mn==='Reflective2A2D57')n.geometry=clareUV(n.geometry,.12,1.65,1.14,2.80,true);
     else if(mn==='Reflective773073'||mn==='Standard773073')n.geometry=clareUV(n.geometry,-.84,1.77,.58,1.45);}
    const mats=Array.isArray(n.material)?n.material:[n.material];
    const tinted=mats.map(m=>{if(!m||!m.color)return m;
-    if(clare&&m.name==='Reflective2A2D57'){const key='clareWing/'+mesh.userData.num+'/'+mesh.userData.grade;
-     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=clareWingTexture(mesh.userData.num,mesh.userData.grade);cm.side=THREE.FrontSide;cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
+    if((clare||redwhite)&&m.name==='Reflective2A2D57'){const key=(redwhite?'redWhiteWing/':'clareWing/')+mesh.userData.num+'/'+mesh.userData.grade;
+     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=redwhite?redWhiteWingTexture(mesh.userData.num,mesh.userData.grade):clareWingTexture(mesh.userData.num,mesh.userData.grade);cm.side=THREE.FrontSide;cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
      return liteTintCache.get(key);}
-    if(clare&&(m.name==='Reflective773073'||m.name==='Standard773073')){const key='clareSide/'+mesh.userData.num;
-     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=clareSideTexture(mesh.userData.num);cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
+    if((clare||redwhite)&&(m.name==='Reflective773073'||m.name==='Standard773073')){const key=(redwhite?'redWhiteSide/':'clareSide/')+mesh.userData.num;
+     if(!liteTintCache.has(key)){const cm=m.clone();cm.map=redwhite?redWhiteSideTexture(mesh.userData.num):clareSideTexture(mesh.userData.num);cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
      return liteTintCache.get(key);}
     if(m.name==='Reflective2A2D57'){ // lite wing material (only wing meshes use it)
      const key='wing/'+gradeColour.getHexString();
@@ -4444,7 +4696,7 @@ function wireModes(){const sel=document.getElementById('cMode'),desc=document.ge
  syncContinueBtn();}
 function setupRace(cfg){
  if(cfg&&cfg.track&&builtTrackId!==cfg.track){setTrack(cfg.track);buildWorld();const ct=document.getElementById('cTrack');if(ct)ct.value=cfg.track;const pt=document.getElementById('pTrack');if(pt)pt.value=cfg.track;}
- resetDirt();currentRace=cfg||{kind:'single',title:'Single Race',laps:validLaps(creator.laps),grid:'single',track:TRACK.id};raceRecorded=false;TOTAL_LAPS=currentRace.laps||16; /* .139 Single Race uses selector; championship cfg keeps prescribed 16/20/25 */ if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
+ resetDirt();currentRace=cfg||{kind:'single',title:'Single Race',laps:validLaps(creator.laps),grid:'single',track:TRACK.id};raceRecorded=false;TOTAL_LAPS=currentRace.laps||16; /* .139 Single Race uses selector; championship cfg keeps prescribed 16/20/25 */ if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;coolDown=false;coolDownTarget=0;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
  /* .57 graded grid preserved for Single Race; .68 cfg entrants for modes.
     Closed grid: rows 7m apart, slot order as given (max points pole).
     Graded packs: 9.2m rows within grade, 7 car lengths between packs,
@@ -4467,9 +4719,9 @@ function setupRace(cfg){
   offsets[slot]=rowOffset;});
  entrants.forEach((di,slot)=>{const grade=grades[slot];
   const colour=di===0?parseInt(creator.body.slice(1),16):new THREE.Color().setHSL((di*47%360)/360,.5,.44).getHex();
-  const clareAI=[1,4,7,10,13,16,19].includes(di); /* .161 mixed field, Clare style own numbers */
-  const mesh=di===0?makeCar(colour,creator.num,grade,{accent:parseInt(creator.accent.slice(1),16),livery:creator.livery,clare:creator.carKind==='clare334'})
-   :makeCar(colour,driverNum(di),grade,{clare:clareAI});
+  const aiKind=di%3===1?'clare334':di%3===2?'redwhite':'original'; /* .166 mixed field Original/334/RedWhite, AI own numbers */
+  const mesh=di===0?makeCar(colour,creator.num,grade,{accent:parseInt(creator.accent.slice(1),16),livery:creator.livery,carKind:creator.carKind})
+   :makeCar(colour,driverNum(di),grade,{carKind:aiKind});
   scene.add(mesh);
   const formOffset=offsets[slot];
   cars.push({di,slot,grade,mesh,s:((START_S-formOffset)%LAP+LAP)%LAP,x:slot%2?formLaneHalf():-formLaneHalf(),psi:0,v:5.5,lap:Math.floor(-formOffset/LAP),total:-formOffset,
@@ -4481,7 +4733,8 @@ function setupRace(cfg){
  setFlag('green','FORMATION — ROLLING START');const ab=document.getElementById('assistBtn');if(ab)ab.textContent='PACE ASSIST: '+(assistEnabled?'ON':'OFF');msg((currentRace.title||'Race')+' — '+TOTAL_LAPS+' laps'+(currentRace.grid==='closed'?', closed grid':'')+'. Rolling start, pace assist '+(assistEnabled?'on — only while you hold the accelerator':'off')+' (T toggles). Your car is never driven for you.');}
 let currentStatus='FORMATION';
 function setFlag(f,label){flag=f;
- if(f==='yellow')currentStatus='YELLOW';
+ if(label&&label.includes('COOL-DOWN'))currentStatus='COOL-DOWN';
+ else if(f==='yellow')currentStatus='YELLOW';
  else if(f==='cheq')currentStatus='CHEQUERED';
  else if(label&&label.includes('FORMATION'))currentStatus='FORMATION';
  else if(label&&label.includes('HALFWAY'))currentStatus='HALFWAY';
@@ -4506,15 +4759,30 @@ function showResults(summary){if(!finalClassification.length)return;const ov=doc
  const rp=document.getElementById('resReplayBtn');if(rp)rp.style.display=summary?'none':'block';
  const btns=document.getElementById('resultsBtns');if(btns)btns.style.gridTemplateColumns=summary?'1fr':'1fr 1fr 1fr';
  document.getElementById('pauseOverlay').style.display='none';ov.classList.add('on');}
-function finishRace(order){resetDirt();finished=true;phase='finished';finalRaceTime=raceTime;
+/* .166 Richard: lap and a half after chequered flag before race
+   ends. Gemini design briefed x3; rejected 16.5-lap maths,
+   classification changing in cool-down, invented phase/functions/
+   AI throttle/timeout. Director integration: classification and
+   finalRaceTime lock when player completes TOTAL_LAPS (player may
+   still be racing for position after winner crosses), phase stays
+   racing, AI/contact/replay continue, yellow cannot restart field,
+   championship records only at actual end so restart/menu during
+   cool-down cannot double-record. End at exactly
+   (TOTAL_LAPS+1.5)*LAP player total, then red flag + results. */
+function lockClassification(order){if(finished)return;finished=true;coolDown=true;
+ coolDownTarget=(TOTAL_LAPS+1.5)*LAP;finalRaceTime=raceTime;
  finalClassification=order.map((c,i)=>({pos:i+1,di:c.di,grade:c.grade,num:c.mpNum||driverNum(c.di),name:c.remoteName||null,isPlayer:c===player,laps:clamp(c.lap,0,TOTAL_LAPS),gapM:Math.max(0,order[0].total-c.total)}));
+ setFlag('cheq','🏁 COOL-DOWN — LAP AND A HALF');
+ msg('Chequered flag — you finished P'+finalClassification.find(r=>r.isPlayer).pos+'. Cool-down: lap and a half to the red flag.');
+ updateLapPosPill(TOTAL_LAPS,finalClassification.find(r=>r.isPlayer).pos);}
+function endRaceAfterCoolDown(){if(phase==='finished'||!coolDown)return;
+ resetDirt();coolDown=false;phase='finished';
  keys.up=false;keys.down=false;keys.left=false;keys.right=false;keys.hand=false;
  if(champ&&!raceRecorded){raceRecorded=true;recordChampRace(currentRace,finalClassification.map(r=>r.di));}
- setFlag('cheq','🏁 CHEQUERED FLAG');msg('Chequered flag — flagman waving. You finished P'+finalClassification.find(r=>r.isPlayer).pos+'.');
+ setFlag('red','🟥🏁 END OF RACE');msg('Red flag — race complete.');
  updateLapPosPill(TOTAL_LAPS,finalClassification.find(r=>r.isPlayer).pos);
- const seq=++finishSeq; // .138 cheq wave, then red, then results; token cancels on restart/menu
- setTimeout(()=>{if(seq!==finishSeq||phase!=='finished')return;setFlag('red','🟥🏁 END OF RACE');msg('Red flag — race complete.');},2400);
- setTimeout(()=>{if(seq!==finishSeq||phase!=='finished')return;showResults();},3800);}
+ const seq=++finishSeq; // token cancels results on restart/menu
+ setTimeout(()=>{if(seq!==finishSeq||phase!=='finished')return;showResults();},1400);}
 function resultsToMenu(){resultsFromReplay=false;hideResults();phase='menu';document.getElementById('menu').style.display='flex';
  menuCamera();fitViewport();syncContinueBtn();}
 /* .112 return home (Gemini-built design, Brit-Max directed/checked):
@@ -4527,7 +4795,7 @@ function resultsToMenu(){resultsFromReplay=false;hideResults();phase='menu';docu
    exists, else it would delete a saved championship while in a
    single race. Multiplayer room is left connected (tick already
    stops outside formation/racing); host can start again from home. */
-function returnHome(){finishSeq++;resultsFromReplay=false;hideResults();phase='menu';
+function returnHome(){finishSeq++;coolDown=false;coolDownTarget=0;resultsFromReplay=false;hideResults();phase='menu';
  if(typeof replay!=='undefined'&&replay.active)exitReplay();
  paused=false;document.getElementById('pauseOverlay').style.display='none';
  document.getElementById('resumeBtn').textContent='RESUME';hideResetBar();
@@ -4545,6 +4813,7 @@ function updateLapPosPill(lapVal,posVal){
  if(!pill)return;
  let l=1,p=12;
  if(player&&cars.length){
+  if((coolDown||finished)&&finalClassification.length&&!(typeof replay!=='undefined'&&replay.active)){lapVal=TOTAL_LAPS;posVal=finalClassification.find(r=>r.isPlayer).pos;} // .167 pill stays locked at red flag, replay exempt
   l=lapVal!==undefined?lapVal:clamp(player.lap+1,1,TOTAL_LAPS);
   if(posVal!==undefined){
    p=posVal;
@@ -4922,9 +5191,9 @@ function contact(dt){let playerMoved=false;
       front.hitT=Math.max(front.hitT||0,.5);}}}}}
   if(iter>0&&(!anyHit||maxPen<.002))break;}
  if(playerMoved)fencePlayer(projectPlayer());}
-function triggerYellow(label){if(phase!=='racing'||flag==='yellow')return;
+function triggerYellow(label){if(phase!=='racing'||flag==='yellow'||coolDown||chequeredOut)return;
  setFlag('yellow',label);yellowTimer=6;markIncident('yellow');msg('Yellow waved — slow to 5 mph, no overtaking, prepare to stop.');}
-function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
+function restartField(){if(coolDown||chequeredOut)return;const leaderLap=Math.max(...cars.map(c=>c.lap));
  const order=[...cars].sort((a,b)=>b.total-a.total),base=order[0].total;
  order.forEach((c,i)=>{c.formOffset=leaderLap>=5?i*7.8:Math.floor(i/2)*9;c.total=base-c.formOffset;
   syncS(c);
@@ -4944,9 +5213,10 @@ function restartField(){const leaderLap=Math.max(...cars.map(c=>c.lap));
    OBB-vs-circle in car frame, broadphase +-3 stacks by s index,
    2 separation passes, called every physics substep (6/frame,
    ~0.11m at 38m/s) so no ghosting. Aldershot only. */
-function aldershotTyresSolid(dt){ // .107 Aldershot/Kings; .135 Number 7 sparse stacks
- if(!TRACK||(TRACK.id!=='aldershot'&&TRACK.id!=='kings'&&TRACK.id!=='number7'))return;
- const tyreCount=TRACK.id==='kings'?113:TRACK.id==='number7'?40:100,tyreLat=TRACK.id==='number7'?-HALF_W-1.45:-HALF_W-1.15;
+function aldershotTyresSolid(dt){ // .107 Aldershot/Kings; .135 Number7; .169 marker tyres solid all tracks
+ if(!TRACK||TRACK.id==='cowdenbeth'||TRACK.id==='mallorypark')return;
+ const tyreCount=TRACK.id==='kings'?113:TRACK.id==='number7'?40:TRACK.id==='aldershot'?100:Math.max(24,Math.round(LAP/7)),
+  tyreLat=TRACK.id==='number7'?-HALF_W-1.45:TRACK.id==='brandon'?-HALF_W-2.3:-HALF_W-1.15;
  const R=.52,spacing=LAP/tyreCount;
  for(const c of cars){if(c.remote)continue; // owner-authoritative
   for(let pass=0;pass<2;pass++){
@@ -5000,7 +5270,7 @@ function aldershotTyresSolid(dt){ // .107 Aldershot/Kings; .135 Number 7 sparse 
      shove) is guided back to the track side, capped per substep,
      inward velocity removed — never stranded behind the tyres. */
   const cxNow=c===player?player.x:c.x;
-  if(TRACK.id!=='number7'&&cxNow<-HALF_W-1.15){ // .135 sparse stacks: no invisible anti-trap wallconst p=trackPoint(c===player?player.s:c.s,0);
+  if((TRACK.id==='aldershot'||TRACK.id==='kings')&&cxNow<-HALF_W-1.15){ // .135 sparse stacks: no invisible anti-trap wallconst p=trackPoint(c===player?player.s:c.s,0);
    const push=Math.min(.45,(-HALF_W+.7)-cxNow);
    if(c===player){player.px+=p.rx*push;player.pz+=p.rz*push;
     const inward=-(player.vx*p.rx+player.vz*p.rz);
@@ -5017,9 +5287,9 @@ function aldershotTyresSolid(dt){ // .107 Aldershot/Kings; .135 Number 7 sparse 
    No positional push-out, no inward-velocity removal, no trap —
    cars cross onto the infield and recross freely (0.35s cooldown
    stops chatter). Remote cars skipped, owner-authoritative. */
-function sheffieldCurb(dt){
- if(!TRACK||TRACK.id!=='sheffield')return;
- const lo=-HALF_W-.22,hi=-HALF_W;
+function sheffieldCurb(dt){ // .117 Sheffield yellow curb; .168 Coventry brick curb same bump/scrub, wider band
+ if(!TRACK||(TRACK.id!=='sheffield'&&TRACK.id!=='brandon'))return;
+ const lo=TRACK.id==='brandon'?-HALF_W-1.08:-HALF_W-.22,hi=-HALF_W;
  for(const c of cars){if(c.remote)continue;
   const psi=c===player?player.psi:c.psi;
   const cosP=Math.cos(psi),sinP=Math.sin(psi);
@@ -5069,7 +5339,35 @@ function number7Bumps(dt){ // .135 speed-bump ring: heave/scrub, no wall/trap
     else{c.v*=.992-.006*k;c.omega=clamp(c.omega+.016*k,-2.4,2.4);
      if(c.latV<0)c.latV*=.90;}}}
   c.onBump=onBump;}}
-function contactPlayer(dt){contact(dt||1/60);aldershotTyresSolid(dt||1/60);sheffieldCurb(dt||1/60);number7Bumps(dt||1/60);projectPlayer();}
+function cowdenPitchSolid(dt){ // .167 short solid fence around pitch x+-46/z+-19.5
+ if(!TRACK||TRACK.id!=='cowdenbeth')return;
+ for(const c of cars){if(c.remote)continue;
+  const pose=carPose(c),fx=Math.sin(pose.yaw),fz=Math.cos(pose.yaw);
+  const ex=Math.abs(fx)*HL+Math.abs(fz)*HW,ez=Math.abs(fz)*HL+Math.abs(fx)*HW;
+  const bx=46+ex,bz=19.5+ez;
+  if(Math.abs(pose.px)>=bx||Math.abs(pose.pz)>=bz){
+   // remember entry side while outside near fence (.168 anti wrong-side exit)
+   if(Math.abs(pose.px)<bx+6&&Math.abs(pose.pz)<bz+6){
+    if(Math.abs(pose.pz)>=bz&&Math.abs(pose.px)<46){c._pitchNx=0;c._pitchNz=pose.pz>=0?1:-1;}
+    else if(Math.abs(pose.px)>=bx&&Math.abs(pose.pz)<19.5){c._pitchNx=pose.px>=0?1:-1;c._pitchNz=0;}}
+   continue;}
+  const dx=bx-Math.abs(pose.px),dz=bz-Math.abs(pose.pz);
+  let nx=0,nz=0,pen;
+  if(c._pitchNx||c._pitchNz){nx=c._pitchNx||0;nz=c._pitchNz||0;
+   pen=nx?bx-nx*pose.px:bz-nz*pose.pz;}
+  else if(dx<dz){nx=pose.px>=0?1:-1;pen=dx;}else{nz=pose.pz>=0?1:-1;pen=dz;}
+  const push=Math.min(pen,.6); // capped: shoved-deep cars guided out, no teleport/trap
+  if(c===player){player.px+=nx*push;player.pz+=nz*push;}
+  else moveCarWorld(c,nx*push,nz*push);
+  let vx=pose.vx,vz=pose.vz;const vn=vx*nx+vz*nz;
+  if(vn<0){const inward=-vn;vx-=nx*vn;vz-=nz*vn; // remove inward only, slide along fence
+   const tx=-nz,tz=nx,vt=vx*tx+vz*tz,scrub=vt*(1-Math.exp(-1.0*dt));
+   vx-=tx*scrub;vz-=tz*scrub;
+   if(c===player){player.vx=vx;player.vz=vz;player.v=Math.hypot(vx,vz);
+    if(inward>1.2)SFX.thud(inward);
+    if(inward>3.5)msg('Pitch fence! Solid — steer back onto the track.');}
+   else{setAIVelocity(c,vx,vz);if(inward>3){c.v*=.92;c.hitT=Math.max(c.hitT||0,.6);}}}}}
+function contactPlayer(dt){contact(dt||1/60);aldershotTyresSolid(dt||1/60);cowdenPitchSolid(dt||1/60);sheffieldCurb(dt||1/60);number7Bumps(dt||1/60);projectPlayer();}
 /* --- Multiple cameras + replay (Gemini-built, Brit-Max checked/fixed) --- */
 /* .56 Chase Close/Far (Gemini-built, Brit-Max checked): single Chase
    split into Close (tighter/lower) and Far (pack view); other views
@@ -5471,11 +5769,12 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
   for(let st=0;st<6;st++){updatePlayer(dt/6);
    cars.filter(c=>c!==player).forEach(c=>{if(c.remote&&window.updateRemoteCar)updateRemoteCar(c,dt/6);else updateAI(c,dt/6);});contactPlayer(dt/6);}
   if(phase==='racing'){const leader=[...cars].sort((a,b)=>b.total-a.total)[0];
-   if(!halfwayShown&&leader.lap>=TOTAL_LAPS/2){halfwayShown=true;setFlag('green','🇬🇧 HALFWAY');msg('British flag — race at half way.');}
-   if(flag==='yellow'){yellowTimer-=dt;if(yellowTimer<=0)restartField();}
-   if(leader.lap>=TOTAL_LAPS&&!chequeredOut){chequeredOut=true;setFlag('cheq','🏁 CHEQUERED FLAG');
+   if(!coolDown&&!halfwayShown&&leader.lap>=TOTAL_LAPS/2){halfwayShown=true;setFlag('green','🇬🇧 HALFWAY');msg('British flag — race at half way.');}
+   if(!coolDown&&flag==='yellow'){yellowTimer-=dt;if(yellowTimer<=0)restartField();}
+   if(!coolDown&&leader.lap>=TOTAL_LAPS&&!chequeredOut){chequeredOut=true;setFlag('cheq','🏁 CHEQUERED FLAG');
     msg(leader===player?'Chequered flag — you win!':'Chequered flag — winner crossed. Finish your lap.');}
-   if(chequeredOut&&player.lap>=TOTAL_LAPS&&!finished){finishRace([...cars].sort((a,b)=>b.total-a.total));}}}
+   if(chequeredOut&&player.lap>=TOTAL_LAPS&&!finished){lockClassification([...cars].sort((a,b)=>b.total-a.total));}
+   else if(coolDown&&player.total>=coolDownTarget){endRaceAfterCoolDown();}}}
  if(window.__V8SR_MP_NET)__V8SR_MP_NET.tick(dt);recordTick(dt);
  const updateSuspension=(c,dt,signedSpeed,targetRoll)=>{
   if(!c.susp)c.susp={roll:0,rollV:0,pitch:0,pitchV:0,heave:0,heaveV:0,lastSpeed:signedSpeed};
@@ -5558,7 +5857,7 @@ function cleanInfo(d){d=d||{};const hex=(v,f)=>/^#[0-9a-fA-F]{6}$/.test(v||'')?v
  return{name:String(d.name||'Driver').replace(/[<>&"']/g,'').trim().slice(0,16)||'Driver',
   grade:clamp(Math.round(+d.grade)||0,0,5),num:clamp(Math.round(+d.num)||7,1,999),
   body:hex(d.body,'#d7263d'),accent:hex(d.accent,'#f4d35e'),
-  livery:LIVERIES.includes(d.livery)?d.livery:'none',carKind:d.carKind==='clare334'?'clare334':'original'};}
+  livery:LIVERIES.includes(d.livery)?d.livery:'none',carKind:['clare334','redwhite'].includes(d.carKind)?d.carKind:'original'};}
 function myInfo(){/* read DOM directly: readCreatorUI() would setTrack()
    to my selected track even when joining a host on another track */
  return cleanInfo({name:nameEl.value,grade:+$('cGrade').value,num:+$('cNum').value,
@@ -5596,7 +5895,7 @@ function applySlots(){if(!cars.length)return false;
   const key=[r.body,r.accent,r.num,r.grade,r.livery,r.carKind].join('|');
   if(car.mesh.userData.mpKey!==key){
    const colour=parseInt(r.body.slice(1),16),accent=parseInt(r.accent.slice(1),16);
-   const mesh=makeCar(colour,r.num,r.grade,{accent,livery:r.livery,clare:r.carKind==='clare334'}); // .161
+   const mesh=makeCar(colour,r.num,r.grade,{accent,livery:r.livery,carKind:r.carKind}); // .161/.166
    mesh.userData.mpKey=key;scene.remove(car.mesh);car.mesh=mesh;scene.add(mesh);
    rebuiltOriginal=true;}});
  if(rebuiltOriginal){try{applyLiteCars();}catch(e){console.warn('lite cars skipped',e);}}
@@ -5843,6 +6142,6 @@ setButtons();
 if(q.get('room'))joinRoom(false);})();
 window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get START_S(){return START_S},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
  get phase(){return phase},get flag(){return flag},get camera(){return camera},get scene(){return scene},get renderer(){return renderer},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
- get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,returnHome,get chequeredOut(){return chequeredOut},get finalClassification(){return finalClassification},showResults,
+ get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,returnHome,get chequeredOut(){return chequeredOut},get coolDown(){return coolDown},get coolDownTarget(){return coolDownTarget},get finished(){return finished},get finalClassification(){return finalClassification},get finalRaceTime(){return finalRaceTime},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
 </script></body></html>
