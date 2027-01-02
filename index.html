@@ -303,7 +303,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 <button id="pauseBtn" class="panel" title="Pause" aria-label="Pause" draggable="false"></button>
 <button id="camIconBtn" class="panel" title="Camera" aria-label="Camera" draggable="false"></button>
 <div id="dash" class="panel" draggable="false"><span id="speed">0</span></div>
-<div id="buildStamp" draggable="false">.175</div>
+<div id="buildStamp" draggable="false">.176</div>
 <div class="touch" id="touchL" draggable="false"><button data-k="left" aria-label="Steer left" draggable="false"></button><button data-k="right" aria-label="Steer right" draggable="false"></button></div>
 <div id="wheel" draggable="false"><div id="wheelRotor" draggable="false"><div id="wheelMark" draggable="false"></div></div><div id="wheelHub" aria-label="V8SR" draggable="false"></div></div>
 <div class="touch" id="touchR" draggable="false"><button data-k="down" aria-label="Brake" draggable="false"></button><button data-k="up" aria-label="Accelerator" draggable="false"></button></div>
@@ -413,7 +413,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.175 — car customiser: any skin recoloured (body/accent/wing-fin/lettering), driver name + number fitted on both wing faces, grade stripe kept; includes .174 lap 16/16 flag fix; Gemini design checked, screenshot gate, show before publish, not pushed';
+const BUILD='V8SR demo build 2026-12-28.176 — AI race for position: choose clear side and commit to pass, hold line side-by-side, controlled bumper only when aligned/closing gently, same rules vs AI and player, no reckless take-out; contact retained; Gemini design checked, sim + screenshot gate, show before publish, not pushed';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -5146,20 +5146,57 @@ function aiTargetSpeed(c,dt){
  top*=c.skill; // skill trims pace, car capability identical to player
  if(phase==='formation')top=formationTarget(c);
  if(flag==='yellow')top=Math.min(top,2.24);
+ /* .176 race for position (Richard; Gemini design checked, invented
+    track width/speeds rejected): same rules vs AI and player — no
+    player targeting. Choose a clear side and COMMIT to the pass;
+    if no side is clear, follow close and use only a controlled
+    bumper (aligned, gentle closing). Side-by-side: hold your line
+    and finish the pass, do not steer into or away from the rival. */
+ const laneLo=TRACK.id==='angmering'?-2.7:TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6;
+ const laneHi=TRACK.id==='angmering'?2.7:5.6;
+ let front=null,fds=1e9;
+ for(const o of cars){if(o===c)continue;const ds=o.total-c.total;
+  if(ds>0&&ds<48&&Math.abs(o.x-c.x)<3.0&&ds<fds){front=o;fds=ds;}}
+ if(front&&phase==='racing'&&flag==='green'){
+  const o=front,ds=fds,closing=c.v-o.v;
+  // candidate pass lanes either side of the car ahead
+  let bestLane=null,bestScore=-1e9;
+  for(const cand of[o.x-3.15,o.x+3.15]){
+   if(cand<laneLo+.4||cand>laneHi-.4)continue;
+   let clear=1e9;
+   for(const q of cars){if(q===c||q===o)continue;
+    const qds=q.total-c.total;
+    if(Math.abs(qds-ds)<11&&Math.abs(q.x-cand)<2.7)clear=Math.min(clear,Math.abs(qds-ds));}
+   if(clear<7)continue; // side occupied: not a pass, do not force it
+   const insideBonus=cand<o.x?.6:0; // shorter way round preferred
+   const score=clear+insideBonus-Math.abs(cand-c.x)*1.4;
+   if(score>bestScore){bestScore=score;bestLane=cand;}}
+  const canPass=bestLane!==null&&top>o.v+.7;
+  if(canPass){
+   // commit: move to the chosen lane at a decisive rate, keep pace
+   const step=clamp(bestLane-c.lane,-2.3*dt,2.3*dt);c.lane=clamp(c.lane+step,laneLo,laneHi);
+   // only cap speed enough to arrive under control, not to queue
+   const allowed=o.v+Math.sqrt(Math.max(0,2*9*Math.max(0,ds-7)))+2.2;
+   top=Math.min(top,Math.max(o.v+1.6,allowed));
+  }else{
+   // no clear side: race close, controlled bumper only
+   c.lane=clamp(c.lane+clamp(o.x-c.lane,-1,1)*dt*.7,laneLo,laneHi); // square up behind
+   let allowed;
+   if(closing>4&&ds<16)allowed=o.v-1.2; // arriving far too fast: brake, no punt
+   else if(ds<6.8)allowed=o.v+.55; // gentle bumper nudge range
+   else allowed=o.v+Math.sqrt(Math.max(0,2*10*Math.max(0,ds-6.2)))+.55;
+   top=Math.min(top,Math.max(0,allowed));
+  }
+ }else if(front){
+  const o=front,ds=fds;
+  let allowed=o.v+Math.sqrt(Math.max(0,2*11*Math.max(0,ds-5)));
+  if(ds<6.8)allowed=Math.min(allowed,Math.max(0,o.v-.5));
+  top=Math.min(top,allowed);
+ }
+ // side-by-side: hold line, keep enough pace to complete the pass
  for(const o of cars){if(o===c)continue;const ds=o.total-c.total,dx=o.x-c.x;
-  if(ds>0&&ds<48&&Math.abs(dx)<3.0){ // .151 longer closing distances at speed
-   const closingSpeed = c.v - o.v;
-   let allowed = o.v + Math.sqrt(Math.max(0, 2 * 11 * Math.max(0, ds - 5.0))); // .151 weighty traffic braking
-   if (closingSpeed > 2.0) allowed = Math.min(allowed, o.v - closingSpeed * 0.5);
-   if(ds<6.8)allowed=Math.min(allowed,Math.max(0,o.v-.5));
-   if(o===player&&ds<9)allowed=Math.min(allowed,Math.max(0,o.v-1.2)); // .70 AI brakes earlier behind player
-   if(o===player&&ds<5.5)allowed=Math.min(allowed,Math.max(0,o.v-2.2));
-   top=Math.min(top,allowed);
-   if(phase==='racing'){const passOffset = (o === player ? 1.8 : 1.2) * (dx >= 0 ? -1 : 1);
-    c.lane=clamp(c.lane + passOffset * dt * 0.55, TRACK.id==='angmering'?-2.7:TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6, TRACK.id==='angmering'?2.7:5.6);}} // .70 dt-scaled; .102 Aldershot lane floor clear of solid tyres
-  else if(Math.abs(ds)<6.0&&Math.abs(dx)>=2.6&&Math.abs(dx)<4.8){
-   top=Math.min(top,o.v+1.5);
-   if(phase==='racing')c.lane=clamp(c.lane+(dx>=0?-1:1)*dt*0.8,TRACK.id==='angmering'?-2.7:TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.6,TRACK.id==='angmering'?2.7:5.6);}} // .70 dt-scaled; .102 Aldershot lane floor
+  if(Math.abs(ds)<6.0&&Math.abs(dx)>=2.6&&Math.abs(dx)<4.8)
+   top=Math.min(top,o.v+2.6);}
  return Math.max(0,top);}
 function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(c.hitT>0)c.hitT-=dt;const hit=c.hitT>0; // .70 hit AI stays disturbed, cannot instantly recover and re-hit
@@ -5185,7 +5222,7 @@ function updateAI(c,dt){ // .41 omega spin: psi=trackAngle-yaw so psi-=omega*dt
  if(phase==='formation')c.lane=c.formSlot%2?formLaneHalf():-formLaneHalf();
  else if(phase==='racing'&&flag==='green'){let frontCar=false;
   for(let i=0;i<cars.length;i++){const o=cars[i];if(o!==c&&o.total>c.total&&o.total-c.total<34&&Math.abs(o.lane-c.lane)<2.4){frontCar=true;break;}}
-  if(!frontCar&&!hit){c.lane=clamp(c.lane+Math.sin(raceTime*.41+c.di*2.1)*dt*1.1,TRACK.id==='angmering'?-2.7:TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.8,TRACK.id==='angmering'?2.7:5.8);}} // .102 Aldershot wander floor
+  if(!frontCar&&!hit){c.lane=clamp(c.lane+clamp((trackPoint(c.s+18,0).curve?-1.8:1.2)-c.lane,-1,1)*dt*.45+Math.sin(raceTime*.41+c.di*2.1)*dt*.18,TRACK.id==='angmering'?-2.7:TRACK.id==='sheffield'?-5.35:(TRACK.id==='aldershot'||TRACK.id==='kings')?-5.4:-5.8,TRACK.id==='angmering'?2.7:5.8);}} // .102 Aldershot wander floor
  c.psi=hit?lerp(c.psi,0,dt*.85) // .136 heading recovers at player countersteer-like rate
   :lerp(c.psi,clamp((c.lane-c.x)*.09,-.3,.3),Math.abs(c.omega)<.41?1-Math.pow(.01,dt):dt*.6); // countersteer recovery
  c.gear=1;c.rpm=engineRpm(c);advance(c,dt);}
@@ -5286,7 +5323,7 @@ function contact(dt){let playerMoved=false;
   // sustained bumper push while rear car on throttle (same rule both ways)
   const lonN=Math.abs(nx*Math.sin(pa.yaw)+nz*Math.cos(pa.yaw));
   if(lonN>.7){const front=b,rear=a;
-   const pushing=rear===player?keys.up:(rear.targetV||0)>front.v+(front===player?1.2:.5);
+   const pushing=rear===player?keys.up:((rear.targetV||0)>front.v+.4&&Math.abs(front.x-rear.x)<1.0&&rear.v-front.v<3.2); // .176 controlled bumper: aligned + gentle closing only, same vs player/AI
    if(pushing&&rel<1&&rear.v>=front.v-.5){
     const amt=Math.min(1.7*dt,Math.max(0,rear.v-front.v)*.35+.01); // .151 equal sustained bumper push, weighty build-up
     bumpSpeed(front,amt);bumpSpeed(rear,-amt*.8);
@@ -6249,7 +6286,7 @@ window.__V8SR_MP_NET={get peers(){return roster;},get host(){return host;},
 setButtons();
 if(q.get('room'))joinRoom(false);})();
 window.__V8SR={BUILD,TRACKS,FORM_ROW_OFFSETS,packRowOffset,trackPoint,infieldGuardAt,downloadReplayVideo,get videoRecording(){return videoRecording},get LAP(){return LAP},get START_S(){return START_S},get track(){return TRACK},GRID_GAP,get creator(){return creator},get cars(){return cars},get player(){return player},
- get phase(){return phase},get flag(){return flag},get camera(){return camera},get scene(){return scene},get renderer(){return renderer},setupRace,update,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
+ get phase(){return phase},get flag(){return flag},get camera(){return camera},get scene(){return scene},get renderer(){return renderer},setupRace,update,aiTargetSpeed,updateAI,keys,formationDesired,formationTarget,get controllerType(){return controllerType},setControllerType,effectiveController,get steerMode(){return steerMode},setSteerMode,setSteerSens,get steerSens(){return steerSens},get wheelSteer(){return wheelSteer},get tiltSteer(){return tiltSteer},onTilt,contact,cycleCam,CAM_MODES,get camMode(){return CAM_MODES[camIdx]},enterReplay,exitReplay,replay,get recFrames(){return recFrames},saveReplay,loadReplay,markIncident,resetCarToTrack,restartRace,SFX,
  get champ(){return champ},get currentRace(){return currentRace},MODE_DESC,startChampionship,continueChampionship,resolveChamp,buildChampRace,champSteps,get paused(){return paused},togglePause,returnHome,get chequeredOut(){return chequeredOut},get coolDown(){return coolDown},get coolDownTarget(){return coolDownTarget},get finished(){return finished},get finalClassification(){return finalClassification},get finalRaceTime(){return finalRaceTime},showResults,
  start(){document.getElementById('menu').style.display='none';setupRace();}};
 </script></body></html>
