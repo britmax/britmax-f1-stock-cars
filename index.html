@@ -410,7 +410,7 @@ Promise.all(['aa','ab','ac','ad','ae','af','ag','ah'].map(x=>fetch('car-lite.par
 </div></div>
 <script>
 'use strict';
-const BUILD='V8SR demo build 2026-12-28.172 — Purple/Neon and White/Purple colour schemes on Original CC chassis, no baked numbers on any skin, grade wing stripe/colour kept, optional selector, mixed field, screenshot gate GLB-loaded, show before publish, not pushed';
+const BUILD='V8SR demo build 2026-12-28.173 — iPhone crash fix: shared livery textures (no per-number copies), half-size livery canvases, pixel ratio 1.5, 1024 shadows, crowd cap back to 320/group, liveried geometry disposed on rebuild, all skins/tracks kept, screenshot gate GLB-loaded, show before publish, not pushed';
 const MULTIPLAYER_ENABLED=false; /* .124: flip to true to restore the retained multiplayer UI/code */
 if(MULTIPLAYER_ENABLED)document.getElementById('mpBox').style.display='block';
 /* .20: block iOS Copy/Translate callout during play (Gemini-built, checked).
@@ -1045,19 +1045,19 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x6b7f92);scene.f
 const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.1,900);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); // .173 iPhone memory
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.35;
 renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.type=THREE.PCFShadowMap; // .173
 document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe8f0f8,0x6b5638,1.25));
 const sun=new THREE.DirectionalLight(0xffe3c0,0.85);
 sun.position.set(120,85,45);
 sun.castShadow=true;
-sun.shadow.mapSize.width=2048;
-sun.shadow.mapSize.height=2048;
+sun.shadow.mapSize.width=1024;
+sun.shadow.mapSize.height=1024; // .173
 sun.shadow.camera.near=10;
 sun.shadow.camera.far=350;
 const d=130;
@@ -1096,7 +1096,7 @@ function britmaxLogoTexture(){
  const cv=document.createElement('canvas');cv.width=576;cv.height=244;
  const g=cv.getContext('2d');const t=new THREE.CanvasTexture(cv);
  t.colorSpace=THREE.SRGBColorSpace;
- t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  if(!britmaxLogoImg){britmaxLogoImg=new Image();britmaxLogoImg.src=BRITMAX_LOGO;}
  const draw=()=>{g.clearRect(0,0,576,244);g.drawImage(britmaxLogoImg,0,0,576,244);t.needsUpdate=true;};
  if(britmaxLogoImg.complete&&britmaxLogoImg.naturalWidth)draw();
@@ -1109,7 +1109,7 @@ function shaleTexture(repeatY=2,bands=true){
  const t=new THREE.CanvasTexture(cv);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,repeatY);
  t.colorSpace=THREE.SRGBColorSpace;
- t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  const img=new Image();
  img.onload=()=>{g.drawImage(img,0,0,512,512);
   if(bands){ // canvas top=v1 fence edge, bottom=v0 infield (flipY);
@@ -1142,7 +1142,7 @@ function tarmacTexture(repeatY=1,lines=true,repeatX=1){
  const t=new THREE.CanvasTexture(cv);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);
  t.colorSpace=THREE.SRGBColorSpace;
- t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  const img=new Image();
  img.onload=()=>{
   if(lines){g.drawImage(img,0,0,512,256);g.drawImage(img,0,256,512,256);}
@@ -1170,7 +1170,7 @@ function trackConcreteTexture(){
  const t=new THREE.CanvasTexture(cv);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);
  t.colorSpace=THREE.SRGBColorSpace;
- t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  const img=new Image();
  img.onload=()=>{g.drawImage(img,0,0,512,256);g.drawImage(img,0,256,512,256);
   g.fillStyle='rgba(20,22,24,0.28)';
@@ -1232,7 +1232,7 @@ function concreteTexture(battle=false){ // .74 weathered concrete; .134 Number 7
   const bt=new THREE.CanvasTexture(cv);
   bt.wrapS=bt.wrapT=THREE.RepeatWrapping;bt.repeat.set(1,1);
   bt.colorSpace=THREE.SRGBColorSpace;
-  bt.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  bt.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   return bt;}
 
  g.fillStyle='#9aa0a3';g.fillRect(0,0,256,256);
@@ -1250,7 +1250,7 @@ function concreteTexture(battle=false){ // .74 weathered concrete; .134 Number 7
  const t=new THREE.CanvasTexture(cv);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);
  t.colorSpace=THREE.SRGBColorSpace;
- t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  return t;
 }
 function armcoTexture(brandon=false,northampton=false,swaffham=false,arlington=false){
@@ -1281,7 +1281,7 @@ function armcoTexture(brandon=false,northampton=false,swaffham=false,arlington=f
    g.fillRect(Math.random()*1024,196+Math.random()*60,3+Math.random()*10,2+Math.random()*7);}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.colorSpace=THREE.SRGBColorSpace;
-  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
+  t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t;}
  if(swaffham){ /* .131 Richard: blue and silver-white Armco, small rust patches.
     1024px canvas = 8 alternating panels over a 14m repeat (UV scaled in
     builder), so panels stay 1.75m and rust does not repeat every panel. */
@@ -1306,7 +1306,7 @@ function armcoTexture(brandon=false,northampton=false,swaffham=false,arlington=f
    g.fillRect(Math.random()*1024,210+Math.random()*46,3+Math.random()*8,2+Math.random()*6);}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.colorSpace=THREE.SRGBColorSpace;
-  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
+  t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t;}
  if(northampton){g.fillStyle='#c1272d';g.fillRect(0,0,128,256);g.fillStyle='#f2f2ea';g.fillRect(128,0,128,256);}
  else if(brandon){g.fillStyle='#111214';g.fillRect(0,0,128,256);g.fillStyle='#f2c200';g.fillRect(128,0,128,256);}
  else{g.fillStyle='#858d96';g.fillRect(0,0,256,256);}
@@ -1334,7 +1334,7 @@ function armcoTexture(brandon=false,northampton=false,swaffham=false,arlington=f
  const t=new THREE.CanvasTexture(cv);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;
  t.colorSpace=THREE.SRGBColorSpace;
- t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  return t;
 }
 function groundTexture(c1,c2){
@@ -1625,7 +1625,7 @@ function buildWorld(){
   const fenceTex=new THREE.CanvasTexture(cv);
   fenceTex.wrapS=fenceTex.wrapT=THREE.RepeatWrapping;
   fenceTex.colorSpace=THREE.SRGBColorSpace;
-  fenceTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  fenceTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
   const N=Math.max(120,Math.round(arcLen/2.2)),pos=[],uv=[],idx=[];
   for(let i=0;i<=N;i++){const s=s0+i/N*arcLen,tp=trackPoint(s,fenceOff-.03);
    pos.push(tp.px,tp.y+.95,tp.pz,tp.px,tp.y+3.35,tp.pz);
@@ -1943,8 +1943,8 @@ function buildWorld(){
     const c=Math.cos(sp.ry),sn=Math.sin(sp.ry),off=i%2?.56:-.56;
     packed.push({...sp,x:sp.x+off*c,z:sp.z-off*sn});});
    spots=packed;}
-  if(spots.length>640){const step=spots.length/640,kept=[];
-   for(let i=0;i<640;i++)kept.push(spots[Math.floor(i*step)]);spots=kept;}
+  if(spots.length>320){const step=spots.length/320,kept=[]; // .173 cap back to 320 (iPhone crash)
+   for(let i=0;i<320;i++)kept.push(spots[Math.floor(i*step)]);spots=kept;}
   const N=spots.length,dummy=new THREE.Object3D(),col=new THREE.Color();
   dummy.rotation.order='YXZ';
   const part=(geo)=>{const m=new THREE.InstancedMesh(geo,
@@ -3265,7 +3265,7 @@ function buildWorld(){
    g.font='900 84px Georgia,serif';g.fillText('RACEWAY',1024,182);
    const wallTex=new THREE.CanvasTexture(cv);
    wallTex.colorSpace=THREE.SRGBColorSpace;
-   wallTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+   wallTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
    const wall=new THREE.Mesh(new THREE.BoxGeometry(104,9.5,.7),
     new THREE.MeshStandardMaterial({map:wallTex,roughness:.85}));
    wall.position.set(0,4.75,-RADIUS-HALF_W-14.5); // behind back Armco/boards/floods, clear of outside tow apron (+11.5)
@@ -3939,12 +3939,12 @@ function sideTexture(num, bodyCss, accentCss, livery) {
  }
 
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;
+ tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;
 }
 function numberTexture(num,bg){const cv=document.createElement('canvas');cv.width=1100;cv.height=400;const g=cv.getContext('2d');
  g.fillStyle=bg;g.fillRect(0,0,1024,448);g.strokeStyle='#ffffff';g.lineWidth=16;g.strokeRect(14,14,1072,372);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+ tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
 
 /* .67 realistic metallic wheels (Brit-Max): painted-steel stock-car
    wheel face (dished centre, ventilation windows, lug nuts), tread +
@@ -3997,7 +3997,7 @@ function wheelFaceTexture(){if(_wheelFaceTex)return _wheelFaceTex;
  for(let i=0;i<14;i++){const rr=52+Math.random()*62,a0=Math.random()*Math.PI*2;
   g.beginPath();g.arc(cx,cy,rr,a0,a0+.5+Math.random());g.stroke();}
  _wheelFaceTex=new THREE.CanvasTexture(cv);_wheelFaceTex.colorSpace=THREE.SRGBColorSpace;
- _wheelFaceTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return _wheelFaceTex;}
+ _wheelFaceTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return _wheelFaceTex;}
 function tyreTreadTexture(){if(_tyreTreadTex)return _tyreTreadTex;
  const cv=document.createElement('canvas');cv.width=256;cv.height=128;const g=cv.getContext('2d');
  g.fillStyle='#151619';g.fillRect(0,0,256,128);
@@ -4011,7 +4011,7 @@ function tyreTreadTexture(){if(_tyreTreadTex)return _tyreTreadTex;
  for(let i=0;i<500;i++)g.fillRect(Math.random()*256,Math.random()*128,2,2);
  _tyreTreadTex=new THREE.CanvasTexture(cv);_tyreTreadTex.colorSpace=THREE.SRGBColorSpace;
  _tyreTreadTex.wrapS=_tyreTreadTex.wrapT=THREE.RepeatWrapping;_tyreTreadTex.repeat.set(14,1);
- _tyreTreadTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return _tyreTreadTex;}
+ _tyreTreadTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return _tyreTreadTex;}
 function tyreSidewallTexture(){if(_tyreSideTex)return _tyreSideTex;
  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
  const cx=128,cy=128;
@@ -4029,7 +4029,7 @@ function tyreSidewallTexture(){if(_tyreSideTex)return _tyreSideTex;
   g.fillStyle='rgba(122,82,48,'+(Math.random()*.20)+')';
   g.fillRect(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,2,2);}
  _tyreSideTex=new THREE.CanvasTexture(cv);_tyreSideTex.colorSpace=THREE.SRGBColorSpace;
- _tyreSideTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return _tyreSideTex;}
+ _tyreSideTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return _tyreSideTex;}
 function wheelEnvTexture(){if(_wheelEnvTex)return _wheelEnvTex;
  const cv=document.createElement('canvas');cv.width=512;cv.height=256;const g=cv.getContext('2d');
  const grad=g.createLinearGradient(0,0,0,256);
@@ -4164,7 +4164,7 @@ function makeCar(colour,num,grade,opts={}){const carKind=opts.carKind||(opts.cla
    UVs generated from model position (GLB has no UVs except tyres).
    Model coords: x width, y length (front -y, rear +y), z height.
    Per-triangle normal-x flip keeps text reading correctly both sides. */
-function clareSideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
+function clareSideTexture(num){const cv=document.createElement('canvas');cv.width=800;cv.height=280;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  const grad=g.createLinearGradient(0,0,0,560);grad.addColorStop(0,'#0a4d8f');grad.addColorStop(.45,'#1287a8');grad.addColorStop(.78,'#17a06b');grad.addColorStop(1,'#35c759');
  g.fillStyle=grad;g.fillRect(0,0,1600,560);
  g.fillStyle='#062a5e';g.beginPath();g.moveTo(0,90);g.lineTo(1600,0);g.lineTo(1600,120);g.lineTo(0,230);g.closePath();g.fill();
@@ -4173,20 +4173,20 @@ function clareSideTexture(num){const cv=document.createElement('canvas');cv.widt
  g.fillStyle='#ffffff';g.font='900 92px Arial';g.fillText('MOTOR SERVICES',620,430);
  g.font='italic 700 64px Arial';g.fillStyle='#bfe9ff';g.fillText('Chris Clare',640,320);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-function clareWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
+ tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
+function clareWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=600;cv.height=550;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  g.fillStyle='#f7f7f2';g.fillRect(0,0,1200,1100);
  g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90);
  g.textBaseline='middle';g.fillStyle='#111318'; g.font='italic 700 130px "Brush Script MT",cursive';g.fillText('Chris',190,640);
  g.font='900 190px Arial';g.fillText('CLARE',520,650);
  g.font='700 58px Arial';g.fillStyle='#333';g.fillText('MOTOR SERVICES',200,880);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+ tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
 /* .166 red/white Canva-style paint on Original chassis (Gemini
    design, Brit-Max checked): texture only on Original CC geometry,
    no overlay body/planes. Canvas left=front (white wedge nose),
    red sides/rear, white rear panel; wing red, grade stripe at base, no baked number. */
-function redWhiteSideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
+function redWhiteSideTexture(num){const cv=document.createElement('canvas');cv.width=800;cv.height=280;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  g.fillStyle='#d71920';g.fillRect(0,0,1600,560);
  g.fillStyle='#a50f16';g.fillRect(0,430,1600,130);
  g.fillStyle='#f7f7f2';g.beginPath();g.moveTo(0,360);g.lineTo(0,180);g.lineTo(560,70);g.lineTo(820,70);g.lineTo(460,360);g.closePath();g.fill(); // white wedge nose/bonnet
@@ -4194,17 +4194,17 @@ function redWhiteSideTexture(num){const cv=document.createElement('canvas');cv.w
  g.fillStyle='#f7f7f2';g.fillRect(1420,70,180,490); // white rear panel
  g.fillStyle='#111318';g.fillRect(0,520,1600,40);
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-function redWhiteWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
+ tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
+function redWhiteWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=600;cv.height=550;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  g.fillStyle='#d71920';g.fillRect(0,0,1200,1100);
  g.strokeStyle='#f7f7f2';g.lineWidth=34;g.strokeRect(17,17,1166,1066);
  g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90); // grade stripe
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
- tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+ tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
 
 /* .171 124 Kyle Gray champion paint on Original chassis: texture only,
    gold/tan wing, no baked number, charcoal/orange-red shell, sponsor text. */
-function graySideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
+function graySideTexture(num){const cv=document.createElement('canvas');cv.width=800;cv.height=280;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  g.fillStyle='#2b2f36';g.fillRect(0,0,1600,560);
  g.fillStyle='#e83a12';g.beginPath();g.moveTo(0,500);g.lineTo(620,300);g.lineTo(980,300);g.lineTo(620,560);g.lineTo(0,560);g.closePath();g.fill();
  g.fillStyle='#ff6a1a';g.beginPath();g.moveTo(900,560);g.lineTo(1250,180);g.lineTo(1600,180);g.lineTo(1600,360);g.lineTo(1250,560);g.closePath();g.fill();
@@ -4213,17 +4213,17 @@ function graySideTexture(num){const cv=document.createElement('canvas');cv.width
  g.font='700 44px Arial';g.fillStyle='#b8ff9e';g.fillText('CONSORTIUM',420,430);
  g.font='italic 900 72px Arial';g.fillStyle='#ffffff';g.fillText('A-E-S Rescue',620,485);
  g.font='italic 700 58px "Brush Script MT",cursive';g.fillStyle='#ffd9c9';g.fillText('Kyle Gray',980,140);
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-function grayWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
+function grayWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=600;cv.height=550;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  const grad=g.createLinearGradient(0,0,1200,1100);grad.addColorStop(0,'#e3bd72');grad.addColorStop(.55,'#c99b4a');grad.addColorStop(1,'#a97c32');g.fillStyle=grad;g.fillRect(0,0,1200,1100);
  g.strokeStyle='#7c5a20';g.lineWidth=26;g.strokeRect(13,13,1174,1074);
  g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90);
  g.textBaseline='middle';g.textAlign='center';g.fillStyle='#111318';g.font='italic 900 150px Arial';g.fillText('KYLE',600,400);g.font='900 190px Arial';g.fillText('GRAY',600,620);
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
 
 /* .172 two colour schemes, no baked numbers on any skin: texture only
    on Original CC geometry, grade wing stripe/colour kept. */
-function purpleNeonSideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
+function purpleNeonSideTexture(num){const cv=document.createElement('canvas');cv.width=800;cv.height=280;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  const grad=g.createLinearGradient(0,0,1600,560);grad.addColorStop(0,'#160a2e');grad.addColorStop(.45,'#5e17a8');grad.addColorStop(.75,'#8b1fd6');grad.addColorStop(1,'#12051f');g.fillStyle=grad;g.fillRect(0,0,1600,560);
  g.fillStyle='#39ff14';for(let i=0;i<9;i++){const x=80+i*175;g.beginPath();g.moveTo(x,560);g.lineTo(x+95,210+(i%3)*55);g.lineTo(x+150,560);g.closePath();g.fill();}
  g.fillStyle='#0a0a0a';g.beginPath();g.moveTo(0,470);g.lineTo(1600,360);g.lineTo(1600,560);g.lineTo(0,560);g.closePath();g.fill();
@@ -4231,15 +4231,15 @@ function purpleNeonSideTexture(num){const cv=document.createElement('canvas');cv
  g.textBaseline='middle';g.font='italic 900 92px Arial';g.lineWidth=12;g.strokeStyle='#111318';g.strokeText('APEX GEAR',330,430);g.fillStyle='#ffffff';g.fillText('APEX GEAR',330,430);
  g.font='italic 900 78px Arial';g.strokeText('NITRO SPEED',760,350);g.fillStyle='#ff3131';g.fillText('NITRO SPEED',760,350);
  g.font='italic 900 150px Arial';g.strokeText('CMA',1120,210);g.fillStyle='#ffffff';g.fillText('CMA',1120,210);
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-function purpleNeonWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
+function purpleNeonWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=600;cv.height=550;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  const grad=g.createLinearGradient(0,0,1200,1100);grad.addColorStop(0,'#8b1fd6');grad.addColorStop(.55,'#4a0e8f');grad.addColorStop(1,'#12051f');g.fillStyle=grad;g.fillRect(0,0,1200,1100);
  g.fillStyle='#39ff14';for(let i=0;i<7;i++){const x=i*190-60;g.beginPath();g.moveTo(x,1100);g.lineTo(x+120,620);g.lineTo(x+190,1100);g.closePath();g.fill();}
  g.fillStyle='#0a0a0a';g.beginPath();g.moveTo(0,0);g.lineTo(520,0);g.lineTo(180,420);g.lineTo(0,420);g.closePath();g.fill();
  g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90);
  g.textBaseline='middle';g.textAlign='center'; g.font='italic 900 82px Arial';g.fillStyle='#ffffff';g.fillText('APEX GEAR',600,830);
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-function whitePurpleSideTexture(num){const cv=document.createElement('canvas');cv.width=1600;cv.height=560;const g=cv.getContext('2d');
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
+function whitePurpleSideTexture(num){const cv=document.createElement('canvas');cv.width=800;cv.height=280;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  const grad=g.createLinearGradient(0,0,0,560);grad.addColorStop(0,'#ffffff');grad.addColorStop(.65,'#e8ebef');grad.addColorStop(1,'#c9ced6');g.fillStyle=grad;g.fillRect(0,0,1600,560);
  g.fillStyle='#6a1b9a';g.beginPath();g.moveTo(650,430);g.lineTo(1120,430);g.lineTo(1040,500);g.lineTo(650,500);g.closePath();g.fill();
  for(let r=0;r<3;r++)for(let c=0;c<6;c++){g.fillStyle=(r+c)%2?'#6a1b9a':'#ffffff';g.fillRect(430+c*34,360+r*34,34,34);}
@@ -4247,16 +4247,16 @@ function whitePurpleSideTexture(num){const cv=document.createElement('canvas');c
  g.textBaseline='middle';g.fillStyle='#3d4048';g.font='italic 900 170px Arial';g.fillText('CMA',1050,240);
  g.font='700 52px Arial';g.fillStyle='#22252b';g.fillText('Exhausts by Design',520,300);
  g.font='900 64px Arial';g.fillStyle='#6a1b9a';g.fillText('BK SERVICES',1120,430);
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-function whitePurpleWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=1200;cv.height=1100;const g=cv.getContext('2d');
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
+function whitePurpleWingTexture(num,grade){const cv=document.createElement('canvas');cv.width=600;cv.height=550;const g=cv.getContext('2d');g.scale(.5,.5); // .173 half-size
  g.fillStyle='#f7f7f4';g.fillRect(0,0,1200,1100);
  g.fillStyle='#6a1b9a';g.beginPath();g.moveTo(0,1100);g.lineTo(0,760);g.lineTo(420,1100);g.closePath();g.fill();
  for(let r=0;r<2;r++)for(let c=0;c<12;c++){g.fillStyle=(r+c)%2?'#6a1b9a':'#ffffff';g.fillRect(c*100,900+r*55,100,55);}
  g.fillStyle='#'+new THREE.Color(GRADE_ROOF[grade]??GRADE_ROOF[0]).getHexString();g.fillRect(0,1010,1200,90);
  g.textBaseline='middle';g.textAlign='center'; g.font='900 96px Arial';g.fillStyle='#c62828';g.fillText('DC',230,240);g.font='900 82px Arial';g.fillStyle='#22252b';g.fillText('BK',230,360);
  g.font='700 54px Arial';g.fillText('SERVICES',230,450);
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
-function clareUV(geo,y0,y1,z0,z1,byNormal){let g2=geo.index?geo.toNonIndexed():geo.clone();
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;}
+function clareUV(geo,y0,y1,z0,z1,byNormal){let g2=geo.index?geo.toNonIndexed():geo.clone();g2.userData.clareUV=true; // .173 disposable clone
  const pos=g2.attributes.position,nor=g2.attributes.normal,uv=new Float32Array(pos.count*2);
  for(let i=0;i<pos.count;i+=3){const nx=byNormal?(nor?nor.getX(i)+nor.getX(i+1)+nor.getX(i+2):0):pos.getX(i)+pos.getX(i+1)+pos.getX(i+2);
   for(let k=0;k<3;k++){let u=(y1-pos.getY(i+k))/(y1-y0);if(nx>0)u=1-u;
@@ -4270,7 +4270,7 @@ function clareUV(geo,y0,y1,z0,z1,byNormal){let g2=geo.index?geo.toNonIndexed():g
    P2.set(P.subarray(src*3,src*3+3),dst*3);
    N2[dst*3]=-N[src*3];N2[dst*3+1]=-N[src*3+1];N2[dst*3+2]=-N[src*3+2];
    U2[dst*2]=1-U[src*2];U2[dst*2+1]=U[src*2+1];}
-  const g3=new THREE.BufferGeometry();
+  const g3=new THREE.BufferGeometry();g3.userData.clareUV=true;
   g3.setAttribute('position',new THREE.BufferAttribute(P2,3));
   g3.setAttribute('normal',new THREE.BufferAttribute(N2,3));
   g3.setAttribute('uv',new THREE.BufferAttribute(U2,2));return g3;}
@@ -4538,10 +4538,10 @@ function applyLiteCars(){const src=window.__liteCar;if(!src||!cars.length)return
     else if(mn==='Reflective773073'||mn==='Standard773073')n.geometry=clareUV(n.geometry,-.84,1.77,.58,1.45);}
    const mats=Array.isArray(n.material)?n.material:[n.material];
    const tinted=mats.map(m=>{if(!m||!m.color)return m;
-    if(liveried&&m.name==='Reflective2A2D57'){const key=kind+'Wing/'+mesh.userData.num+'/'+mesh.userData.grade;
+    if(liveried&&m.name==='Reflective2A2D57'){const key=kind+'Wing/'+mesh.userData.grade; // .173 shared, numbers removed
      if(!liteTintCache.has(key)){const cm=m.clone();cm.map=kind==='gray124'?grayWingTexture(mesh.userData.num,mesh.userData.grade):kind==='redwhite'?redWhiteWingTexture(mesh.userData.num,mesh.userData.grade):kind==='purpleNeon'?purpleNeonWingTexture(mesh.userData.num,mesh.userData.grade):kind==='whitePurple'?whitePurpleWingTexture(mesh.userData.num,mesh.userData.grade):clareWingTexture(mesh.userData.num,mesh.userData.grade);cm.side=THREE.FrontSide;cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
      return liteTintCache.get(key);}
-    if(liveried&&(m.name==='Reflective773073'||m.name==='Standard773073')){const key=kind+'Side/'+mesh.userData.num;
+    if(liveried&&(m.name==='Reflective773073'||m.name==='Standard773073')){const key=kind+'Side'; // .173 shared
      if(!liteTintCache.has(key)){const cm=m.clone();cm.map=kind==='gray124'?graySideTexture(mesh.userData.num):kind==='redwhite'?redWhiteSideTexture(mesh.userData.num):kind==='purpleNeon'?purpleNeonSideTexture(mesh.userData.num):kind==='whitePurple'?whitePurpleSideTexture(mesh.userData.num):clareSideTexture(mesh.userData.num);cm.color=new THREE.Color(0xffffff);cm.metalness=0;cm.roughness=.92;if('clearcoat' in cm)cm.clearcoat=0;cm.envMapIntensity=.25;liteTintCache.set(key,cm);}
      return liteTintCache.get(key);}
     if(m.name==='Reflective2A2D57'){ // lite wing material (only wing meshes use it)
@@ -4748,7 +4748,7 @@ function wireModes(){const sel=document.getElementById('cMode'),desc=document.ge
  syncContinueBtn();}
 function setupRace(cfg){
  if(cfg&&cfg.track&&builtTrackId!==cfg.track){setTrack(cfg.track);buildWorld();const ct=document.getElementById('cTrack');if(ct)ct.value=cfg.track;const pt=document.getElementById('pTrack');if(pt)pt.value=cfg.track;}
- resetDirt();currentRace=cfg||{kind:'single',title:'Single Race',laps:validLaps(creator.laps),grid:'single',track:TRACK.id};raceRecorded=false;TOTAL_LAPS=currentRace.laps||16; /* .139 Single Race uses selector; championship cfg keeps prescribed 16/20/25 */ if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>scene.remove(c.mesh));cars=[];finished=false;chequeredOut=false;coolDown=false;coolDownTarget=0;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
+ resetDirt();currentRace=cfg||{kind:'single',title:'Single Race',laps:validLaps(creator.laps),grid:'single',track:TRACK.id};raceRecorded=false;TOTAL_LAPS=currentRace.laps||16; /* .139 Single Race uses selector; championship cfg keeps prescribed 16/20/25 */ if(paused)togglePause();resultsFromReplay=false;hideResults();if(typeof replay!=='undefined'&&replay.active)exitReplay();recStart();cars.forEach(c=>{c.mesh.traverse(o=>{if(o.geometry&&o.geometry.userData&&o.geometry.userData.clareUV)o.geometry.dispose();});scene.remove(c.mesh);});cars=[]; // .173 dispose liveried clones only, shared geo/materials keptfinished=false;chequeredOut=false;coolDown=false;coolDownTarget=0;finalClassification=[];finalRaceTime=0;halfwayShown=false;raceTime=0;
  /* .57 graded grid preserved for Single Race; .68 cfg entrants for modes.
     Closed grid: rows 7m apart, slot order as given (max points pole).
     Graded packs: 9.2m rows within grade, 7 car lengths between packs,
@@ -5868,7 +5868,7 @@ function update(dt){if(replay.active){updateReplay(dt);return;}if(phase==='menu'
 setTrack(creator.track);buildWorld();setupRace();phase='menu';menuCamera();
 syncCreatorUI();wireModes();wireCamReplay();wireReset();wireResults();
 document.getElementById('startBtn').onclick=()=>{SFX.resume();readCreatorUI();const mp=MULTIPLAYER_ENABLED?window.__V8SR_MP_NET:null;if(mp&&mp.active()){if(mp.host)mp.startRace();else mp.waiting();return;}const mode=document.getElementById('cMode').value;if(mode==='single'){champ=null;if(builtTrackId!==TRACK.id)buildWorld();document.getElementById('menu').style.display='none';setupRace();}else startChampionship(mode);};
-function fitViewport(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?76:62;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));renderer.setSize(w,h);}
+function fitViewport(){const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.fov=w<h?76:62;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));renderer.setSize(w,h);}
 addEventListener('resize',fitViewport);addEventListener('orientationchange',()=>setTimeout(fitViewport,60));
 if(window.visualViewport)visualViewport.addEventListener('resize',fitViewport);fitViewport();
 let last=performance.now();
